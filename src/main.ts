@@ -15,6 +15,9 @@ const close = document.querySelector<HTMLButtonElement>("#close-sky")!;
 const expanded = document.querySelector<HTMLElement>("#expanded-sky")!;
 const expandedCanvas = document.querySelector<HTMLCanvasElement>("#expanded-chart")!;
 const expandedStage = document.querySelector(".expanded-stage")!;
+const expandedTools = document.querySelector<HTMLElement>(".expanded-tools")!;
+const toolsToggle = document.querySelector<HTMLButtonElement>("#expanded-tools-toggle")!;
+const expandedOptions = document.querySelector<HTMLElement>("#expanded-options")!;
 const expandedStatus = document.querySelector("#expanded-status")!;
 const expandedLocation = document.querySelector("#expanded-location")!;
 const date = document.querySelector<HTMLInputElement>("#date")!;
@@ -100,12 +103,40 @@ time.addEventListener("input", render);
 window.addEventListener("resize", render);
 new ResizeObserver(() => { if (!expanded.hidden) render(); }).observe(expandedStage);
 
+function setExpandedTools(open: boolean) {
+  if (open === !expandedOptions.hidden) return;
+  const returnFocus = !open && expandedOptions.contains(document.activeElement);
+  expandedOptions.hidden = !open;
+  toolsToggle.setAttribute("aria-expanded", String(open));
+  if (returnFocus) toolsToggle.focus({ preventScroll: true });
+}
+
+toolsToggle.addEventListener("click", () => setExpandedTools(true));
+expandedTools.addEventListener("pointerenter", event => {
+  if (event.pointerType === "mouse") setExpandedTools(true);
+});
+expandedTools.addEventListener("pointerleave", event => {
+  const focused = document.activeElement;
+  if (event.pointerType !== "mouse") return;
+  // A native date or time picker can take the pointer outside the document.
+  if (event.relatedTarget === null && focused instanceof HTMLInputElement && expandedOptions.contains(focused)) return;
+  setExpandedTools(false);
+});
+expandedTools.addEventListener("focusout", event => {
+  const next = event.relatedTarget;
+  if (next instanceof Node && !expandedTools.contains(next)) setExpandedTools(false);
+});
+expanded.addEventListener("pointerdown", event => {
+  if (event.target instanceof Node && !expandedTools.contains(event.target)) setExpandedTools(false);
+});
+
 expand.addEventListener("click", () => {
   expanded.hidden = false;
   page.inert = true;
   document.body.classList.add("showing-expanded-sky");
   expandedStage.append(detail);
-  close.focus();
+  setExpandedTools(false);
+  toolsToggle.focus({ preventScroll: true });
   render();
 
   if (document.fullscreenEnabled && !fullscreenRequest) {
@@ -123,6 +154,7 @@ expand.addEventListener("click", () => {
 function closeExpanded() {
   if (expanded.hidden) return;
   expanded.hidden = true;
+  setExpandedTools(false);
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
   controls.append(detail);

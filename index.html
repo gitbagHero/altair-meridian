@@ -62,25 +62,30 @@
           <span id="night-date" class="timeline-marker"></span>
         </div>
       </header>
-      <aside class="expanded-sidebar" aria-label="全屏星图控制">
-        <p id="expanded-location"></p>
-        <div class="expanded-inputs" role="group" aria-label="观测日期与时间">
-          <div>
-            <label>观测日期 <input id="expanded-date" type="date" required /></label>
-            <button id="today" type="button">回到今天</button>
-          </div>
-          <div>
-            <label>当地时间 <input id="expanded-time" type="time" required /></label>
-            <button id="reset-time" type="button">恢复 21:00</button>
-          </div>
-        </div>
-        <button id="close-sky" type="button">退出全屏</button>
-      </aside>
       <div class="expanded-stage">
         <p id="expanded-status" role="status"></p>
         <canvas id="expanded-chart" tabindex="0" aria-label="地平线内的星图，点击亮星或用左右方向键查看星名">
           当前浏览器无法显示星图。
         </canvas>
+        <div class="expanded-tools">
+          <button id="expanded-tools-toggle" type="button" aria-label="全屏星图控制" aria-expanded="false" aria-controls="expanded-options" title="星图控制">
+            <span aria-hidden="true">★</span>
+          </button>
+          <aside id="expanded-options" class="expanded-sidebar" aria-label="全屏星图控制" hidden>
+            <p id="expanded-location"></p>
+            <div class="expanded-inputs" role="group" aria-label="观测日期与时间">
+              <div>
+                <label>观测日期 <input id="expanded-date" type="date" required /></label>
+                <button id="today" type="button">回到今天</button>
+              </div>
+              <div>
+                <label>当地时间 <input id="expanded-time" type="time" required /></label>
+                <button id="reset-time" type="button">恢复 21:00</button>
+              </div>
+            </div>
+            <button id="close-sky" type="button">退出全屏</button>
+          </aside>
+        </div>
       </div>
     </section>
     <script type="module" src="/src/main.ts"></script>
