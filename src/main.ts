@@ -3,6 +3,8 @@ import sky from "./data/sky.json";
 import { createSkyFrame } from "./sky";
 import { drawPlanisphere, dateRing, pointerOnDisc } from "./planisphere";
 import { dateAt, dayOfYear, instantAt, shiftDate } from "./observation";
+import { describeCity, searchCities } from "./cities";
+import type { City } from "./cities";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#planisphere")!;
 const date = document.querySelector<HTMLInputElement>("#date")!;
@@ -12,7 +14,16 @@ const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const starName = document.querySelector("#star-name")!;
 const starAliases = document.querySelector("#star-aliases")!;
 const starGroup = document.querySelector("#star-group")!;
-const location = { latitude: 39.9042, longitude: 116.4074, timeZone: "Asia/Shanghai" };
+const locationName = document.querySelector("#location-name")!;
+const citySearch = document.querySelector<HTMLInputElement>("#city-search")!;
+const cityResults = document.querySelector<HTMLUListElement>("#city-results")!;
+const locate = document.querySelector<HTMLButtonElement>("#locate")!;
+const locationStatus = document.querySelector("#location-status")!;
+const timeZoneControl = document.querySelector<HTMLElement>("#time-zone-control")!;
+const timeZone = document.querySelector<HTMLSelectElement>("#time-zone")!;
+let location = { name: "北京", latitude: 39.9042, longitude: 116.4074, timeZone: "Asia/Shanghai" };
+let locationRequest = 0;
+let matches: City[] = [];
 const catalog = {
   stars: sky.stars.map(([hip, raHours, decDegrees, magnitude]) => ({ hip, raHours, decDegrees, magnitude })),
   constellations: sky.constellations,
@@ -31,9 +42,14 @@ function render() {
     : null;
   if (!instant) {
     status.textContent = "请选择有效的当地日期和时间。";
+    canvas.hidden = true;
+    detail.hidden = true;
+    visible = [];
+    selection = undefined;
     return;
   }
   status.textContent = "";
+  canvas.hidden = false;
   visible = drawPlanisphere(canvas, createSkyFrame(instant, location), catalog, date.value, time.value, selection);
   if (!visible.some(point => point.hip === selection)) selection = undefined;
   const star = selection === undefined ? undefined : details.get(selection);
@@ -52,6 +68,85 @@ function render() {
 date.addEventListener("input", render);
 time.addEventListener("input", render);
 window.addEventListener("resize", render);
+
+function changeLocation(site: typeof location) {
+  location = site;
+  locationName.textContent = site.name;
+  selection = undefined;
+  render();
+}
+
+function chooseCity(city: City) {
+  locationRequest++;
+  locate.disabled = false;
+  locationStatus.textContent = "";
+  timeZoneControl.hidden = true;
+  citySearch.value = city.name;
+  cityResults.hidden = true;
+  changeLocation(city);
+  citySearch.focus();
+}
+
+citySearch.addEventListener("input", () => {
+  matches = searchCities(citySearch.value);
+  const items = matches.map(city => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = describeCity(city);
+    button.addEventListener("click", () => chooseCity(city));
+    item.append(button);
+    return item;
+  });
+  cityResults.replaceChildren(...items);
+  cityResults.hidden = !matches.length;
+  locationStatus.textContent = !matches.length && citySearch.value.trim() ? "未找到匹配的城市。" : "";
+});
+
+citySearch.addEventListener("keydown", event => {
+  if (event.key === "Enter" && matches.length && !cityResults.hidden) chooseCity(matches[0]);
+  if (event.key === "Escape") cityResults.hidden = true;
+  if (event.key === "ArrowDown" && !cityResults.hidden) cityResults.querySelector("button")?.focus();
+});
+
+document.addEventListener("pointerdown", event => {
+  if (event.target instanceof Node && event.target !== citySearch && !cityResults.contains(event.target)) {
+    cityResults.hidden = true;
+  }
+});
+
+locate.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    locationStatus.textContent = "浏览器定位不可用，可搜索城市。";
+    return;
+  }
+  const request = ++locationRequest;
+  locate.disabled = true;
+  locationStatus.textContent = "正在获取位置…";
+  navigator.geolocation.getCurrentPosition(
+    ({ coords }) => {
+      if (request !== locationRequest) return;
+      locate.disabled = false;
+      const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const options = [...new Set([deviceZone, "UTC", ...Intl.supportedValuesOf("timeZone")])];
+      timeZone.replaceChildren(...options.map(zone => new Option(zone, zone)));
+      timeZone.value = deviceZone;
+      timeZoneControl.hidden = false;
+      citySearch.value = "";
+      const { latitude, longitude } = coords;
+      locationStatus.textContent = `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°。请核对观测地时区。`;
+      changeLocation({ name: "当前位置", latitude, longitude, timeZone: deviceZone });
+    },
+    () => {
+      if (request !== locationRequest) return;
+      locate.disabled = false;
+      locationStatus.textContent = "无法获取位置，可搜索城市。";
+    },
+    { timeout: 10_000, maximumAge: 60_000 },
+  );
+});
+
+timeZone.addEventListener("change", () => changeLocation({ ...location, timeZone: timeZone.value }));
 
 let drag: { pointer: number; date: string; angle: number; rotation: number } | undefined;
 canvas.addEventListener("pointerdown", event => {

@@ -39,20 +39,25 @@ main > p {
   margin-block: 1.5rem 2rem;
 }
 
-.observation-controls {
+.observation-controls,
+.location-controls,
+.city-picker {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
 }
 
-.observation-controls label {
+.observation-controls label,
+.location-controls label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-input {
+input,
+button,
+select {
   color: inherit;
   background: #1e2939;
   border: 1px solid #58677f;
@@ -61,12 +66,52 @@ input {
   font: inherit;
 }
 
-#chart-status {
+#chart-status,
+#location-status {
   color: #c5cddd;
 }
 
-#chart-status:empty {
+#chart-status:empty,
+#location-status:empty,
+[hidden] {
   display: none;
+}
+
+.location-controls {
+  margin-block-end: 0.75rem;
+}
+
+.city-picker {
+  position: relative;
+  gap: 0.5rem;
+}
+
+.city-results {
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto auto;
+  width: max-content;
+  max-width: min(32rem, 90vw);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: #101620;
+  border: 1px solid #40516a;
+  border-radius: 0.35rem;
+}
+
+.city-results button {
+  width: 100%;
+  border-color: transparent;
+  text-align: left;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+
+button:enabled:hover {
+  background: #30415a;
 }
 
 canvas {
@@ -75,6 +120,11 @@ canvas {
   height: auto;
   margin-inline: auto;
   touch-action: none;
+}
+
+canvas[hidden],
+.location-controls [hidden] {
+  display: none;
 }
 
 .star-detail {

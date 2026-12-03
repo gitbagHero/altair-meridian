@@ -11,6 +11,16 @@
       <p>中文活动星图</p>
 
       <section class="sky" aria-label="活动星图">
+        <div class="location-controls">
+          <div class="city-picker">
+            <label for="city-search">观测地点</label>
+            <input id="city-search" type="search" placeholder="搜索城市" autocomplete="off" aria-controls="city-results" />
+            <ul id="city-results" class="city-results" aria-label="城市搜索结果" hidden></ul>
+          </div>
+          <button id="locate" type="button">使用我的位置</button>
+          <label id="time-zone-control" hidden>时区 <select id="time-zone"></select></label>
+        </div>
+        <p id="location-status" role="status"></p>
         <div class="observation-controls">
           <span id="location-name">北京</span>
           <label>观测日期 <input id="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>

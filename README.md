@@ -27,3 +27,10 @@ npm run dev
 ```sh
 python3 scripts/build-sky.py hygdata_v41.csv modern.json chinese.json chinese.md
 ```
+
+`src/data/cities.json` 由 2026-12-03 下载的 GeoNames 中国与全球城市数据生成。筛选行政驻地、地级市、各国首都和百万人口城市，保留经纬度、时区与中英文搜索名，并给中文名补充简体形式。数据沿用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。 [GeoNames 数据说明](https://download.geonames.org/export/dump/readme.txt) · [中国数据](https://download.geonames.org/export/dump/CN.zip) · [全球城市数据](https://download.geonames.org/export/dump/cities15000.zip)
+
+```sh
+python3 -m pip install opencc-python-reimplemented==0.1.7
+python3 scripts/build-cities.py CN.zip cities15000.zip
+```
