@@ -17,4 +17,13 @@ npm run dev
 
 ## 许可
 
-项目代码采用 [MIT 许可证](LICENSE)。`src/sample-stars.json` 从 David Nash 的 HYG v4.1 提取了亮星的 HIP 编号、赤经、赤纬和视星等，并转换为 JSON，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。 [HYG 来源及许可](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/README.md)
+项目代码采用 [MIT 许可证](LICENSE)。`src/data/sky.json` 与用于测试的 `src/sample-stars.json` 沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
+
+- 恒星坐标和视星等来自 David Nash 的 HYG v4.1。数据按视星等与星座连线端点筛选，再保留 HIP 编号、赤经、赤纬和视星等。 [HYG 版本及许可](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/README.md) · [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv)
+- 现代星座连线来自 Stellarium 团队，传统星名和垣宿归属依据 Stellarium 的中国传统星空文化。连线经 HIP 筛选，名称和星官归属汇总成亮星详情。 [现代星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/index.json) · [中国传统星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/index.json) · [星官归属表及署名](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/description.md)
+
+下载上述四份数据文件后，用 Python 3.10+ 重新生成星表。
+
+```sh
+python3 scripts/build-sky.py hygdata_v41.csv modern.json chinese.json chinese.md
+```

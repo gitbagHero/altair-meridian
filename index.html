@@ -17,9 +17,14 @@
           <label>当地时间 <input id="time" type="time" required /></label>
         </div>
         <p id="chart-status" role="status"></p>
-        <canvas id="planisphere" width="800" height="800" aria-label="星盘，拖动日期圈切换日期">
+        <canvas id="planisphere" width="800" height="800" tabindex="0" aria-label="星盘，拖动日期圈切换日期，点击亮星或用左右方向键查看星名">
           当前浏览器无法显示星图。
         </canvas>
+        <aside id="star-detail" class="star-detail" aria-live="polite" hidden>
+          <strong id="star-name"></strong>
+          <span id="star-aliases"></span>
+          <span id="star-group"></span>
+        </aside>
       </section>
 
       <figure class="motto" lang="en">
