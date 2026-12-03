@@ -1,0 +1,17 @@
+[
+  {"hip":7588,"raHours":1.628556,"decDegrees":-57.236757,"magnitude":0.45},
+  {"hip":11767,"raHours":2.52975,"decDegrees":89.264109,"magnitude":1.97},
+  {"hip":21421,"raHours":4.598677,"decDegrees":16.509301,"magnitude":0.87},
+  {"hip":24436,"raHours":5.242298,"decDegrees":-8.20164,"magnitude":0.18},
+  {"hip":24608,"raHours":5.27815,"decDegrees":45.997991,"magnitude":0.08},
+  {"hip":27989,"raHours":5.919529,"decDegrees":7.407063,"magnitude":0.45},
+  {"hip":30438,"raHours":6.399195,"decDegrees":-52.69566,"magnitude":-0.62},
+  {"hip":32349,"raHours":6.752481,"decDegrees":-16.716116,"magnitude":-1.44},
+  {"hip":53910,"raHours":11.030677,"decDegrees":56.382427,"magnitude":2.34},
+  {"hip":54061,"raHours":11.062155,"decDegrees":61.751033,"magnitude":1.81},
+  {"hip":60718,"raHours":12.443311,"decDegrees":-63.099092,"magnitude":0.77},
+  {"hip":62434,"raHours":12.795359,"decDegrees":-59.688764,"magnitude":1.25},
+  {"hip":91262,"raHours":18.61564,"decDegrees":38.783692,"magnitude":0.03},
+  {"hip":97649,"raHours":19.846388,"decDegrees":8.868322,"magnitude":0.76},
+  {"hip":102098,"raHours":20.690532,"decDegrees":45.280338,"magnitude":1.25}
+]

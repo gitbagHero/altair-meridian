@@ -12,10 +12,8 @@ body {
 
 main {
   box-sizing: border-box;
-  display: grid;
-  align-content: center;
   min-height: 100vh;
-  max-width: 52rem;
+  max-width: 66rem;
   margin-inline: auto;
   padding: 3rem 1.5rem;
 }
@@ -37,8 +35,24 @@ main > p {
   color: #c5cddd;
 }
 
-figure {
-  margin: 3rem 0 0;
+.sky {
+  margin-block: 1.5rem 2rem;
+}
+
+.sky > p {
+  margin: 0;
+  color: #c5cddd;
+}
+
+canvas {
+  display: block;
+  width: min(100%, 42rem);
+  height: auto;
+  margin-inline: auto;
+}
+
+.motto {
+  margin: 2rem 0 0;
   padding-inline-start: 1.25rem;
   border-inline-start: 1px solid #627189;
 }
