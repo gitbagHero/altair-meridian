@@ -57,16 +57,13 @@
           <p id="expanded-observation"></p>
           <button id="close-sky" type="button">退出全屏</button>
         </div>
-        <div class="time-ruler">
-          <div class="time-ticks" aria-hidden="true">
-            <span>18:00</span><span>20:00</span><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span>
-          </div>
-          <span id="night-time-marker" class="night-time-marker" aria-hidden="true"></span>
-          <input id="night-time" type="range" min="0" max="720" step="1" aria-label="当地时间，18:00 至次日 06:00" />
+        <div id="time-strip" class="timeline-strip" tabindex="0" role="group" aria-label="循环时间带，按左右方向键切换分钟" aria-describedby="selected-time">
+          <div id="time-ticks" class="timeline-ticks" aria-hidden="true"></div>
+          <span id="selected-time" class="timeline-marker"></span>
         </div>
-        <div id="date-strip" class="date-strip" tabindex="0" role="group" aria-label="循环日期带，按左右方向键切换日期" aria-describedby="night-date">
-          <div id="date-ticks" aria-hidden="true"></div>
-          <span id="night-date"></span>
+        <div id="date-strip" class="timeline-strip" tabindex="0" role="group" aria-label="循环日期带，按左右方向键切换日期" aria-describedby="night-date">
+          <div id="date-ticks" class="timeline-ticks" aria-hidden="true"></div>
+          <span id="night-date" class="timeline-marker"></span>
         </div>
       </header>
       <div class="expanded-stage">

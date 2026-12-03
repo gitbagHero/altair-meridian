@@ -219,69 +219,7 @@ footer {
   flex: none;
 }
 
-.time-ruler {
-  position: relative;
-  margin: 0.2rem 0.35rem 0;
-  border-bottom: 1px solid #58677f;
-}
-
-.time-ruler:focus-within {
-  outline: 2px solid #e6b87e;
-}
-
-.time-ticks {
-  display: flex;
-  justify-content: space-between;
-  color: #c5cddd;
-  font-size: clamp(0.65rem, 1.7vw, 0.85rem);
-  font-variant-numeric: tabular-nums;
-}
-
-.time-ticks span {
-  position: relative;
-  width: 0;
-  display: grid;
-  justify-content: center;
-  padding-block-end: 0.4rem;
-}
-
-.time-ticks span::after {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 0.33rem;
-  border-left: 1px solid #58677f;
-  content: "";
-}
-
-.time-ticks span:first-child {
-  justify-content: start;
-}
-
-.time-ticks span:last-child {
-  justify-content: end;
-}
-
-.night-time-marker {
-  position: absolute;
-  bottom: 0;
-  width: 2px;
-  height: 0.45rem;
-  background: #e6b87e;
-}
-
-#night-time {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  opacity: 0;
-  cursor: ew-resize;
-}
-
-.date-strip {
+.timeline-strip {
   position: relative;
   height: 2.5rem;
   overflow: hidden;
@@ -291,16 +229,20 @@ footer {
   user-select: none;
 }
 
-.date-strip:active {
+.timeline-strip + .timeline-strip {
+  border-top: 1px solid #334155;
+}
+
+.timeline-strip:active {
   cursor: grabbing;
 }
 
-.date-strip:focus-visible {
+.timeline-strip:focus-visible {
   outline: 2px solid #e6b87e;
   outline-offset: -2px;
 }
 
-#date-ticks span {
+.timeline-ticks span {
   position: absolute;
   top: 0;
   border-left: 1px solid #40516a;
@@ -308,13 +250,15 @@ footer {
   color: #c5cddd;
   white-space: nowrap;
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.date-tick { height: 0.3rem; }
-.date-major { height: 0.55rem; }
-.date-month { height: 1rem; }
+.timeline-minor { height: 0.3rem; }
+.timeline-major { height: 0.55rem; }
+.timeline-label { height: 1rem; }
+.outside-time-window { opacity: 0.35; }
 
-#night-date {
+.timeline-marker {
   position: absolute;
   left: 50%;
   bottom: 0;
@@ -326,7 +270,7 @@ footer {
   font-variant-numeric: tabular-nums;
 }
 
-#night-date::before {
+.timeline-marker::before {
   position: absolute;
   bottom: 100%;
   left: 50%;
