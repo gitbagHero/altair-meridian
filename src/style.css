@@ -176,6 +176,193 @@ footer {
   margin-block-start: 1.25rem;
 }
 
+#expand-sky {
+  margin-block-start: 1rem;
+}
+
+.showing-expanded-sky {
+  overflow: hidden;
+}
+
+.expanded-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #101620;
+}
+
+.expanded-sky[hidden] {
+  display: none;
+}
+
+.expanded-controls {
+  padding: 0.6rem clamp(1rem, 4vw, 4rem) 0;
+  border-bottom: 1px solid #40516a;
+}
+
+.expanded-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.expanded-heading p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+#close-sky {
+  flex: none;
+}
+
+.time-ruler {
+  position: relative;
+  margin: 0.2rem 0.35rem 0;
+  border-bottom: 1px solid #58677f;
+}
+
+.time-ruler:focus-within {
+  outline: 2px solid #e6b87e;
+}
+
+.time-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: #c5cddd;
+  font-size: clamp(0.65rem, 1.7vw, 0.85rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-ticks span {
+  position: relative;
+  width: 0;
+  display: grid;
+  justify-content: center;
+  padding-block-end: 0.4rem;
+}
+
+.time-ticks span::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 0.33rem;
+  border-left: 1px solid #58677f;
+  content: "";
+}
+
+.time-ticks span:first-child {
+  justify-content: start;
+}
+
+.time-ticks span:last-child {
+  justify-content: end;
+}
+
+.night-time-marker {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 0.45rem;
+  background: #e6b87e;
+}
+
+#night-time {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.date-strip {
+  position: relative;
+  height: 2.5rem;
+  overflow: hidden;
+  margin-inline: 0.35rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.date-strip:active {
+  cursor: grabbing;
+}
+
+.date-strip:focus-visible {
+  outline: 2px solid #e6b87e;
+  outline-offset: -2px;
+}
+
+#date-ticks span {
+  position: absolute;
+  top: 0;
+  border-left: 1px solid #40516a;
+  padding-inline-start: 0.2rem;
+  color: #c5cddd;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.date-tick { height: 0.3rem; }
+.date-major { height: 0.55rem; }
+.date-month { height: 1rem; }
+
+#night-date {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  padding-inline: 0.25rem;
+  background: #101620;
+  color: #f3dbad;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#night-date::before {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  height: 1.2rem;
+  border-left: 1px solid #e6b87e;
+  content: "";
+}
+
+.expanded-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+#expanded-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#expanded-status {
+  margin: 1rem;
+}
+
+#expanded-status:empty {
+  display: none;
+}
+
+.expanded-stage .star-detail {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  background: #101620;
+}
+
 @media (min-width: 56rem) {
   .sky {
     display: grid;

@@ -28,6 +28,7 @@
             <label>当地时间 <input id="time" type="time" required /></label>
           </div>
           <p id="chart-status" role="status"></p>
+          <button id="expand-sky" type="button">全屏看星图</button>
           <p class="chart-help">拖动日期圈切换日期，点击亮星查看星名。</p>
           <aside id="star-detail" class="star-detail" aria-live="polite" hidden>
             <strong id="star-name"></strong>
@@ -50,6 +51,31 @@
       </figure>
       <footer><a href="./NOTICE.txt">数据与许可</a></footer>
     </main>
+    <section id="expanded-sky" class="expanded-sky" role="dialog" aria-modal="true" aria-label="全屏星图" hidden>
+      <header class="expanded-controls">
+        <div class="expanded-heading">
+          <p id="expanded-observation"></p>
+          <button id="close-sky" type="button">退出全屏</button>
+        </div>
+        <div class="time-ruler">
+          <div class="time-ticks" aria-hidden="true">
+            <span>18:00</span><span>20:00</span><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span>
+          </div>
+          <span id="night-time-marker" class="night-time-marker" aria-hidden="true"></span>
+          <input id="night-time" type="range" min="0" max="720" step="1" aria-label="当地时间，18:00 至次日 06:00" />
+        </div>
+        <div id="date-strip" class="date-strip" tabindex="0" role="group" aria-label="循环日期带，按左右方向键切换日期" aria-describedby="night-date">
+          <div id="date-ticks" aria-hidden="true"></div>
+          <span id="night-date"></span>
+        </div>
+      </header>
+      <div class="expanded-stage">
+        <p id="expanded-status" role="status"></p>
+        <canvas id="expanded-chart" tabindex="0" aria-label="地平线内的星图，点击亮星或用左右方向键查看星名">
+          当前浏览器无法显示星图。
+        </canvas>
+      </div>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
-import type { Equatorial, SkyFrame } from "./sky";
+import type { Equatorial, Point, SkyFrame } from "./sky";
 import { dayOfYear, shiftDate } from "./observation";
 import type { Planet } from "./planets";
 
@@ -26,6 +26,35 @@ interface Catalog {
   planets: readonly Planet[];
 }
 
+export function fitHorizon(latitude: number, width: number, height: number) {
+  const outline = horizonOutline(latitude);
+  const bounds = latitude === 0
+    ? { left: -180, right: 180, top: 0, bottom: 180 }
+    : {
+      left: Math.min(...outline.map(point => point.x)),
+      right: Math.max(...outline.map(point => point.x)),
+      top: Math.min(...outline.map(point => point.y)),
+      bottom: Math.max(...outline.map(point => point.y)),
+    };
+  const padding = Math.min(32, width / 8, height / 8);
+  const scale = Math.min(
+    (width - 2 * padding) / (bounds.right - bounds.left),
+    (height - 2 * padding) / (bounds.bottom - bounds.top),
+  );
+  return {
+    outline,
+    scale,
+    center: {
+      x: (width - (bounds.left + bounds.right) * scale) / 2,
+      y: (height - (bounds.top + bounds.bottom) * scale) / 2,
+    },
+  };
+}
+
+function horizonOutline(latitude: number) {
+  return Array.from({ length: 720 }, (_, step) => horizonPoint(latitude, step * Math.PI / 360));
+}
+
 export function pointerOnDisc(canvas: HTMLCanvasElement, event: MouseEvent) {
   const bounds = canvas.getBoundingClientRect();
   const x = (event.clientX - bounds.left) * size / bounds.width - size / 2;
@@ -40,38 +69,49 @@ export function drawPlanisphere(
   date: string,
   time: string,
   selection?: number,
+  horizonOnly = false,
 ) {
-  const pixels = Math.round(size * window.devicePixelRatio);
-  if (canvas.width !== pixels || canvas.height !== pixels) {
-    canvas.width = pixels;
-    canvas.height = pixels;
+  const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
+  const { width, height } = bounds;
+  const center: Point = { x: width / 2, y: height / 2 };
+  if (!width || !height) return { visible: [], center };
+  const pixelWidth = Math.max(1, Math.round(width * window.devicePixelRatio));
+  const pixelHeight = Math.max(1, Math.round(height * window.devicePixelRatio));
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
   }
   const context = canvas.getContext("2d");
-  if (!context) return [];
+  if (!context) return { visible: [], center };
 
-  const scale = outerRadius / (180 - Math.abs(frame.latitude));
+  const fitted = horizonOnly ? fitHorizon(frame.latitude, width, height) : undefined;
+  const scale = fitted?.scale ?? outerRadius / (180 - Math.abs(frame.latitude));
+  if (fitted) Object.assign(center, fitted.center);
   const windowPath = new Path2D();
   if (frame.latitude === 0) {
-    windowPath.arc(0, 0, outerRadius, 0, Math.PI);
+    windowPath.arc(0, 0, 180 * scale, 0, Math.PI);
   } else {
-    const first = horizonPoint(frame.latitude, 0);
-    windowPath.moveTo(first.x * scale, first.y * scale);
-    for (let step = 1; step <= 720; step++) {
-      const point = horizonPoint(frame.latitude, step * Math.PI / 360);
-      windowPath.lineTo(point.x * scale, point.y * scale);
+    const outline = fitted?.outline ?? horizonOutline(frame.latitude);
+    for (const [step, point] of outline.entries()) {
+      if (step === 0) windowPath.moveTo(point.x * scale, point.y * scale);
+      else windowPath.lineTo(point.x * scale, point.y * scale);
     }
   }
   windowPath.closePath();
 
+  const pixelX = pixelWidth / width;
+  const pixelY = pixelHeight / height;
   context.resetTransform();
-  context.clearRect(0, 0, pixels, pixels);
-  context.setTransform(pixels / size, 0, 0, pixels / size, pixels / 2, pixels / 2);
-  context.beginPath();
-  context.arc(0, 0, outerRadius, 0, 2 * Math.PI);
-  context.fillStyle = "#1e2939";
-  context.fill();
-  context.strokeStyle = "#40516a";
-  context.stroke();
+  context.clearRect(0, 0, pixelWidth, pixelHeight);
+  context.setTransform(pixelX, 0, 0, pixelY, center.x * pixelX, center.y * pixelY);
+  if (!horizonOnly) {
+    context.beginPath();
+    context.arc(0, 0, outerRadius, 0, fullTurn);
+    context.fillStyle = "#1e2939";
+    context.fill();
+    context.strokeStyle = "#40516a";
+    context.stroke();
+  }
 
   context.fillStyle = "#0a1323";
   context.fill(windowPath);
@@ -129,11 +169,11 @@ export function drawPlanisphere(
   const occupied: { x: number; y: number; width: number }[] = [];
   context.textAlign = "left";
   context.textBaseline = "middle";
-  context.font = "11px sans-serif";
+  context.font = horizonOnly ? "13px sans-serif" : "11px sans-serif";
   const writeLabel = (text: string, x: number, y: number) => {
     const width = context.measureText(text).width;
     if (occupied.some(box => Math.abs(box.y - y) < 13 && x < box.x + box.width + 3 && x + width + 3 > box.x)) return false;
-    if (!context.isPointInPath(windowPath, (x + width / 2) * pixels / size + pixels / 2, y * pixels / size + pixels / 2)) return false;
+    if (!context.isPointInPath(windowPath, (center.x + x + width / 2) * pixelX, (center.y + y) * pixelY)) return false;
     occupied.push({ x, y, width });
     context.fillText(text, x, y);
     return true;
@@ -178,8 +218,8 @@ export function drawPlanisphere(
     const point = horizonDirection(frame.latitude, azimuth);
     context.fillText(label, point.x * scale + dx, point.y * scale + dy);
   }
-  drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
-  return visible;
+  if (!horizonOnly) drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
+  return { visible, center };
 }
 
 function drawRings(context: CanvasRenderingContext2D, date: string, time: string, hemisphere: number) {

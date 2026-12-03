@@ -6,12 +6,22 @@ import { dateAt, dayOfYear, instantAt, shiftDate } from "./observation";
 import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
 import { planetPositions } from "./planets";
+import { setupNightTimeline } from "./night-timeline";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#planisphere")!;
+const page = document.querySelector<HTMLElement>("main")!;
+const expand = document.querySelector<HTMLButtonElement>("#expand-sky")!;
+const close = document.querySelector<HTMLButtonElement>("#close-sky")!;
+const expanded = document.querySelector<HTMLElement>("#expanded-sky")!;
+const expandedCanvas = document.querySelector<HTMLCanvasElement>("#expanded-chart")!;
+const expandedStage = document.querySelector(".expanded-stage")!;
+const expandedStatus = document.querySelector("#expanded-status")!;
+const expandedObservation = document.querySelector("#expanded-observation")!;
 const date = document.querySelector<HTMLInputElement>("#date")!;
 const time = document.querySelector<HTMLInputElement>("#time")!;
 const status = document.querySelector("#chart-status")!;
 const detail = document.querySelector<HTMLElement>("#star-detail")!;
+const controls = detail.parentElement!;
 const starName = document.querySelector("#star-name")!;
 const starAliases = document.querySelector("#star-aliases")!;
 const starGroup = document.querySelector("#star-group")!;
@@ -31,29 +41,42 @@ const catalog = {
   names: new Map(sky.details.map(star => [star.hip, star.name])),
 };
 const details = new Map(sky.details.map(star => [star.hip, star]));
-let visible: ReturnType<typeof drawPlanisphere> = [];
+let visible: ReturnType<typeof drawPlanisphere>["visible"] = [];
+let expandedCenter = { x: 0, y: 0 };
 let selection: number | undefined;
+let nativeFullscreen = false;
+let fullscreenRequest = false;
+const updateNightTimeline = setupNightTimeline(date, time, render);
 
 date.value = dateAt(new Date(), location.timeZone);
 time.value = "21:00";
 
 function render() {
+  const horizonOnly = !expanded.hidden;
+  const activeCanvas = horizonOnly ? expandedCanvas : canvas;
+  const activeStatus = horizonOnly ? expandedStatus : status;
+  if (horizonOnly) {
+    expandedObservation.textContent = [location.name, date.value, time.value].filter(Boolean).join(" · ");
+    updateNightTimeline();
+  }
   const instant = date.validity.valid && time.validity.valid
     ? instantAt(date.value, time.value, location.timeZone)
     : null;
   if (!instant) {
-    status.textContent = "请选择有效的当地日期和时间。";
-    canvas.hidden = true;
+    activeStatus.textContent = "请选择有效的当地日期和时间。";
+    activeCanvas.hidden = true;
     detail.hidden = true;
     visible = [];
     selection = undefined;
     return;
   }
-  status.textContent = "";
-  canvas.hidden = false;
+  activeStatus.textContent = "";
+  activeCanvas.hidden = false;
   const frame = createSkyFrame(instant, location);
   const planets = planetPositions(instant, location);
-  visible = drawPlanisphere(canvas, frame, { ...catalog, planets }, date.value, time.value, selection);
+  const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, selection, horizonOnly);
+  visible = drawing.visible;
+  if (horizonOnly) expandedCenter = drawing.center;
   if (!visible.some(point => point.hip === selection)) selection = undefined;
   const star = selection === undefined ? undefined : details.get(selection);
   detail.hidden = !star;
@@ -71,6 +94,51 @@ function render() {
 date.addEventListener("input", render);
 time.addEventListener("input", render);
 window.addEventListener("resize", render);
+new ResizeObserver(() => { if (!expanded.hidden) render(); }).observe(expandedStage);
+
+expand.addEventListener("click", () => {
+  expanded.hidden = false;
+  page.inert = true;
+  document.body.classList.add("showing-expanded-sky");
+  expandedStage.append(detail);
+  close.focus();
+  render();
+
+  if (document.fullscreenEnabled && !fullscreenRequest) {
+    fullscreenRequest = true;
+    void expanded.requestFullscreen({ navigationUI: "hide" }).then(() => {
+      if (expanded.hidden && document.fullscreenElement === expanded) {
+        void document.exitFullscreen().catch(() => {});
+      }
+    }).catch(() => {
+      // The viewport-sized view remains available when native fullscreen is denied.
+    }).finally(() => { fullscreenRequest = false; });
+  }
+});
+
+function closeExpanded() {
+  if (expanded.hidden) return;
+  expanded.hidden = true;
+  page.inert = false;
+  document.body.classList.remove("showing-expanded-sky");
+  controls.append(detail);
+  nativeFullscreen = false;
+  if (document.fullscreenElement === expanded) void document.exitFullscreen().catch(() => {});
+  render();
+  expand.focus({ preventScroll: true });
+}
+
+close.addEventListener("click", closeExpanded);
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement === expanded) nativeFullscreen = true;
+  else if (nativeFullscreen) closeExpanded();
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || expanded.hidden) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeExpanded();
+}, true);
 
 function changeLocation(site: typeof location) {
   location = site;
@@ -184,7 +252,13 @@ canvas.addEventListener("click", event => {
   render();
 });
 
-canvas.addEventListener("keydown", event => {
+expandedCanvas.addEventListener("click", event => {
+  const bounds = expandedCanvas.getBoundingClientRect();
+  selection = nearestStar(event.clientX - bounds.left - expandedCenter.x, event.clientY - bounds.top - expandedCenter.y);
+  render();
+});
+
+function selectByKeyboard(event: KeyboardEvent) {
   if (!["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) return;
   event.preventDefault();
   if (event.key === "Escape") selection = undefined;
@@ -194,7 +268,10 @@ canvas.addEventListener("keydown", event => {
     selection = visible[(next + visible.length) % visible.length].hip;
   }
   render();
-});
+}
+
+canvas.addEventListener("keydown", selectByKeyboard);
+expandedCanvas.addEventListener("keydown", selectByKeyboard);
 
 function nearestStar(x: number, y: number) {
   let best: number | undefined;
