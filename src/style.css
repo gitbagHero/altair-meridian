@@ -189,6 +189,7 @@ footer {
   inset: 0;
   z-index: 2;
   display: grid;
+  grid-template-columns: clamp(8.5rem, 19vw, 12rem) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   background: #101620;
 }
@@ -198,45 +199,48 @@ footer {
 }
 
 .expanded-controls {
-  padding: 0.6rem clamp(1rem, 4vw, 4rem) 0;
+  grid-column: 1 / -1;
+  padding: 0.3rem clamp(1rem, 4vw, 4rem) 0;
   border-bottom: 1px solid #40516a;
 }
 
-.expanded-heading {
+.expanded-sidebar {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+  padding: clamp(0.5rem, 1.6vw, 1rem);
+  overflow: auto;
+  background: #141d2a;
+  border-inline-end: 1px solid #40516a;
   font-size: 0.9rem;
 }
 
-.expanded-heading p {
+.expanded-sidebar p {
   margin: 0;
 }
 
 .expanded-inputs,
 .expanded-inputs > div,
 .expanded-inputs label {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  min-width: 0;
   gap: 0.4rem;
 }
 
 .expanded-inputs {
-  gap: 0.4rem 1rem;
+  gap: 1rem;
+}
+
+.expanded-inputs input {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
 }
 
 #close-sky {
   flex: none;
-  margin-inline-start: auto;
-}
-
-@media (max-width: 42rem) {
-  .expanded-inputs {
-    order: 1;
-    width: 100%;
-  }
+  margin-block-start: auto;
 }
 
 .timeline-strip {
