@@ -5,6 +5,7 @@ import { drawPlanisphere, dateRing, pointerOnDisc } from "./planisphere";
 import { dateAt, dayOfYear, instantAt, shiftDate } from "./observation";
 import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
+import { planetPositions } from "./planets";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#planisphere")!;
 const date = document.querySelector<HTMLInputElement>("#date")!;
@@ -50,7 +51,9 @@ function render() {
   }
   status.textContent = "";
   canvas.hidden = false;
-  visible = drawPlanisphere(canvas, createSkyFrame(instant, location), catalog, date.value, time.value, selection);
+  const frame = createSkyFrame(instant, location);
+  const planets = planetPositions(instant, location);
+  visible = drawPlanisphere(canvas, frame, { ...catalog, planets }, date.value, time.value, selection);
   if (!visible.some(point => point.hip === selection)) selection = undefined;
   const star = selection === undefined ? undefined : details.get(selection);
   detail.hidden = !star;

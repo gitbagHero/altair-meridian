@@ -1,6 +1,7 @@
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, SkyFrame } from "./sky";
 import { dayOfYear, shiftDate } from "./observation";
+import type { Planet } from "./planets";
 
 const size = 800;
 const outerRadius = 300;
@@ -22,6 +23,7 @@ interface Catalog {
   stars: readonly Star[];
   constellations: readonly { name: string; paths: readonly number[][] }[];
   names: ReadonlyMap<number, string>;
+  planets: readonly Planet[];
 }
 
 export function pointerOnDisc(canvas: HTMLCanvasElement, event: MouseEvent) {
@@ -130,11 +132,26 @@ export function drawPlanisphere(
   context.font = "11px sans-serif";
   const writeLabel = (text: string, x: number, y: number) => {
     const width = context.measureText(text).width;
-    if (occupied.some(box => Math.abs(box.y - y) < 13 && x < box.x + box.width + 3 && x + width + 3 > box.x)) return;
-    if (!context.isPointInPath(windowPath, (x + width / 2) * pixels / size + pixels / 2, y * pixels / size + pixels / 2)) return;
+    if (occupied.some(box => Math.abs(box.y - y) < 13 && x < box.x + box.width + 3 && x + width + 3 > box.x)) return false;
+    if (!context.isPointInPath(windowPath, (x + width / 2) * pixels / size + pixels / 2, y * pixels / size + pixels / 2)) return false;
     occupied.push({ x, y, width });
     context.fillText(text, x, y);
+    return true;
   };
+  context.fillStyle = "#90dfd2";
+  context.strokeStyle = "#90dfd2";
+  for (const planet of catalog.planets) {
+    if (horizontalPosition(planet, frame).altitude < 0) continue;
+    const position = projectStar(planet, frame);
+    const x = position.x * scale;
+    const y = position.y * scale;
+    context.beginPath();
+    context.arc(x, y, 3.25, 0, fullTurn);
+    context.stroke();
+    if (!writeLabel(planet.name, x + 6, y - 5)) {
+      writeLabel(planet.name, x - context.measureText(planet.name).width - 6, y + 5);
+    }
+  }
   context.fillStyle = "#a7bcda";
   for (const { text, x, y } of labels) {
     writeLabel(text, x - context.measureText(text).width / 2, y);
