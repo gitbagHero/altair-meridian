@@ -205,18 +205,38 @@ footer {
 .expanded-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   font-size: 0.9rem;
 }
 
 .expanded-heading p {
   margin: 0;
-  font-variant-numeric: tabular-nums;
+}
+
+.expanded-inputs,
+.expanded-inputs > div,
+.expanded-inputs label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.expanded-inputs {
+  gap: 0.4rem 1rem;
 }
 
 #close-sky {
   flex: none;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 42rem) {
+  .expanded-inputs {
+    order: 1;
+    width: 100%;
+  }
 }
 
 .timeline-strip {

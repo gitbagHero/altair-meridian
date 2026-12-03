@@ -1,4 +1,4 @@
-import { shiftDate } from "./observation";
+import { defaultObservationTime, shiftDate } from "./observation";
 
 const dayMinutes = 24 * 60;
 
@@ -79,7 +79,16 @@ function bindStrip<T>(
   });
 }
 
-export function setupNightTimeline(date: HTMLInputElement, time: HTMLInputElement, render: () => void) {
+export function setupNightTimeline(
+  date: HTMLInputElement,
+  time: HTMLInputElement,
+  render: () => void,
+  todayAtLocation: () => string,
+) {
+  const expandedDate = document.querySelector<HTMLInputElement>("#expanded-date")!;
+  const expandedTime = document.querySelector<HTMLInputElement>("#expanded-time")!;
+  const today = document.querySelector<HTMLButtonElement>("#today")!;
+  const resetTime = document.querySelector<HTMLButtonElement>("#reset-time")!;
   const timeStrip = document.querySelector<HTMLElement>("#time-strip")!;
   const timeTicks = document.querySelector("#time-ticks")!;
   const timeMarker = document.querySelector("#selected-time")!;
@@ -94,9 +103,20 @@ export function setupNightTimeline(date: HTMLInputElement, time: HTMLInputElemen
   let previousDateKey = "";
   let pendingRender = false;
 
+  expandedDate.min = date.min;
+  expandedDate.max = date.max;
+
+  function syncFields() {
+    if (expandedDate.value !== date.value) expandedDate.value = date.value;
+    if (expandedTime.value !== time.value) expandedTime.value = time.value;
+  }
+
   function chooseObservation(next: Observation, base = selectedDate) {
-    if (next.date < date.min || next.date > date.max) return;
-    if (base === selectedDate && observation.date === next.date && observation.time === next.time) return;
+    if (next.date && (next.date < date.min || next.date > date.max)) return;
+    if (base === selectedDate && observation.date === next.date && observation.time === next.time) {
+      syncFields();
+      return;
+    }
     selectedDate = base;
     observation = next;
     date.value = next.date;
@@ -108,6 +128,30 @@ export function setupNightTimeline(date: HTMLInputElement, time: HTMLInputElemen
       render();
     });
   }
+
+  expandedDate.addEventListener("input", () => {
+    if (expandedDate.validity.valid) {
+      chooseObservation({ date: expandedDate.value, time: time.value }, expandedDate.value);
+    }
+  });
+  expandedTime.addEventListener("input", () => {
+    if (expandedTime.validity.valid) {
+      chooseObservation({ date: date.value, time: expandedTime.value });
+    }
+  });
+  expandedDate.addEventListener("blur", () => {
+    if (!expandedDate.validity.valid) expandedDate.value = date.value;
+  });
+  expandedTime.addEventListener("blur", () => {
+    if (!expandedTime.validity.valid) expandedTime.value = time.value;
+  });
+  today.addEventListener("click", () => {
+    const currentDate = todayAtLocation();
+    chooseObservation({ date: currentDate, time: time.value }, currentDate);
+  });
+  resetTime.addEventListener("click", () => {
+    chooseObservation({ date: date.value, time: defaultObservationTime });
+  });
 
   bindStrip(timeStrip, () => pixelsPerMinute, () => date.value ? observation : undefined, (origin, minutes) => {
     chooseObservation(shiftClock(origin, minutes, clockDateBounds(selectedDate, date.min, date.max)));
@@ -123,6 +167,7 @@ export function setupNightTimeline(date: HTMLInputElement, time: HTMLInputElemen
       observation = { date: date.value, time: time.value };
       selectedDate = date.value ? nightDateFor(date.value, time.value) : "";
     }
+    syncFields();
     const timeWidth = timeStrip.clientWidth;
     const timeKey = `${observation.date}/${observation.time}/${selectedDate}/${timeWidth}`;
     if (timeKey !== previousTimeKey) {

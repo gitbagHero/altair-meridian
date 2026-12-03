@@ -2,7 +2,7 @@ import "./style.css";
 import sky from "./data/sky.json";
 import { createSkyFrame } from "./sky";
 import { drawPlanisphere, dateRing, pointerOnDisc } from "./planisphere";
-import { dateAt, dayOfYear, instantAt, shiftDate } from "./observation";
+import { dateAt, dayOfYear, defaultObservationTime, instantAt, shiftDate } from "./observation";
 import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
 import { planetPositions } from "./planets";
@@ -16,7 +16,7 @@ const expanded = document.querySelector<HTMLElement>("#expanded-sky")!;
 const expandedCanvas = document.querySelector<HTMLCanvasElement>("#expanded-chart")!;
 const expandedStage = document.querySelector(".expanded-stage")!;
 const expandedStatus = document.querySelector("#expanded-status")!;
-const expandedObservation = document.querySelector("#expanded-observation")!;
+const expandedLocation = document.querySelector("#expanded-location")!;
 const date = document.querySelector<HTMLInputElement>("#date")!;
 const time = document.querySelector<HTMLInputElement>("#time")!;
 const status = document.querySelector("#chart-status")!;
@@ -46,17 +46,21 @@ let expandedCenter = { x: 0, y: 0 };
 let selection: number | undefined;
 let nativeFullscreen = false;
 let fullscreenRequest = false;
-const updateNightTimeline = setupNightTimeline(date, time, render);
+const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation);
 
-date.value = dateAt(new Date(), location.timeZone);
-time.value = "21:00";
+date.value = todayAtLocation();
+time.value = defaultObservationTime;
+
+function todayAtLocation() {
+  return dateAt(new Date(), location.timeZone);
+}
 
 function render() {
   const horizonOnly = !expanded.hidden;
   const activeCanvas = horizonOnly ? expandedCanvas : canvas;
   const activeStatus = horizonOnly ? expandedStatus : status;
   if (horizonOnly) {
-    expandedObservation.textContent = [location.name, date.value, time.value].filter(Boolean).join(" · ");
+    expandedLocation.textContent = location.name;
     updateNightTimeline();
   }
   const instant = date.validity.valid && time.validity.valid

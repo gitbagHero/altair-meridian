@@ -54,7 +54,17 @@
     <section id="expanded-sky" class="expanded-sky" role="dialog" aria-modal="true" aria-label="全屏星图" hidden>
       <header class="expanded-controls">
         <div class="expanded-heading">
-          <p id="expanded-observation"></p>
+          <p id="expanded-location"></p>
+          <div class="expanded-inputs" role="group" aria-label="观测日期与时间">
+            <div>
+              <label>观测日期 <input id="expanded-date" type="date" required /></label>
+              <button id="today" type="button">回到今天</button>
+            </div>
+            <div>
+              <label>当地时间 <input id="expanded-time" type="time" required /></label>
+              <button id="reset-time" type="button">恢复 21:00</button>
+            </div>
+          </div>
           <button id="close-sky" type="button">退出全屏</button>
         </div>
         <div id="time-strip" class="timeline-strip" tabindex="0" role="group" aria-label="循环时间带，按左右方向键切换分钟" aria-describedby="selected-time">
