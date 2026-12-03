@@ -11,30 +11,33 @@
       <p>中文活动星图</p>
 
       <section class="sky" aria-label="活动星图">
-        <div class="location-controls">
-          <div class="city-picker">
-            <label for="city-search">观测地点</label>
-            <input id="city-search" type="search" placeholder="搜索城市" autocomplete="off" aria-controls="city-results" />
-            <ul id="city-results" class="city-results" aria-label="城市搜索结果" hidden></ul>
+        <div class="sky-controls">
+          <div class="location-controls">
+            <div class="city-picker">
+              <label for="city-search">观测地点</label>
+              <input id="city-search" type="search" placeholder="搜索城市" autocomplete="off" aria-controls="city-results" />
+              <ul id="city-results" class="city-results" aria-label="城市搜索结果" hidden></ul>
+            </div>
+            <button id="locate" type="button">使用我的位置</button>
+            <label id="time-zone-control" hidden>时区 <select id="time-zone"></select></label>
           </div>
-          <button id="locate" type="button">使用我的位置</button>
-          <label id="time-zone-control" hidden>时区 <select id="time-zone"></select></label>
+          <p id="location-status" role="status"></p>
+          <div class="observation-controls">
+            <span id="location-name">北京</span>
+            <label>观测日期 <input id="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+            <label>当地时间 <input id="time" type="time" required /></label>
+          </div>
+          <p id="chart-status" role="status"></p>
+          <p class="chart-help">拖动日期圈切换日期，点击亮星查看星名。</p>
+          <aside id="star-detail" class="star-detail" aria-live="polite" hidden>
+            <strong id="star-name"></strong>
+            <span id="star-aliases"></span>
+            <span id="star-group"></span>
+          </aside>
         </div>
-        <p id="location-status" role="status"></p>
-        <div class="observation-controls">
-          <span id="location-name">北京</span>
-          <label>观测日期 <input id="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
-          <label>当地时间 <input id="time" type="time" required /></label>
-        </div>
-        <p id="chart-status" role="status"></p>
         <canvas id="planisphere" width="800" height="800" tabindex="0" aria-label="星盘，拖动日期圈切换日期，点击亮星或用左右方向键查看星名">
           当前浏览器无法显示星图。
         </canvas>
-        <aside id="star-detail" class="star-detail" aria-live="polite" hidden>
-          <strong id="star-name"></strong>
-          <span id="star-aliases"></span>
-          <span id="star-group"></span>
-        </aside>
       </section>
 
       <figure class="motto" lang="en">
@@ -45,6 +48,7 @@
           Marcus Chown, <cite><a href="https://marcuschown.com/wp-content/uploads/2014/09/Never-Ending-Days-of-Being-Dead-sample.pdf#page=10">The Never-Ending Days of Being Dead</a></cite>
         </figcaption>
       </figure>
+      <footer><a href="./NOTICE.txt">数据与许可</a></footer>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
