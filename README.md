@@ -2,6 +2,8 @@
 
 面向电脑浏览器的中文活动星图。通过日期圈、时间圈和固定地平窗口，查看指定地点和时间的星空，并比较同一时刻在不同月份能看到的星座。
 
+[打开在线星图](https://gitbaghero.github.io/altair-meridian/)
+
 首版功能、增量进度和验收结果见[开发计划](docs/development-plan.md)。
 
 ## 本地运行
