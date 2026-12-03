@@ -11,8 +11,13 @@
       <p>中文活动星图</p>
 
       <section class="sky" aria-label="活动星图">
-        <p>北京 · 2026-01-15 21:00（当地时间）</p>
-        <canvas id="planisphere" width="720" height="720" aria-label="北京冬夜亮星与地平窗口">
+        <div class="observation-controls">
+          <span id="location-name">北京</span>
+          <label>观测日期 <input id="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+          <label>当地时间 <input id="time" type="time" required /></label>
+        </div>
+        <p id="chart-status" role="status"></p>
+        <canvas id="planisphere" width="800" height="800" aria-label="星盘，拖动日期圈切换日期">
           当前浏览器无法显示星图。
         </canvas>
       </section>

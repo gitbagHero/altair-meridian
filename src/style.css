@@ -39,9 +39,34 @@ main > p {
   margin-block: 1.5rem 2rem;
 }
 
-.sky > p {
-  margin: 0;
+.observation-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.observation-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+input {
+  color: inherit;
+  background: #1e2939;
+  border: 1px solid #58677f;
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  font: inherit;
+}
+
+#chart-status {
   color: #c5cddd;
+}
+
+#chart-status:empty {
+  display: none;
 }
 
 canvas {
@@ -49,6 +74,7 @@ canvas {
   width: min(100%, 42rem);
   height: auto;
   margin-inline: auto;
+  touch-action: none;
 }
 
 .motto {
