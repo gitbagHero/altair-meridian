@@ -6,6 +6,7 @@ import type { Planet } from "./planets";
 const size = 800;
 const outerRadius = 300;
 const fullTurn = 2 * Math.PI;
+const backgroundMagnitudeLimit = 4.5;
 export const dateRing = { inner: 319, outer: 356 };
 const directions = [
   { label: "北", azimuth: 0, dx: 0, dy: -17 },
@@ -22,8 +23,15 @@ export interface Star extends Equatorial {
 interface Catalog {
   stars: readonly Star[];
   constellations: readonly { name: string; paths: readonly number[][] }[];
+  lineStars: ReadonlySet<number>;
   names: ReadonlyMap<number, string>;
   planets: readonly Planet[];
+}
+
+interface ChartOptions {
+  selection?: number;
+  horizonOnly: boolean;
+  layers: { constellationLines: boolean; backgroundStars: boolean };
 }
 
 export function fitHorizon(latitude: number, width: number, height: number) {
@@ -68,8 +76,7 @@ export function drawPlanisphere(
   catalog: Catalog,
   date: string,
   time: string,
-  selection?: number,
-  horizonOnly = false,
+  { selection, horizonOnly, layers }: ChartOptions,
 ) {
   const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
   const { width, height } = bounds;
@@ -137,8 +144,10 @@ export function drawPlanisphere(
       const from = projected.get(left);
       const to = projected.get(right);
       if (!from || !to || (!from.aboveHorizon && !to.aboveHorizon)) continue;
-      context.moveTo(from.x, from.y);
-      context.lineTo(to.x, to.y);
+      if (layers.constellationLines) {
+        context.moveTo(from.x, from.y);
+        context.lineTo(to.x, to.y);
+      }
       if (from.aboveHorizon) labelStars.add(left);
       if (to.aboveHorizon) labelStars.add(right);
     }
@@ -152,17 +161,21 @@ export function drawPlanisphere(
     }
     labels.push({ text: constellation.name, x: x / labelStars.size, y: y / labelStars.size - 7 });
   }
-  context.stroke();
+  if (layers.constellationLines) context.stroke();
 
   const visible = [];
   context.fillStyle = "#f6f0df";
   for (const star of projected.values()) {
     if (!star.aboveHorizon) continue;
+    const named = catalog.names.has(star.hip);
+    if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip)) {
+      continue;
+    }
     const radius = Math.max(0.45, 2.25 - 0.33 * star.magnitude);
     context.beginPath();
     context.arc(star.x, star.y, radius, 0, fullTurn);
     context.fill();
-    if (catalog.names.has(star.hip)) visible.push(star);
+    if (named) visible.push(star);
   }
 
   visible.sort((a, b) => a.magnitude - b.magnitude);

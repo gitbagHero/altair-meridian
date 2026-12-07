@@ -41,9 +41,11 @@ let matches: City[] = [];
 const catalog = {
   stars: sky.stars.map(([hip, raHours, decDegrees, magnitude]) => ({ hip, raHours, decDegrees, magnitude })),
   constellations: sky.constellations,
+  lineStars: new Set(sky.constellations.flatMap(({ paths }) => paths.flat())),
   names: new Map(sky.details.map(star => [star.hip, star.name])),
 };
 const details = new Map(sky.details.map(star => [star.hip, star]));
+const layers = { constellationLines: true, backgroundStars: true };
 let visible: ReturnType<typeof drawPlanisphere>["visible"] = [];
 let expandedCenter = { x: 0, y: 0 };
 let selection: number | undefined;
@@ -81,7 +83,9 @@ function render() {
   activeCanvas.hidden = false;
   const frame = createSkyFrame(instant, location);
   const planets = planetPositions(instant, location);
-  const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, selection, horizonOnly);
+  const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, {
+    selection, horizonOnly, layers,
+  });
   visible = drawing.visible;
   if (horizonOnly) expandedCenter = drawing.center;
   if (!visible.some(point => point.hip === selection)) selection = undefined;
@@ -95,6 +99,18 @@ function render() {
       star.asterism && `${star.asterism}（星官）`,
       star.region && `${star.region}（${kind}）`,
     ].filter(Boolean).join(" · ");
+  }
+}
+
+for (const layer of ["constellationLines", "backgroundStars"] as const) {
+  const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${layer}"]`);
+  for (const input of inputs) {
+    input.checked = layers[layer];
+    input.addEventListener("change", () => {
+      layers[layer] = input.checked;
+      for (const control of inputs) control.checked = input.checked;
+      render();
+    });
   }
 }
 
