@@ -129,11 +129,15 @@ export function setupSkyViewport(
     scheduleDraw();
   });
 
-  canvas.addEventListener("lostpointercapture", event => {
+  function endDrag(event: PointerEvent) {
     if (event.pointerId !== drag?.pointer) return;
     drag = undefined;
     canvas.classList.remove("panning");
-  });
+  }
+
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
 
   canvas.addEventListener("click", event => {
     if (dragged) return;

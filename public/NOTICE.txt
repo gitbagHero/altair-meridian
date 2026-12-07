@@ -61,6 +61,14 @@ https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc
 https://github.com/Stellarium/stellarium/tree/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern
 https://github.com/Stellarium/stellarium/tree/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese
 
+Selected star clusters
+
+Positions adapted from OpenNGC by Mattia Verga under CC BY-SA 4.0.
+Selected entries were converted to decimal RA hours and declination degrees,
+with Chinese names added and the NGC 869 / NGC 884 positions averaged for C14.
+https://github.com/mattiaverga/OpenNGC/tree/4e2398a263de663d83f7b86be80c368c34335764
+https://creativecommons.org/licenses/by-sa/4.0/
+
 City index
 
 GeoNames gazetteer extracts were filtered to the supported places and adapted

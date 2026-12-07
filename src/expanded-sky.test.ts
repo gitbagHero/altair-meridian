@@ -3,6 +3,8 @@ import { fitHorizon, starRadius } from "./planisphere";
 import { clockDateBounds, nightDateFor, shiftClock } from "./night-timeline";
 import { boundSkyView, zoomSkyView } from "./sky-viewport";
 import { labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
+import { visibleClusters } from "./clusters";
+import { createSkyFrame } from "./sky";
 
 describe("fullscreen horizon", () => {
   it.each([39.9042, -33.8688, 0, 89.9])("fits the entire horizon at latitude %s", latitude => {
@@ -109,4 +111,15 @@ it("makes Sirius and Betelgeuse several times wider than a third-magnitude star 
   expect(starRadius(0.45, true) / ordinary).toBeGreaterThan(3);
   expect(starRadius(4, true)).toBe(starRadius(4, false));
   expect(starRadius(-1.44, false)).toBeCloseTo(2.7252);
+});
+
+it("projects the Pleiades only above the horizon and inside the fullscreen viewport", () => {
+  const beijing = { latitude: 39.9042, longitude: 116.4074 };
+  const winter = createSkyFrame(new Date("2026-01-15T13:00:00Z"), beijing);
+  const summer = createSkyFrame(new Date("2026-07-15T13:00:00Z"), beijing);
+  const viewport = { center: { x: 640, y: 350 }, scale: 2, width: 1280, height: 700 };
+  const pleiades = "昴星团 · M45";
+  expect(visibleClusters(winter, viewport).map(marker => marker.label)).toContain(pleiades);
+  expect(visibleClusters(summer, viewport).map(marker => marker.label)).not.toContain(pleiades);
+  expect(visibleClusters(winter, { ...viewport, center: { x: -1000, y: 350 } })).toEqual([]);
 });

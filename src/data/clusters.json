@@ -1,0 +1,9 @@
+[
+  {"name": "昴星团", "designation": "M45", "raHours": 3.791278, "decDegrees": 24.105278},
+  {"name": "毕星团", "designation": "C41", "raHours": 4.448333, "decDegrees": 15.866667},
+  {"name": "蜂巢星团", "designation": "M44", "raHours": 8.672833, "decDegrees": 19.672056},
+  {"name": "英仙座双星团", "designation": "C14", "raHours": 2.345925, "decDegrees": 57.130681},
+  {"name": "武仙座球状星团", "designation": "M13", "raHours": 16.694897, "decDegrees": 36.461306},
+  {"name": "托勒密星团", "designation": "M7", "raHours": 17.89755, "decDegrees": -34.792833},
+  {"name": "半人马座ω星团", "designation": "NGC 5139", "raHours": 13.446081, "decDegrees": -47.476861}
+]

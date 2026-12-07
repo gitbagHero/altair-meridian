@@ -12,6 +12,8 @@
 
 全屏星图可用鼠标滚轮或触控板捏合在 100% 到 400% 之间缩放，放大后可拖动浏览。恒星按视星等呈现不同明暗。低于 150% 时标注各星座的代表星，例如猎户座的参宿四和参宿七。达到 150% 后，标注视野内所有已收录的中文星名。
 
+达到 200% 后，视野内的昴星团、蜂巢星团等知名星团会以淡紫色虚线圆标出，并显示中文名和目录编号。
+
 功能范围、增量进度和验收结果见[开发计划](docs/development-plan.md)。
 
 ## 本地运行
@@ -31,6 +33,7 @@ npm run dev
 
 - 恒星坐标和视星等来自 David Nash 的 HYG v4.1。数据按视星等与星座连线端点筛选，再保留 HIP 编号、赤经、赤纬和视星等。中文星名记录另保留恒星所属的现代星座。 [HYG 版本及许可](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/README.md) · [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv)
 - 现代星座连线来自 Stellarium 团队，传统星名和垣宿归属依据 Stellarium 的中国传统星空文化。连线经 HIP 筛选，名称和星官归属汇总成亮星详情。 [现代星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/index.json) · [中国传统星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/index.json) · [星官归属表及署名](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/description.md)
+- `src/data/clusters.json` 从 Mattia Verga 的 OpenNGC 选取少量星团，转换 J2000 坐标单位并补充中文名。英仙座双星团（C14）使用 NGC 869 与 NGC 884 的坐标中点。数据沿用 CC BY-SA 4.0。 [OpenNGC 版本及许可](https://github.com/mattiaverga/OpenNGC/tree/4e2398a263de663d83f7b86be80c368c34335764)
 
 下载上述四份数据文件后，用 Python 3.10+ 重新生成星表。
 

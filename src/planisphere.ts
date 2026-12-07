@@ -1,5 +1,6 @@
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, Point, SkyFrame } from "./sky";
+import { clusterLabelZoom, visibleClusters } from "./clusters";
 import { dayOfYear, shiftDate } from "./observation";
 import type { Planet } from "./planets";
 import type { SkyView } from "./sky-viewport";
@@ -12,6 +13,8 @@ const fullTurn = 2 * Math.PI;
 const backgroundMagnitudeLimit = 4.5;
 const stellarMagnitudeRange = { brightest: -1.5, faintest: 5.5 };
 const brightStarMagnitudeLimit = 3.5;
+const clusterColor = "#cfb7f6";
+const clusterRadius = 7;
 export const dateRing = { inner: 319, outer: 356 };
 const directions = [
   { label: "北", azimuth: 0, dx: 0, dy: -17 },
@@ -191,6 +194,20 @@ export function drawPlanisphere(
 
   const visible = [];
   const occupied: LabelBox[] = [];
+  const clusters = horizonOnly && zoom >= clusterLabelZoom ? visibleClusters(frame, { center, scale, width, height }) : [];
+  if (clusters.length) {
+    context.save();
+    context.strokeStyle = clusterColor;
+    context.lineWidth = 1.3;
+    context.setLineDash([2, 2]);
+    for (const { x, y } of clusters) {
+      context.beginPath();
+      context.arc(x, y, clusterRadius, 0, fullTurn);
+      context.stroke();
+      occupied.push({ x: x - clusterRadius, y, width: 2 * clusterRadius, height: 2 * clusterRadius });
+    }
+    context.restore();
+  }
   context.fillStyle = "#f6f0df";
   for (const star of projected.values()) {
     if (!star.aboveHorizon) continue;
@@ -272,16 +289,22 @@ export function drawPlanisphere(
     occupied.push({ x: x - labelWidth / 2, y, width: labelWidth });
   }
   if (horizonOnly) {
-    context.fillStyle = "#f3dbad";
     context.font = "13px sans-serif";
     context.textAlign = "left";
     const viewport = { left: 2 - center.x, right: width - center.x - 2, top: 2 - center.y, bottom: height - center.y - 2 };
-    for (const star of starsToLabel(visible, zoom)) {
-      const name = catalog.names.get(star.hip)!;
-      const box = placeStarLabel(star, context.measureText(name).width, viewport, occupied, insideHorizon, zoom >= allStarLabelsZoom);
-      if (!box) continue;
+    const drawName = (name: string, position: Point & { radius: number }) => {
+      const box = placeStarLabel(position, context.measureText(name).width, viewport, occupied, insideHorizon, zoom >= allStarLabelsZoom);
+      if (!box) return;
       occupied.push(box);
       context.fillText(name, box.x, box.y, box.width);
+    };
+    context.fillStyle = clusterColor;
+    for (const cluster of clusters) {
+      drawName(cluster.label, { ...cluster, radius: clusterRadius });
+    }
+    context.fillStyle = "#f3dbad";
+    for (const star of starsToLabel(visible, zoom)) {
+      drawName(catalog.names.get(star.hip)!, star);
     }
   } else {
     drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
