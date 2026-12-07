@@ -7,6 +7,7 @@ import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
 import { planetPositions } from "./planets";
 import { setupNightTimeline } from "./night-timeline";
+import { setupSkyViewport } from "./sky-viewport";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#planisphere")!;
 const page = document.querySelector<HTMLElement>("main")!;
@@ -52,6 +53,10 @@ let selection: number | undefined;
 let nativeFullscreen = false;
 let fullscreenRequest = false;
 const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation);
+const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOutputElement>("#sky-zoom")!, render, point => {
+  selection = nearestStar(point.x - expandedCenter.x, point.y - expandedCenter.y);
+  render();
+});
 
 date.value = todayAtLocation();
 time.value = defaultObservationTime;
@@ -84,7 +89,7 @@ function render() {
   const frame = createSkyFrame(instant, location);
   const planets = planetPositions(instant, location);
   const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, {
-    selection, horizonOnly, layers,
+    selection, horizonOnly, layers, view: horizonOnly ? viewport.current() : undefined,
   });
   visible = drawing.visible;
   if (horizonOnly) expandedCenter = drawing.center;
@@ -170,6 +175,7 @@ expand.addEventListener("click", () => {
 function closeExpanded() {
   if (expanded.hidden) return;
   expanded.hidden = true;
+  viewport.reset();
   setExpandedTools(false);
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
@@ -301,12 +307,6 @@ canvas.addEventListener("click", event => {
   const { x, y, radius } = pointerOnDisc(canvas, event);
   if (radius >= dateRing.inner) return;
   selection = nearestStar(x, y);
-  render();
-});
-
-expandedCanvas.addEventListener("click", event => {
-  const bounds = expandedCanvas.getBoundingClientRect();
-  selection = nearestStar(event.clientX - bounds.left - expandedCenter.x, event.clientY - bounds.top - expandedCenter.y);
   render();
 });
 

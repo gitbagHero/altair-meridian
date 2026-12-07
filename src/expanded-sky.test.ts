@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fitHorizon } from "./planisphere";
 import { clockDateBounds, nightDateFor, shiftClock } from "./night-timeline";
+import { boundSkyView, zoomSkyView } from "./sky-viewport";
 
 describe("fullscreen horizon", () => {
   it.each([39.9042, -33.8688, 0, 89.9])("fits the entire horizon at latitude %s", latitude => {
@@ -46,5 +47,24 @@ describe("night timeline", () => {
     expect(leap).toEqual({ first: "2028-02-28", last: "2028-03-01" });
     expect(shiftClock({ date: "2028-02-29", time: "00:00" }, -1, leap)).toEqual({ date: "2028-02-28", time: "23:59" });
     expect(clockDateBounds("1900-01-01", "1900-01-01", "2100-12-31").first).toBe("1900-01-01");
+  });
+});
+
+describe("fullscreen viewport", () => {
+  it("keeps the star under the pointer in place while zooming in", () => {
+    const view = { zoom: 1.5, offset: { x: -80, y: 30 } };
+    const anchor = { x: 265, y: -120 };
+    const next = zoomSkyView(view, 2.3, anchor, 1280, 620);
+    expect((anchor.x - next.offset.x) / next.zoom).toBeCloseTo((anchor.x - view.offset.x) / view.zoom);
+    expect((anchor.y - next.offset.y) / next.zoom).toBeCloseTo((anchor.y - view.offset.y) / view.zoom);
+  });
+
+  it("clamps scale and pan and recenters exactly at the default scale", () => {
+    const view = { zoom: 2, offset: { x: 800, y: -800 } };
+    expect(boundSkyView(view, 1280, 620).offset).toEqual({ x: 640, y: -310 });
+    expect(zoomSkyView(view, 20, { x: 0, y: 0 }, 1280, 620).zoom).toBe(4);
+    expect(zoomSkyView(view, 0.9, { x: -90, y: 90 }, 1280, 620)).toEqual({
+      zoom: 1, offset: { x: 0, y: 0 },
+    });
   });
 });

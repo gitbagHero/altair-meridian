@@ -377,6 +377,26 @@ footer {
   height: 100%;
 }
 
+#expanded-chart.zoomed {
+  cursor: grab;
+}
+
+#expanded-chart.panning {
+  cursor: grabbing;
+}
+
+.sky-zoom {
+  position: absolute;
+  inset: auto auto 1rem 1rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.25rem;
+  background: #101620;
+  color: #c5cddd;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 #expanded-status {
   margin: 1rem;
 }

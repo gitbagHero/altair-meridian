@@ -68,9 +68,10 @@
       </header>
       <div class="expanded-stage">
         <p id="expanded-status" role="status"></p>
-        <canvas id="expanded-chart" tabindex="0" aria-label="地平线内的星图，点击亮星或用左右方向键查看星名">
+        <canvas id="expanded-chart" tabindex="0" aria-label="地平线内的星图，滚轮、触控板捏合或加减键缩放，点击亮星或用左右方向键查看星名">
           当前浏览器无法显示星图。
         </canvas>
+        <output id="sky-zoom" class="sky-zoom" aria-label="星图缩放比例" aria-live="off">100%</output>
         <div class="expanded-tools">
           <button id="expanded-tools-toggle" type="button" aria-label="全屏星图控制" aria-expanded="false" aria-controls="expanded-options" title="星图控制">
             <span aria-hidden="true">★</span>

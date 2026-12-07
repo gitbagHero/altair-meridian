@@ -2,6 +2,7 @@ import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from 
 import type { Equatorial, Point, SkyFrame } from "./sky";
 import { dayOfYear, shiftDate } from "./observation";
 import type { Planet } from "./planets";
+import type { SkyView } from "./sky-viewport";
 
 const size = 800;
 const outerRadius = 300;
@@ -33,6 +34,7 @@ interface ChartOptions {
   selection?: number;
   horizonOnly: boolean;
   layers: { constellationLines: boolean; backgroundStars: boolean };
+  view?: SkyView;
 }
 
 function starOpacity(magnitude: number) {
@@ -84,7 +86,7 @@ export function drawPlanisphere(
   catalog: Catalog,
   date: string,
   time: string,
-  { selection, horizonOnly, layers }: ChartOptions,
+  { selection, horizonOnly, layers, view }: ChartOptions,
 ) {
   const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
   const { width, height } = bounds;
@@ -100,8 +102,12 @@ export function drawPlanisphere(
   if (!context) return { visible: [], center };
 
   const fitted = horizonOnly ? fitHorizon(frame.latitude, width, height) : undefined;
-  const scale = fitted?.scale ?? outerRadius / (180 - Math.abs(frame.latitude));
-  if (fitted) Object.assign(center, fitted.center);
+  const zoom = view?.zoom ?? 1;
+  const scale = fitted ? fitted.scale * zoom : outerRadius / (180 - Math.abs(frame.latitude));
+  if (fitted) {
+    center.x += (fitted.center.x - center.x) * zoom + (view?.offset.x ?? 0);
+    center.y += (fitted.center.y - center.y) * zoom + (view?.offset.y ?? 0);
+  }
   const windowPath = new Path2D();
   if (frame.latitude === 0) {
     windowPath.arc(0, 0, 180 * scale, 0, Math.PI);
@@ -175,6 +181,9 @@ export function drawPlanisphere(
   context.fillStyle = "#f6f0df";
   for (const star of projected.values()) {
     if (!star.aboveHorizon) continue;
+    const screenX = center.x + star.x;
+    const screenY = center.y + star.y;
+    if (screenX < 0 || screenX >= width || screenY < 0 || screenY >= height) continue;
     const named = catalog.names.has(star.hip);
     if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip)) {
       continue;
