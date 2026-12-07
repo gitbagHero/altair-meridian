@@ -7,6 +7,7 @@ const size = 800;
 const outerRadius = 300;
 const fullTurn = 2 * Math.PI;
 const backgroundMagnitudeLimit = 4.5;
+const stellarMagnitudeRange = { brightest: -1.5, faintest: 5.5 };
 export const dateRing = { inner: 319, outer: 356 };
 const directions = [
   { label: "北", azimuth: 0, dx: 0, dy: -17 },
@@ -32,6 +33,13 @@ interface ChartOptions {
   selection?: number;
   horizonOnly: boolean;
   layers: { constellationLines: boolean; backgroundStars: boolean };
+}
+
+function starOpacity(magnitude: number) {
+  const { brightest, faintest } = stellarMagnitudeRange;
+  const brightness = Math.max(0, Math.min(1, (faintest - magnitude) / (faintest - brightest)));
+  // Compress the visual range so the faintest catalog stars remain visible.
+  return 0.38 + 0.62 * brightness;
 }
 
 export function fitHorizon(latitude: number, width: number, height: number) {
@@ -172,11 +180,13 @@ export function drawPlanisphere(
       continue;
     }
     const radius = Math.max(0.45, 2.25 - 0.33 * star.magnitude);
+    if (horizonOnly) context.globalAlpha = starOpacity(star.magnitude);
     context.beginPath();
     context.arc(star.x, star.y, radius, 0, fullTurn);
     context.fill();
     if (named) visible.push(star);
   }
+  context.globalAlpha = 1;
 
   visible.sort((a, b) => a.magnitude - b.magnitude);
   const occupied: { x: number; y: number; width: number }[] = [];
