@@ -140,7 +140,8 @@ expandedTools.addEventListener("pointerleave", event => {
   const focused = document.activeElement;
   if (event.pointerType !== "mouse") return;
   // A native date or time picker can take the pointer outside the document.
-  if (event.relatedTarget === null && focused instanceof HTMLInputElement && expandedOptions.contains(focused)) return;
+  const nativePicker = focused instanceof HTMLInputElement && (focused.type === "date" || focused.type === "time");
+  if (event.relatedTarget === null && nativePicker && expandedOptions.contains(focused)) return;
   setExpandedTools(false);
 });
 expandedTools.addEventListener("focusout", event => {
