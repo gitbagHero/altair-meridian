@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fitHorizon } from "./planisphere";
 import { clockDateBounds, nightDateFor, shiftClock } from "./night-timeline";
 import { boundSkyView, zoomSkyView } from "./sky-viewport";
+import { labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
 
 describe("fullscreen horizon", () => {
   it.each([39.9042, -33.8688, 0, 89.9])("fits the entire horizon at latitude %s", latitude => {
@@ -66,5 +67,29 @@ describe("fullscreen viewport", () => {
     expect(zoomSkyView(view, 0.9, { x: -90, y: 90 }, 1280, 620)).toEqual({
       zoom: 1, offset: { x: 0, y: 0 },
     });
+  });
+});
+
+describe("fullscreen star labels", () => {
+  it("labels only visible representatives until the exact 150% threshold", () => {
+    const stars = [24436, 26311, 27989, 25336, 37279].map(hip => ({ hip }));
+    for (const zoom of [1, 1.4999]) {
+      expect(starsToLabel(stars, zoom).map(star => star.hip)).toEqual([24436, 27989, 37279]);
+    }
+    expect(starsToLabel(stars, 1.5)).toEqual(stars);
+  });
+
+  it("fits labels near a viewport edge and preserves all names when space is crowded", () => {
+    const bounds = { left: 0, right: 95, top: 0, bottom: 50 };
+    const star = { x: 94, y: 3 };
+    const first = placeStarLabel(star, 35, bounds, [], () => true, true)!;
+    const second = placeStarLabel(star, 35, bounds, [first], () => true, true)!;
+    expect(labelOverlap(first, second)).toBe(0);
+    for (const box of [first, second]) {
+      expect(box.x).toBeGreaterThanOrEqual(bounds.left);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.right);
+    }
+    expect(placeStarLabel(star, 35, bounds, [first, second], () => false, false)).toBeUndefined();
+    expect(placeStarLabel(star, 35, bounds, [first, second], () => false, true)).toBeDefined();
   });
 });

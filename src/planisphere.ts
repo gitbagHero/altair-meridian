@@ -3,6 +3,8 @@ import type { Equatorial, Point, SkyFrame } from "./sky";
 import { dayOfYear, shiftDate } from "./observation";
 import type { Planet } from "./planets";
 import type { SkyView } from "./sky-viewport";
+import { allStarLabelsZoom, labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
+import type { LabelBox } from "./star-labels";
 
 const size = 800;
 const outerRadius = 300;
@@ -198,15 +200,17 @@ export function drawPlanisphere(
   context.globalAlpha = 1;
 
   visible.sort((a, b) => a.magnitude - b.magnitude);
-  const occupied: { x: number; y: number; width: number }[] = [];
+  const occupied: LabelBox[] = [];
+  const insideHorizon = (x: number, y: number) =>
+    context.isPointInPath(windowPath, (center.x + x) * pixelX, (center.y + y) * pixelY);
   context.textAlign = "left";
   context.textBaseline = "middle";
   context.font = horizonOnly ? "13px sans-serif" : "11px sans-serif";
   const writeLabel = (text: string, x: number, y: number) => {
     const width = context.measureText(text).width;
-    if (occupied.some(box => Math.abs(box.y - y) < 13 && x < box.x + box.width + 3 && x + width + 3 > box.x)) return false;
-    if (!context.isPointInPath(windowPath, (center.x + x + width / 2) * pixelX, (center.y + y) * pixelY)) return false;
-    occupied.push({ x, y, width });
+    const box = { x, y, width };
+    if (occupied.some(other => labelOverlap(box, other)) || !insideHorizon(x + width / 2, y)) return false;
+    occupied.push(box);
     context.fillText(text, x, y);
     return true;
   };
@@ -230,7 +234,7 @@ export function drawPlanisphere(
   }
   context.fillStyle = "#f3dbad";
   for (const star of visible) {
-    writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
+    if (!horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
     if (star.hip === selection) {
       context.beginPath();
       context.arc(star.x, star.y, 6, 0, fullTurn);
@@ -248,9 +252,27 @@ export function drawPlanisphere(
   context.textBaseline = "middle";
   for (const { label, azimuth, dx, dy } of directions) {
     const point = horizonDirection(frame.latitude, azimuth);
-    context.fillText(label, point.x * scale + dx, point.y * scale + dy);
+    const x = point.x * scale + dx;
+    const y = point.y * scale + dy;
+    context.fillText(label, x, y);
+    const labelWidth = context.measureText(label).width;
+    occupied.push({ x: x - labelWidth / 2, y, width: labelWidth });
   }
-  if (!horizonOnly) drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
+  if (horizonOnly) {
+    context.fillStyle = "#f3dbad";
+    context.font = "13px sans-serif";
+    context.textAlign = "left";
+    const viewport = { left: 2 - center.x, right: width - center.x - 2, top: 2 - center.y, bottom: height - center.y - 2 };
+    for (const star of starsToLabel(visible, zoom)) {
+      const name = catalog.names.get(star.hip)!;
+      const box = placeStarLabel(star, context.measureText(name).width, viewport, occupied, insideHorizon, zoom >= allStarLabelsZoom);
+      if (!box) continue;
+      occupied.push(box);
+      context.fillText(name, box.x, box.y, box.width);
+    }
+  } else {
+    drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
+  }
   return { visible, center };
 }
 

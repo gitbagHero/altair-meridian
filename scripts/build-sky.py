@@ -88,6 +88,7 @@ def build_catalog(hyg, modern, chinese, description):
             "hip": hip, "name": traditional, "alias": ALIASES.get(hip, ""), "english": english,
             "asterism": group.split("(")[0] if regions else "",
             "region": region,
+            "constellation": row["con"],
         })
 
     kept = {star[0] for star in stars}
