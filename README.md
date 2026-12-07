@@ -8,7 +8,11 @@
 
 全屏顶部用于显示两条刻度，星图在窗口中水平居中。悬停或点击左侧星形图标可打开控制区，移出控制区会收起。控制区可以直接输入观测日期和当地时间，或使用「回到今天」和「恢复 21:00」。两个按钮均保留另一项的当前值，今天按观测地点的当地日期计算。
 
-首版功能、增量进度和验收结果见[开发计划](docs/development-plan.md)。
+首页和全屏控制区均可独立开关「星座连线」和「杂星背景」。关闭杂星背景后，星图保留有中文星名的恒星、星座连线用星、行星和视星等不超过 +4.5 的恒星。
+
+全屏星图可用鼠标滚轮或触控板捏合在 100% 到 400% 之间缩放，放大后可拖动浏览。恒星按视星等呈现不同明暗。低于 150% 时标注各星座的代表星，例如猎户座的参宿四和参宿七。达到 150% 后，标注视野内所有已收录的中文星名。
+
+功能范围、增量进度和验收结果见[开发计划](docs/development-plan.md)。
 
 ## 本地运行
 
@@ -25,7 +29,7 @@ npm run dev
 
 项目代码采用 [MIT 许可证](LICENSE)。`src/data/sky.json` 与用于测试的 `src/sample-stars.json` 沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)。
 
-- 恒星坐标和视星等来自 David Nash 的 HYG v4.1。数据按视星等与星座连线端点筛选，再保留 HIP 编号、赤经、赤纬和视星等。 [HYG 版本及许可](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/README.md) · [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv)
+- 恒星坐标和视星等来自 David Nash 的 HYG v4.1。数据按视星等与星座连线端点筛选，再保留 HIP 编号、赤经、赤纬和视星等。中文星名记录另保留恒星所属的现代星座。 [HYG 版本及许可](https://github.com/astronexus/HYG-Database/blob/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/README.md) · [HYG v4.1 CSV](https://raw.githubusercontent.com/astronexus/HYG-Database/c7f7f883fe678cc7680169a50ccd7dcc49b060ce/hyg/CURRENT/hygdata_v41.csv)
 - 现代星座连线来自 Stellarium 团队，传统星名和垣宿归属依据 Stellarium 的中国传统星空文化。连线经 HIP 筛选，名称和星官归属汇总成亮星详情。 [现代星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/index.json) · [中国传统星空数据](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/index.json) · [星官归属表及署名](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/description.md)
 
 下载上述四份数据文件后，用 Python 3.10+ 重新生成星表。
