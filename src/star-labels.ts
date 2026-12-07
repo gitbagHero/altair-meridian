@@ -60,6 +60,7 @@ export function starsToLabel<T extends { hip: number }>(visible: readonly T[], z
 
 export interface LabelBox extends Point {
   width: number;
+  height?: number;
 }
 
 interface LabelBounds {
@@ -71,12 +72,14 @@ interface LabelBounds {
 
 export function labelOverlap(a: LabelBox, b: LabelBox): number {
   const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) + 3;
-  const height = labelHeight - Math.abs(a.y - b.y);
+  const halfA = (a.height ?? labelHeight) / 2;
+  const halfB = (b.height ?? labelHeight) / 2;
+  const height = Math.min(a.y + halfA, b.y + halfB) - Math.max(a.y - halfA, b.y - halfB);
   return Math.max(0, width) * Math.max(0, height);
 }
 
 export function placeStarLabel(
-  star: Point,
+  star: Point & { radius?: number },
   textWidth: number,
   bounds: LabelBounds,
   occupied: readonly LabelBox[],
@@ -84,16 +87,18 @@ export function placeStarLabel(
   showAll: boolean,
 ): LabelBox | undefined {
   const width = Math.min(textWidth, bounds.right - bounds.left);
-  const { x, y } = star;
+  const { x, y, radius = 0 } = star;
+  const sideGap = Math.max(5, radius + 4);
+  const verticalGap = Math.max(13, radius + labelHeight / 2 + 2);
   const candidates = [
-    { x: x + 5, y: y + 7 },
-    { x: x + 5, y: y - 8 },
-    { x: x - width - 5, y: y + 7 },
-    { x: x - width - 5, y: y - 8 },
-    { x: x - width / 2, y: y + 13 },
-    { x: x - width / 2, y: y - 13 },
-    { x: x - width / 2, y: y + 22 },
-    { x: x - width / 2, y: y - 22 },
+    { x: x + sideGap, y: y + 7 },
+    { x: x + sideGap, y: y - 8 },
+    { x: x - width - sideGap, y: y + 7 },
+    { x: x - width - sideGap, y: y - 8 },
+    { x: x - width / 2, y: y + verticalGap },
+    { x: x - width / 2, y: y - verticalGap },
+    { x: x - width / 2, y: y + verticalGap + 9 },
+    { x: x - width / 2, y: y - verticalGap - 9 },
   ];
   let fallback: LabelBox | undefined;
   let leastOverlap = Infinity;

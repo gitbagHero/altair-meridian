@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitHorizon } from "./planisphere";
+import { fitHorizon, starRadius } from "./planisphere";
 import { clockDateBounds, nightDateFor, shiftClock } from "./night-timeline";
 import { boundSkyView, zoomSkyView } from "./sky-viewport";
 import { labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
@@ -71,6 +71,15 @@ describe("fullscreen viewport", () => {
 });
 
 describe("fullscreen star labels", () => {
+  it("gives the largest star disks room next to their labels", () => {
+    const star = { x: 50, y: 50, radius: 9 };
+    const disc = { x: 41, y: 50, width: 18, height: 18 };
+    const bounds = { left: 0, right: 180, top: 0, bottom: 120 };
+    const label = placeStarLabel(star, 30, bounds, [disc], () => true, false);
+    expect(label).toBeDefined();
+    expect(labelOverlap(label!, disc)).toBe(0);
+  });
+
   it("labels only visible representatives until the exact 150% threshold", () => {
     const stars = [24436, 26311, 27989, 25336, 37279].map(hip => ({ hip }));
     for (const zoom of [1, 1.4999]) {
@@ -92,4 +101,12 @@ describe("fullscreen star labels", () => {
     expect(placeStarLabel(star, 35, bounds, [first, second], () => false, false)).toBeUndefined();
     expect(placeStarLabel(star, 35, bounds, [first, second], () => false, true)).toBeDefined();
   });
+});
+
+it("makes Sirius and Betelgeuse several times wider than a third-magnitude star in fullscreen", () => {
+  const ordinary = starRadius(3, true);
+  expect(starRadius(-1.44, true) / ordinary).toBeGreaterThan(5);
+  expect(starRadius(0.45, true) / ordinary).toBeGreaterThan(3);
+  expect(starRadius(4, true)).toBe(starRadius(4, false));
+  expect(starRadius(-1.44, false)).toBeCloseTo(2.7252);
 });

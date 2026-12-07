@@ -11,6 +11,7 @@ const outerRadius = 300;
 const fullTurn = 2 * Math.PI;
 const backgroundMagnitudeLimit = 4.5;
 const stellarMagnitudeRange = { brightest: -1.5, faintest: 5.5 };
+const brightStarMagnitudeLimit = 3.5;
 export const dateRing = { inner: 319, outer: 356 };
 const directions = [
   { label: "北", azimuth: 0, dx: 0, dy: -17 },
@@ -44,6 +45,15 @@ function starOpacity(magnitude: number) {
   const brightness = Math.max(0, Math.min(1, (faintest - magnitude) / (faintest - brightest)));
   // Compress the visual range so the faintest catalog stars remain visible.
   return 0.38 + 0.62 * brightness;
+}
+
+export function starRadius(magnitude: number, horizonOnly: boolean) {
+  const radius = Math.max(0.45, 2.25 - 0.33 * magnitude);
+  if (!horizonOnly) return radius;
+  // Accentuate the brightest stars while keeping the ordinary and faint points small.
+  const range = brightStarMagnitudeLimit - stellarMagnitudeRange.brightest;
+  const prominence = Math.max(0, Math.min(1, (brightStarMagnitudeLimit - magnitude) / range));
+  return radius + 6.5 * prominence ** 1.6;
 }
 
 export function fitHorizon(latitude: number, width: number, height: number) {
@@ -180,6 +190,7 @@ export function drawPlanisphere(
   if (layers.constellationLines) context.stroke();
 
   const visible = [];
+  const occupied: LabelBox[] = [];
   context.fillStyle = "#f6f0df";
   for (const star of projected.values()) {
     if (!star.aboveHorizon) continue;
@@ -190,17 +201,19 @@ export function drawPlanisphere(
     if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip)) {
       continue;
     }
-    const radius = Math.max(0.45, 2.25 - 0.33 * star.magnitude);
+    const radius = starRadius(star.magnitude, horizonOnly);
     if (horizonOnly) context.globalAlpha = starOpacity(star.magnitude);
     context.beginPath();
     context.arc(star.x, star.y, radius, 0, fullTurn);
     context.fill();
-    if (named) visible.push(star);
+    if (named) visible.push({ ...star, radius });
+    if (horizonOnly && radius > 3) {
+      occupied.push({ x: star.x - radius, y: star.y, width: 2 * radius, height: 2 * radius });
+    }
   }
   context.globalAlpha = 1;
 
   visible.sort((a, b) => a.magnitude - b.magnitude);
-  const occupied: LabelBox[] = [];
   const insideHorizon = (x: number, y: number) =>
     context.isPointInPath(windowPath, (center.x + x) * pixelX, (center.y + y) * pixelY);
   context.textAlign = "left";
@@ -237,7 +250,7 @@ export function drawPlanisphere(
     if (!horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
     if (star.hip === selection) {
       context.beginPath();
-      context.arc(star.x, star.y, 6, 0, fullTurn);
+      context.arc(star.x, star.y, Math.max(6, star.radius + 3), 0, fullTurn);
       context.strokeStyle = "#e6b87e";
       context.stroke();
     }
