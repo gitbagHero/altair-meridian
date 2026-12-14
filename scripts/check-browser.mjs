@@ -135,6 +135,46 @@ try {
   await settle();
   assert.match(await detail.innerText(), /2026-08-16 00:00/);
   await closeChart();
+  const track = page.locator("#track-target");
+  async function setExpanded(id, value) {
+    await page.locator("#expanded-tools-toggle").click();
+    await page.locator("#expanded-" + id).fill(value);
+    await page.mouse.move(500, 350);
+    await settle();
+  }
+  await track.click();
+  await settle();
+  await assertCentered();
+  await chart.press("Equal");
+  await settle();
+  assert.equal(await page.locator("#sky-zoom").textContent(), "250%");
+  await assertCentered();
+  await setExpanded("time", "21:00");
+  await setExpanded("date", "2026-01-15");
+  assert.match(await detail.innerText(), /升起后恢复追踪/);
+  await setExpanded("date", "2026-08-15");
+  await assertCentered();
+  await track.click();
+  assert.equal(await track.getAttribute("aria-pressed"), "false");
+  await setExpanded("date", "2026-01-15");
+  await find("木星");
+  await track.click();
+  await setExpanded("time", "22:30");
+  await assertCentered();
+  await find("M45");
+  assert.equal(await track.getAttribute("aria-pressed"), "false");
+  await track.click();
+  await setExpanded("date", "2026-01-16");
+  await assertCentered();
+  await page.mouse.move(600, 400);
+  await page.mouse.down();
+  await page.mouse.move(690, 430, { steps: 3 });
+  await page.mouse.up();
+  await settle();
+  assert.equal(await track.getAttribute("aria-pressed"), "false");
+  await track.click();
+  await closeChart();
+  assert.equal(await track.getAttribute("aria-pressed"), "false");
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

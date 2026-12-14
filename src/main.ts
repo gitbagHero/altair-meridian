@@ -30,6 +30,7 @@ const time = document.querySelector<HTMLInputElement>("#time")!;
 const status = document.querySelector("#chart-status")!;
 const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const controls = detail.parentElement!;
+const trackTarget = document.querySelector<HTMLButtonElement>("#track-target")!;
 const centerTarget = document.querySelector<HTMLButtonElement>("#center-target")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
@@ -61,6 +62,14 @@ let expandedCenter = { x: 0, y: 0 };
 let selection: string | undefined;
 // Repeat one-shot centering during fullscreen resize, but not after the observation changes.
 let focusKey = "";
+let tracking = false;
+
+function selectTarget(id?: string) {
+  selection = id;
+  tracking = false;
+  focusKey = "";
+}
+
 function observationKey() {
   return [selection, date.value, time.value, location.latitude, location.longitude, location.timeZone].join("/");
 }
@@ -68,16 +77,18 @@ let nativeFullscreen = false;
 let fullscreenRequest = false;
 const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation);
 const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOutputElement>("#sky-zoom")!, render, point => {
-  focusKey = "";
-  selection = nearestTarget(visible, point.x - expandedCenter.x, point.y - expandedCenter.y);
+  selectTarget(nearestTarget(visible, point.x - expandedCenter.x, point.y - expandedCenter.y));
   render();
-}, () => { focusKey = ""; });
+}, action => {
+  focusKey = "";
+  if (action === "pan") tracking = false;
+});
 
 const targetSearch = document.querySelector<HTMLInputElement>("#target-search")!;
 const picker = targetSearch.parentElement!;
 const help = document.querySelector(".chart-help")!;
 bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => {
-  selection = target.id;
+  selectTarget(target.id);
   focusKey = expanded.hidden ? "" : observationKey();
   targetSearch.value = "";
   render();
@@ -108,7 +119,6 @@ function render() {
     detail.hidden = true;
     visible = [];
     keyboard = [];
-    selection = undefined;
     return;
   }
   activeStatus.textContent = "";
@@ -118,7 +128,7 @@ function render() {
   const target = selection ? targetById.get(selection) : undefined;
   const position = target && targetPosition(target, frame, planets);
   if (focusKey !== observationKey()) focusKey = "";
-  if (horizonOnly && focusKey && position && position.altitude >= 0) {
+  if (horizonOnly && (tracking || focusKey) && position && position.altitude >= 0) {
     viewport.centerOn(position.point, frame.latitude);
   }
   const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, {
@@ -130,9 +140,13 @@ function render() {
   detail.hidden = !target;
   if (target && position) {
     const below = position.altitude < 0;
+    trackTarget.textContent = tracking ? "停止追踪" : "持续追踪";
+    trackTarget.setAttribute("aria-pressed", String(tracking));
+    centerTarget.hidden = tracking;
     centerTarget.disabled = below;
     centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
-    visibilityStatus.textContent = below ? "当前位于地平线以下" :
+    visibilityStatus.textContent = below ? (tracking ? "地平线以下，升起后恢复追踪" : "当前位于地平线以下") :
+      tracking ? "正在追踪 · 拖动星图可停止" :
       target.kind === "cluster" && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
       !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
     const facts = targetFacts(target, instant, location);
@@ -193,6 +207,13 @@ expanded.addEventListener("pointerdown", event => {
   if (event.target instanceof Node && !expandedTools.contains(event.target)) setExpandedTools(false);
 });
 
+trackTarget.addEventListener("click", () => {
+  tracking = !tracking;
+  focusKey = "";
+  if (expanded.hidden) expand.click();
+  else render();
+});
+
 centerTarget.addEventListener("click", () => {
   focusKey = observationKey();
   if (expanded.hidden) expand.click();
@@ -224,6 +245,7 @@ expand.addEventListener("click", () => {
 function closeExpanded() {
   if (expanded.hidden) return;
   expanded.hidden = true;
+  tracking = false;
   focusKey = "";
   viewport.reset();
   setExpandedTools(false);
@@ -252,7 +274,7 @@ document.addEventListener("keydown", event => {
 function changeLocation(site: typeof location) {
   location = site;
   locationName.textContent = site.name;
-  selection = undefined;
+  selectTarget();
   render();
 }
 
@@ -357,18 +379,18 @@ canvas.addEventListener("lostpointercapture", () => { drag = undefined; });
 canvas.addEventListener("click", event => {
   const { x, y, radius } = pointerOnDisc(canvas, event);
   if (radius >= dateRing.inner) return;
-  selection = nearestTarget(visible, x, y);
+  selectTarget(nearestTarget(visible, x, y));
   render();
 });
 
 function selectByKeyboard(event: KeyboardEvent) {
   if (!["ArrowLeft", "ArrowRight", "Escape"].includes(event.key)) return;
   event.preventDefault();
-  if (event.key === "Escape") selection = undefined;
+  if (event.key === "Escape") selectTarget();
   else if (keyboard.length) {
     const current = selection ? keyboard.indexOf(selection) : -1;
     const next = current < 0 ? 0 : current + (event.key === "ArrowRight" ? 1 : -1);
-    selection = keyboard[(next + keyboard.length) % keyboard.length];
+    selectTarget(keyboard[(next + keyboard.length) % keyboard.length]);
   }
   render();
 }
@@ -377,7 +399,7 @@ canvas.addEventListener("keydown", selectByKeyboard);
 expandedCanvas.addEventListener("keydown", selectByKeyboard);
 
 document.querySelector("#clear-target")!.addEventListener("click", () => {
-  selection = undefined;
+  selectTarget();
   render();
   (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
 });

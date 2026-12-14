@@ -511,7 +511,16 @@ footer {
 }
 
 #visibility-status:empty { display: none; }
-#center-target { margin-top: 0.65rem; }
+.target-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+}
+.target-actions button { color: #e1e9f6; }
+.target-actions button:disabled { opacity: 0.5; }
+.target-actions [aria-pressed="true"] { color: var(--star-name-gold); border-color: #e6b87e; }
 
 .target-data {
   display: grid;

@@ -56,7 +56,7 @@ export function setupSkyViewport(
   zoomLabel: HTMLOutputElement,
   redraw: () => void,
   pick: (point: Point) => void,
-  onManualView: () => void,
+  onManualView: (action: "zoom" | "pan") => void,
 ) {
   let view = defaultView;
   let frame: number | undefined;
@@ -82,7 +82,7 @@ export function setupSkyViewport(
     } : { x: 0, y: 0 };
     const next = zoomSkyView(view, target, anchor, bounds.width, bounds.height);
     if (next === view) return;
-    onManualView();
+    onManualView("zoom");
     view = next;
     if (view.zoom === 1 && drag) canvas.releasePointerCapture(drag.pointer);
     scheduleDraw();
@@ -138,7 +138,7 @@ export function setupSkyViewport(
     const dx = event.clientX - drag.point.x;
     const dy = event.clientY - drag.point.y;
     if (!dragged && Math.hypot(dx, dy) < 4) return;
-    onManualView();
+    onManualView("pan");
     dragged = true;
     drag.point = { x: event.clientX, y: event.clientY };
     canvas.classList.add("panning");
