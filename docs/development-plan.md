@@ -59,7 +59,7 @@ Altair Meridian 是面向电脑浏览器的简体中文活动星图。用户可�
 | 25 | 高度角、方位角、视星等和现代星座 | 24 | 已验证 |
 | 26 | 锁定与持续追踪 | 25 | 已验证 |
 | 27 | 恢复视野与全屏切换城市 | 26 | 已验证 |
-| 28 | 0.3.0 组合回归与 GitHub Pages 发布 | 27 | 待开发 |
+| 28 | 0.3.0 组合回归与 GitHub Pages 发布 | 27 | 开发中 |
 
 每批工作开始时把对应项标为「开发中」。完成该批验收和回归检查后，标为「已验证」，并在文末记录验证日期、场景和结果。将该批变更与计划一起提交，提交标题包含增量编号。推送当前开发分支到 `origin`，核对远程分支已包含该提交，再进入下一批。若检查失败，修复后重跑该批验收。若推送失败，先解决或说明具体阻碍。
 
@@ -218,8 +218,8 @@ Altair Meridian 是面向电脑浏览器的简体中文活动星图。用户可�
 ## 实现与数据来源
 
 - Vite 构建静态站点，TypeScript 编写状态与计算逻辑。Canvas 绘制星图，HTML 控件承载日期时间、定位、搜索和星点详情。
-- 恒星坐标和视星等拟用 HYG v4.1，现代星座连线和传统星名拟用 Stellarium Sky Cultures。锁定上游版本，并随改编数据保留署名和 CC BY-SA 4.0 许可。用香港太空馆的星官表核对代表性亮星的垣宿归属。 [HYG 数据说明](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/README.md) · [Stellarium 现代星空](https://raw.githubusercontent.com/Stellarium/stellarium/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/description.md) · [Stellarium 中国传统星空](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/description.md) · [香港太空馆星官表](https://hk.space.museum/tc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-chinese-star-regions-asterisms-and-star-names.html)
-- 城市数据拟从 GeoNames 制作静态索引。行星位置拟使用 Astronomy Engine 在浏览器内计算。 [GeoNames 数据说明](https://download.geonames.org/export/dump/readme.txt) · [Astronomy Engine](https://github.com/cosinekitty/astronomy)
+- 恒星坐标和视星等使用 HYG v4.1，现代星座连线和传统星名使用 Stellarium Sky Cultures。锁定上游版本，并随改编数据保留署名和 CC BY-SA 4.0 许可。用香港太空馆的星官表核对代表性亮星的垣宿归属。 [HYG 数据说明](https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/README.md) · [Stellarium 现代星空](https://raw.githubusercontent.com/Stellarium/stellarium/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/description.md) · [Stellarium 中国传统星空](https://raw.githubusercontent.com/Stellarium/stellarium/7c713e99f4e8fb5d798817662fd671e66fcedf5f/skycultures/chinese/description.md) · [香港太空馆星官表](https://hk.space.museum/tc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-chinese-star-regions-asterisms-and-star-names.html)
+- 城市数据从 GeoNames 制作静态索引。行星位置使用 Astronomy Engine 在浏览器内计算。 [GeoNames 数据说明](https://download.geonames.org/export/dump/readme.txt) · [Astronomy Engine](https://github.com/cosinekitty/astronomy)
 
 ## 待决事项
 

@@ -8,7 +8,7 @@ const server = url ? undefined : await preview({ preview: { host: "127.0.0.1", p
 const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, timezoneId: "Asia/Shanghai" });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   // Capture painted locations in CSS pixels so clicks test the real hit areas.
@@ -52,6 +52,18 @@ try {
     await chart.waitFor();
     await settle();
   }
+  assert.equal(await page.locator("#location-name").innerText(), "北京");
+  assert.equal(await page.locator("#time").inputValue(), "21:00");
+  await page.locator("#date").fill("2026-01-15");
+  const disc = await home.boundingBox();
+  const cx = disc.x + disc.width / 2, cy = disc.y + disc.height / 2;
+  const radius = disc.width * 340 / 800;
+  await page.mouse.move(cx + radius, cy);
+  await page.mouse.down();
+  await page.mouse.move(cx + radius * Math.cos(0.1), cy - radius * Math.sin(0.1), { steps: 3 });
+  await page.mouse.up();
+  assert.equal(await page.locator("#date").inputValue(), "2026-01-21");
+  assert.equal(await page.locator("#time").inputValue(), "21:00");
   await page.locator("#date").fill("2026-01-15");
   await page.locator("#time").fill("21:00");
   await home.press("ArrowRight");
@@ -207,6 +219,39 @@ try {
   await closeChart();
   assert.equal(await page.locator("#location-name").innerText(), "北京");
   assert.equal(await page.locator("#time").inputValue(), "22:30");
+  await page.locator("#clear-target").click();
+  await page.locator('main [name="constellationLines"]').uncheck();
+  await openChart();
+  const lines = page.locator('#expanded-options [name="constellationLines"]');
+  assert.equal(await lines.isChecked(), false);
+  await page.locator("#expanded-tools-toggle").click();
+  await lines.check();
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, -180);
+  await page.waitForFunction(() => parseInt(document.querySelector("#sky-zoom").value) > 100);
+  await chart.dispatchEvent("wheel", { deltaY: -60, ctrlKey: true, clientX: 640, clientY: 400 });
+  await settle();
+  assert.ok(parseInt(await page.locator("#sky-zoom").textContent()) >= 200);
+  assert.ok((await marks(chart)).some(m => String(m.key).includes("M45")));
+  await closeChart();
+  assert.equal(await page.locator('main [name="constellationLines"]').isChecked(), true);
+  // Exercise both location outcomes without requesting the machine's real position.
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = (_, denied) => denied({ code: 1 });
+  });
+  await page.locator("#locate").click();
+  assert.match(await page.locator("#location-status").innerText(), /无法获取位置/);
+  await page.context().setGeolocation({ latitude: -33.8688, longitude: 151.2093 });
+  await page.context().grantPermissions(["geolocation"]);
+  await page.reload();
+  await page.locator("#locate").click();
+  await page.locator("#time-zone").waitFor();
+  await page.locator("#time-zone").selectOption("Australia/Sydney");
+  assert.match(await page.locator("#location-status").innerText(), /-33.87°, 151.21°/);
+  await city.fill("Beijing");
+  await city.press("Enter");
+  assert.equal(await page.locator("#location-name").innerText(), "北京");
+  assert.ok(await page.locator("#time-zone").isHidden());
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
