@@ -1,7 +1,7 @@
 import { Body, Equator, Observer } from "astronomy-engine";
 import type { Equatorial, Location } from "./sky";
 
-const planets = [
+export const planets = [
   { body: Body.Mercury, name: "水星" },
   { body: Body.Venus, name: "金星" },
   { body: Body.Mars, name: "火星" },

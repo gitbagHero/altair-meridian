@@ -1,3 +1,4 @@
+import { starId, planetId, clusterId, type Marker } from "./targets";
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, Point, SkyFrame } from "./sky";
 import { clusterLabelZoom, visibleClusters } from "./clusters";
@@ -37,7 +38,7 @@ interface Catalog {
 }
 
 interface ChartOptions {
-  selection?: number;
+  selection?: string;
   horizonOnly: boolean;
   layers: { constellationLines: boolean; backgroundStars: boolean };
   view?: SkyView;
@@ -106,7 +107,7 @@ export function drawPlanisphere(
   const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
   const { width, height } = bounds;
   const center: Point = { x: width / 2, y: height / 2 };
-  if (!width || !height) return { visible: [], center };
+  if (!width || !height) return { visible: [], center, keyboard: [] };
   const pixelWidth = Math.max(1, Math.round(width * window.devicePixelRatio));
   const pixelHeight = Math.max(1, Math.round(height * window.devicePixelRatio));
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -114,7 +115,7 @@ export function drawPlanisphere(
     canvas.height = pixelHeight;
   }
   const context = canvas.getContext("2d");
-  if (!context) return { visible: [], center };
+  if (!context) return { visible: [], center, keyboard: [] };
 
   const fitted = horizonOnly ? fitHorizon(frame.latitude, width, height) : undefined;
   const zoom = view?.zoom ?? 1;
@@ -192,7 +193,8 @@ export function drawPlanisphere(
   }
   if (layers.constellationLines) context.stroke();
 
-  const visible = [];
+  const namedStars = [];
+  const visible: Marker[] = [];
   const occupied: LabelBox[] = [];
   const clusters = horizonOnly && zoom >= clusterLabelZoom ? visibleClusters(frame, { center, scale, width, height }) : [];
   if (clusters.length) {
@@ -200,7 +202,8 @@ export function drawPlanisphere(
     context.strokeStyle = clusterColor;
     context.lineWidth = 1.3;
     context.setLineDash([2, 2]);
-    for (const { x, y } of clusters) {
+    for (const { x, y, designation } of clusters) {
+      visible.push({ id: clusterId(designation), x, y, radius: clusterRadius });
       context.beginPath();
       context.arc(x, y, clusterRadius, 0, fullTurn);
       context.stroke();
@@ -223,14 +226,15 @@ export function drawPlanisphere(
     context.beginPath();
     context.arc(star.x, star.y, radius, 0, fullTurn);
     context.fill();
-    if (named) visible.push({ ...star, radius });
+    visible.push({ id: starId(star.hip), x: star.x, y: star.y, radius, faint: !named });
+    if (named) namedStars.push({ ...star, radius });
     if (horizonOnly && radius > 3) {
       occupied.push({ x: star.x - radius, y: star.y, width: 2 * radius, height: 2 * radius });
     }
   }
   context.globalAlpha = 1;
 
-  visible.sort((a, b) => a.magnitude - b.magnitude);
+  namedStars.sort((a, b) => a.magnitude - b.magnitude);
   const insideHorizon = (x: number, y: number) =>
     context.isPointInPath(windowPath, (center.x + x) * pixelX, (center.y + y) * pixelY);
   context.textAlign = "left";
@@ -251,6 +255,8 @@ export function drawPlanisphere(
     const position = projectStar(planet, frame);
     const x = position.x * scale;
     const y = position.y * scale;
+    if (x + center.x < 0 || x + center.x >= width || y + center.y < 0 || y + center.y >= height) continue;
+    visible.push({ id: planetId(planet.name), x, y, radius: 3.25 });
     context.beginPath();
     context.arc(x, y, 3.25, 0, fullTurn);
     context.stroke();
@@ -263,14 +269,15 @@ export function drawPlanisphere(
     writeLabel(text, x - context.measureText(text).width / 2, y);
   }
   context.fillStyle = "#f3dbad";
-  for (const star of visible) {
+  for (const star of namedStars) {
     if (!horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
-    if (star.hip === selection) {
-      context.beginPath();
-      context.arc(star.x, star.y, Math.max(6, star.radius + 3), 0, fullTurn);
-      context.strokeStyle = "#e6b87e";
-      context.stroke();
-    }
+  }
+  const selected = visible.find(marker => marker.id === selection);
+  if (selected) {
+    context.beginPath();
+    context.arc(selected.x, selected.y, Math.max(6, selected.radius + 3), 0, fullTurn);
+    context.strokeStyle = "#e6b87e";
+    context.stroke();
   }
   context.restore();
 
@@ -303,13 +310,17 @@ export function drawPlanisphere(
       drawName(cluster.label, { ...cluster, radius: clusterRadius });
     }
     context.fillStyle = "#f3dbad";
-    for (const star of starsToLabel(visible, zoom)) {
+    for (const star of starsToLabel(namedStars, zoom)) {
       drawName(catalog.names.get(star.hip)!, star);
     }
   } else {
     drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
   }
-  return { visible, center };
+  const keyboard = [
+    ...namedStars.map(star => starId(star.hip)),
+    ...visible.filter(marker => !marker.id.startsWith("star:")).map(marker => marker.id),
+  ];
+  return { visible, center, keyboard };
 }
 
 function drawRings(context: CanvasRenderingContext2D, date: string, time: string, hemisphere: number) {

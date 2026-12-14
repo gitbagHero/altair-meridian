@@ -1,0 +1,84 @@
+// Run against dist by default, or pass the published Pages URL.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+const url = process.argv[2];
+const server = url ? undefined : await preview({ preview: { host: "127.0.0.1", port: 0, open: false } });
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, timezoneId: "Asia/Shanghai" });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  // Capture painted locations in CSS pixels so clicks test the real hit areas.
+  await page.addInitScript(() => {
+    const proto = CanvasRenderingContext2D.prototype;
+    for (const method of ["clearRect", "arc", "fillText"]) {
+      const original = proto[method];
+      proto[method] = function (...args) {
+        const canvas = this.canvas;
+        if (method === "clearRect") canvas.paint = [];
+        else if (canvas.paint) {
+          const [x, y] = method === "arc" ? args : args.slice(1);
+          const point = this.getTransform().transformPoint({ x, y });
+          canvas.paint.push({ key: method === "arc" ? args[2] : args[0],
+            x: point.x / canvas.width, y: point.y / canvas.height, stroke: this.strokeStyle });
+        }
+        return original.apply(this, args);
+      };
+    }
+  });
+  await page.goto(url || server.resolvedUrls.local[0]);
+  const home = page.locator("#planisphere");
+  const chart = page.locator("#expanded-chart");
+  const name = page.locator("#star-name");
+  const detail = page.locator("#star-detail");
+  const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  const marks = canvas => canvas.evaluate(el => el.paint);
+  async function clickMark(canvas, mark) {
+    assert.ok(mark, "missing painted marker");
+    const box = await canvas.boundingBox();
+    await page.mouse.click(box.x + mark.x * box.width, box.y + mark.y * box.height);
+  }
+  async function closeChart() {
+    await page.locator("#expanded-tools-toggle").click();
+    await page.locator("#close-sky").click();
+    await home.waitFor();
+    await settle();
+  }
+  async function openChart() {
+    await page.locator("#expand-sky").click();
+    await chart.waitFor();
+    await settle();
+  }
+  await page.locator("#date").fill("2026-01-15");
+  await page.locator("#time").fill("21:00");
+  await home.press("ArrowRight");
+  assert.equal(await name.textContent(), "天狼");
+  await home.press("Escape");
+  assert.ok(await detail.isHidden());
+  const winter = await marks(home);
+  const jupiter = winter.findIndex(mark => mark.key === "木星");
+  assert.equal(winter[jupiter - 1]?.key, 3.25);
+  await clickMark(home, winter[jupiter - 1]);
+  assert.equal(await name.textContent(), "木星");
+  await openChart();
+  assert.equal(await name.innerText(), "木星");
+  const sirius = (await marks(chart)).find(mark => mark.key > 9 && mark.key < 9.3);
+  await clickMark(chart, { ...sirius, x: sirius.x + 8 / 1280 });
+  assert.equal(await name.textContent(), "天狼");
+  await page.locator("#clear-target").click();
+  for (let i = 0; i < 4; i++) await chart.press("Equal");
+  await settle();
+  const cluster = (await marks(chart)).find(mark => mark.key === 7 && mark.stroke === "#cfb7f6");
+  await clickMark(chart, cluster);
+  assert.equal(await page.locator("#star-group").textContent(), "星团");
+  await closeChart();
+  await page.locator("#clear-target").click();
+  assert.deepEqual(errors, []);
+  console.log("Browser checks passed", page.url());
+} finally {
+  await browser.close();
+  await server?.close();
+}

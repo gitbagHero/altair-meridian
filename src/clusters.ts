@@ -22,7 +22,7 @@ export function visibleClusters(frame: SkyFrame, { center, scale, width, height 
     const screenX = center.x + x;
     const screenY = center.y + y;
     if (screenX < 0 || screenX >= width || screenY < 0 || screenY >= height) continue;
-    markers.push({ label: `${name} · ${designation}`, x, y });
+    markers.push({ designation, label: `${name} · ${designation}`, x, y });
   }
   return markers;
 }

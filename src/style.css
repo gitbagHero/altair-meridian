@@ -439,3 +439,20 @@ footer {
     width: min(100%, 44rem, calc(100svh - 12.5rem));
   }
 }
+
+.star-detail {
+  box-sizing: border-box;
+  max-width: min(100%, 21rem);
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+}
+
+#clear-target {
+  float: right;
+  margin: -0.25rem -0.5rem 0 0.65rem;
+  padding: 0 0.45rem;
+  color: #c5cddd;
+  background: transparent;
+  border: none;
+  font-size: 1.15rem;
+}
