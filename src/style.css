@@ -504,3 +504,11 @@ footer {
 .picker-results [role="option"] { cursor: pointer; }
 .picker-results [aria-selected="true"],
 .picker-results [role="option"]:hover { color: var(--star-name-gold); background: #26374d; }
+
+.star-detail #visibility-status {
+  color: var(--star-name-gold);
+  margin-top: 0.4rem;
+}
+
+#visibility-status:empty { display: none; }
+#center-target { margin-top: 0.65rem; }

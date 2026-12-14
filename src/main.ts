@@ -1,3 +1,4 @@
+import { targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
 import { searchTargets, resultTitle } from "./target-search";
 import { stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
@@ -29,6 +30,8 @@ const time = document.querySelector<HTMLInputElement>("#time")!;
 const status = document.querySelector("#chart-status")!;
 const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const controls = detail.parentElement!;
+const centerTarget = document.querySelector<HTMLButtonElement>("#center-target")!;
+const visibilityStatus = document.querySelector("#visibility-status")!;
 const starName = document.querySelector("#star-name")!;
 const starAliases = document.querySelector("#star-aliases")!;
 const starGroup = document.querySelector("#star-group")!;
@@ -53,19 +56,26 @@ let visible: Marker[] = [];
 let keyboard: string[] = [];
 let expandedCenter = { x: 0, y: 0 };
 let selection: string | undefined;
+// Repeat one-shot centering during fullscreen resize, but not after the observation changes.
+let focusKey = "";
+function observationKey() {
+  return [selection, date.value, time.value, location.latitude, location.longitude, location.timeZone].join("/");
+}
 let nativeFullscreen = false;
 let fullscreenRequest = false;
 const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation);
 const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOutputElement>("#sky-zoom")!, render, point => {
+  focusKey = "";
   selection = nearestTarget(visible, point.x - expandedCenter.x, point.y - expandedCenter.y);
   render();
-});
+}, () => { focusKey = ""; });
 
 const targetSearch = document.querySelector<HTMLInputElement>("#target-search")!;
 const picker = targetSearch.parentElement!;
 const help = document.querySelector(".chart-help")!;
 bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => {
   selection = target.id;
+  focusKey = expanded.hidden ? "" : observationKey();
   targetSearch.value = "";
   render();
   (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
@@ -102,15 +112,26 @@ function render() {
   activeCanvas.hidden = false;
   const frame = createSkyFrame(instant, location);
   const planets = planetPositions(instant, location);
+  const target = selection ? targetById.get(selection) : undefined;
+  const position = target && targetPosition(target, frame, planets);
+  if (focusKey !== observationKey()) focusKey = "";
+  if (horizonOnly && focusKey && position && position.altitude >= 0) {
+    viewport.centerOn(position.point, frame.latitude);
+  }
   const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, {
     selection, horizonOnly, layers, view: horizonOnly ? viewport.current() : undefined,
   });
   visible = drawing.visible;
   if (horizonOnly) expandedCenter = drawing.center;
   keyboard = drawing.keyboard;
-  const target = selection && targetById.get(selection);
   detail.hidden = !target;
-  if (target) {
+  if (target && position) {
+    const below = position.altitude < 0;
+    centerTarget.disabled = below;
+    centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
+    visibilityStatus.textContent = below ? "当前位于地平线以下" :
+      target.kind === "cluster" && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
+      !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
     const description = describeTarget(target);
     starName.textContent = target.name;
     starAliases.textContent = description.aliases;
@@ -163,6 +184,13 @@ expanded.addEventListener("pointerdown", event => {
   if (event.target instanceof Node && !expandedTools.contains(event.target)) setExpandedTools(false);
 });
 
+centerTarget.addEventListener("click", () => {
+  focusKey = observationKey();
+  if (expanded.hidden) expand.click();
+  else render();
+  expandedCanvas.focus({ preventScroll: true });
+});
+
 expand.addEventListener("click", () => {
   expanded.hidden = false;
   page.inert = true;
@@ -187,6 +215,7 @@ expand.addEventListener("click", () => {
 function closeExpanded() {
   if (expanded.hidden) return;
   expanded.hidden = true;
+  focusKey = "";
   viewport.reset();
   setExpandedTools(false);
   page.inert = false;

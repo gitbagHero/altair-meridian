@@ -95,6 +95,38 @@ try {
   await find("M 45");
   assert.equal(await name.innerText(), "昴星团");
   await closeChart();
+  async function assertCentered() {
+    const ring = (await marks(chart)).find(mark => mark.stroke === "#e6b87e" && typeof mark.key === "number");
+    assert.ok(ring && Math.abs(ring.x - 0.5) < 0.001 && Math.abs(ring.y - 0.5) < 0.001, JSON.stringify(ring));
+  }
+  const center = page.locator("#center-target");
+  await center.click();
+  await settle();
+  await assertCentered();
+  assert.equal(await page.locator("#sky-zoom").textContent(), "200%");
+  await find("牛郎星");
+  assert.match(await detail.innerText(), /地平线以下/);
+  assert.ok(await center.isDisabled());
+  assert.ok(!(await marks(chart)).some(mark => mark.stroke === "#e6b87e"));
+  await find("Jupiter");
+  await assertCentered();
+  await page.mouse.move(600, 400);
+  await page.mouse.down();
+  await page.mouse.move(760, 450, { steps: 4 });
+  await page.mouse.up();
+  await settle();
+  assert.equal(await name.innerText(), "木星");
+  await center.click();
+  await assertCentered();
+  await closeChart();
+  await page.locator("#date").fill("2026-08-15");
+  await page.locator('main [name="backgroundStars"]').uncheck();
+  await find("河鼓二");
+  assert.ok(await center.isEnabled());
+  await center.click();
+  await settle();
+  await assertCentered();
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

@@ -218,7 +218,7 @@ export function drawPlanisphere(
     const screenY = center.y + star.y;
     if (screenX < 0 || screenX >= width || screenY < 0 || screenY >= height) continue;
     const named = catalog.names.has(star.hip);
-    if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip)) {
+    if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip) && selection !== starId(star.hip)) {
       continue;
     }
     const radius = starRadius(star.magnitude, horizonOnly);
@@ -274,9 +274,9 @@ export function drawPlanisphere(
   }
   const selected = visible.find(marker => marker.id === selection);
   if (selected) {
+    context.strokeStyle = "#e6b87e";
     context.beginPath();
     context.arc(selected.x, selected.y, Math.max(6, selected.radius + 3), 0, fullTurn);
-    context.strokeStyle = "#e6b87e";
     context.stroke();
   }
   context.restore();

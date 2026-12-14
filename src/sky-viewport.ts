@@ -1,18 +1,22 @@
+import { fitHorizon } from "./planisphere";
 import type { Point } from "./sky";
 
 export interface SkyView {
   zoom: number;
   offset: Point;
+  allowEdgeCenter?: boolean;
 }
 
 const defaultView: SkyView = { zoom: 1, offset: { x: 0, y: 0 } };
 const maxZoom = 4;
 
 export function boundSkyView(view: SkyView, width: number, height: number): SkyView {
-  const maxX = width * (view.zoom - 1) / 2;
-  const maxY = height * (view.zoom - 1) / 2;
+  // A located object on the horizon can require more pan than ordinary zoom.
+  const limit = view.allowEdgeCenter ? Math.min(view.zoom, 2 * (view.zoom - 1)) : view.zoom - 1;
+  const maxX = width * limit / 2;
+  const maxY = height * limit / 2;
   return {
-    zoom: view.zoom,
+    ...view,
     offset: {
       x: Math.max(-maxX, Math.min(maxX, view.offset.x)),
       y: Math.max(-maxY, Math.min(maxY, view.offset.y)),
@@ -26,6 +30,7 @@ export function zoomSkyView(view: SkyView, target: number, anchor: Point, width:
   if (zoom === 1) return defaultView;
   const ratio = zoom / view.zoom;
   return boundSkyView({
+    ...view,
     zoom,
     offset: {
       x: anchor.x - (anchor.x - view.offset.x) * ratio,
@@ -34,11 +39,24 @@ export function zoomSkyView(view: SkyView, target: number, anchor: Point, width:
   }, width, height);
 }
 
+export function centeredView(point: Point, latitude: number, width: number, height: number, zoom: number): SkyView {
+  const fit = fitHorizon(latitude, width, height);
+  const scale = Math.max(2, zoom);
+  return {
+    zoom: scale, allowEdgeCenter: true,
+    offset: {
+      x: (width / 2 - fit.center.x - point.x * fit.scale) * scale,
+      y: (height / 2 - fit.center.y - point.y * fit.scale) * scale,
+    },
+  };
+}
+
 export function setupSkyViewport(
   canvas: HTMLCanvasElement,
   zoomLabel: HTMLOutputElement,
   redraw: () => void,
   pick: (point: Point) => void,
+  onManualView: () => void,
 ) {
   let view = defaultView;
   let frame: number | undefined;
@@ -64,6 +82,7 @@ export function setupSkyViewport(
     } : { x: 0, y: 0 };
     const next = zoomSkyView(view, target, anchor, bounds.width, bounds.height);
     if (next === view) return;
+    onManualView();
     view = next;
     if (view.zoom === 1 && drag) canvas.releasePointerCapture(drag.pointer);
     scheduleDraw();
@@ -119,11 +138,12 @@ export function setupSkyViewport(
     const dx = event.clientX - drag.point.x;
     const dy = event.clientY - drag.point.y;
     if (!dragged && Math.hypot(dx, dy) < 4) return;
+    onManualView();
     dragged = true;
     drag.point = { x: event.clientX, y: event.clientY };
     canvas.classList.add("panning");
     view = boundSkyView({
-      zoom: view.zoom,
+      ...view,
       offset: { x: view.offset.x + dx, y: view.offset.y + dy },
     }, canvas.clientWidth, canvas.clientHeight);
     scheduleDraw();
@@ -146,6 +166,13 @@ export function setupSkyViewport(
   });
 
   return {
+    centerOn(point: Point, latitude: number) {
+      const { width, height } = canvas.getBoundingClientRect();
+      if (!width || !height) return;
+      view = centeredView(point, latitude, width, height, view.zoom);
+      zoomLabel.value = `${Math.floor(view.zoom * 100 + 1e-8)}%`;
+      canvas.classList.add("zoomed");
+    },
     current() {
       const { width, height } = canvas.getBoundingClientRect();
       view = boundSkyView(view, width, height);

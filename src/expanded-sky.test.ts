@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fitHorizon, starRadius } from "./planisphere";
 import { clockDateBounds, nightDateFor, shiftClock } from "./night-timeline";
-import { boundSkyView, zoomSkyView } from "./sky-viewport";
+import { boundSkyView, centeredView, zoomSkyView } from "./sky-viewport";
 import { labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
 import { visibleClusters } from "./clusters";
 import { createSkyFrame } from "./sky";
@@ -122,4 +122,15 @@ it("projects the Pleiades only above the horizon and inside the fullscreen viewp
   expect(visibleClusters(winter, viewport).map(marker => marker.label)).toContain(pleiades);
   expect(visibleClusters(summer, viewport).map(marker => marker.label)).not.toContain(pleiades);
   expect(visibleClusters(winter, { ...viewport, center: { x: -1000, y: 350 } })).toEqual([]);
+});
+
+describe("target centering", () => {
+  it.each([39.9, -33.8, 0])("centers even a horizon point at latitude %s", latitude => {
+    const fit = fitHorizon(latitude, 1280, 620);
+    const point = fit.outline[0];
+    const view = boundSkyView(centeredView(point, latitude, 1280, 620, 1), 1280, 620);
+    expect(view.zoom).toBe(2);
+    expect((fit.center.x - 640 + point.x * fit.scale) * view.zoom + view.offset.x).toBeCloseTo(0);
+    expect((fit.center.y - 310 + point.y * fit.scale) * view.zoom + view.offset.y).toBeCloseTo(0);
+  });
 });
