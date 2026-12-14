@@ -1,4 +1,4 @@
-import { targetPosition } from "./target-position";
+import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
 import { searchTargets, resultTitle } from "./target-search";
 import { stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
@@ -31,6 +31,9 @@ const status = document.querySelector("#chart-status")!;
 const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const controls = detail.parentElement!;
 const centerTarget = document.querySelector<HTMLButtonElement>("#center-target")!;
+const targetSite = document.querySelector("#target-site")!;
+const targetData = document.querySelector("#target-facts")!;
+const targetDirection = document.querySelector("#target-direction")!;
 const visibilityStatus = document.querySelector("#visibility-status")!;
 const starName = document.querySelector("#star-name")!;
 const starAliases = document.querySelector("#star-aliases")!;
@@ -132,6 +135,12 @@ function render() {
     visibilityStatus.textContent = below ? "当前位于地平线以下" :
       target.kind === "cluster" && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
       !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
+    const facts = targetFacts(target, instant, location);
+    targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;
+    targetData.textContent = `${facts.constellation} · 视星等 ${facts.magnitude?.toFixed(2) ?? "暂无数据"}`;
+    const { altitude, azimuth } = position;
+    const bearing = Number(azimuth.toFixed(1)) % 360;
+    targetDirection.textContent = `高度 ${altitude.toFixed(1)}° · 方位 ${bearing.toFixed(1)}° ${compassDirection(bearing)}`;
     const description = describeTarget(target);
     starName.textContent = target.name;
     starAliases.textContent = description.aliases;

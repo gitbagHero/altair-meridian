@@ -512,3 +512,17 @@ footer {
 
 #visibility-status:empty { display: none; }
 #center-target { margin-top: 0.65rem; }
+
+.target-data {
+  display: grid;
+  gap: 0.18rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #40516a;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+  color: #e1e9f6;
+}
+
+#target-site { color: #a7bcda; }
+.expanded-stage .star-detail { max-height: calc(100% - 5rem); overflow: auto; }

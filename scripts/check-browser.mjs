@@ -127,6 +127,14 @@ try {
   await settle();
   await assertCentered();
   await closeChart();
+  assert.match(await detail.innerText(), /天鹰座 · 视星等 0.76/);
+  assert.match(await detail.innerText(), /高度 53.0° · 方位 140.7° 东南/);
+  await page.locator("#time").fill("23:59");
+  await openChart();
+  await page.locator("#time-strip").press("ArrowRight");
+  await settle();
+  assert.match(await detail.innerText(), /2026-08-16 00:00/);
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
