@@ -48,7 +48,7 @@ const timeZoneControl = document.querySelector<HTMLElement>("#time-zone-control"
 const timeZone = document.querySelector<HTMLSelectElement>("#time-zone")!;
 let location = { name: "北京", latitude: 39.9042, longitude: 116.4074, timeZone: "Asia/Shanghai" };
 let locationRequest = 0;
-let matches: City[] = [];
+const cityPicker = citySearch.parentElement!;
 const catalog = {
   stars,
   constellations: sky.constellations,
@@ -226,6 +226,7 @@ expand.addEventListener("click", () => {
   page.inert = true;
   document.body.classList.add("showing-expanded-sky");
   expandedStage.append(picker, detail);
+  expandedLocation.after(cityPicker);
   setExpandedTools(false);
   toolsToggle.focus({ preventScroll: true });
   render();
@@ -251,6 +252,7 @@ function closeExpanded() {
   setExpandedTools(false);
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
+  locate.before(cityPicker);
   help.before(picker);
   controls.append(detail);
   nativeFullscreen = false;
@@ -274,7 +276,8 @@ document.addEventListener("keydown", event => {
 function changeLocation(site: typeof location) {
   location = site;
   locationName.textContent = site.name;
-  selectTarget();
+  focusKey = "";
+  if (!expanded.hidden && !tracking) viewport.reset();
   render();
 }
 
@@ -284,37 +287,18 @@ function chooseCity(city: City) {
   locationStatus.textContent = "";
   timeZoneControl.hidden = true;
   citySearch.value = city.name;
-  cityResults.hidden = true;
   changeLocation(city);
   citySearch.focus();
 }
 
-citySearch.addEventListener("input", () => {
-  matches = searchCities(citySearch.value);
-  const items = matches.map(city => {
-    const item = document.createElement("li");
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = describeCity(city);
-    button.addEventListener("click", () => chooseCity(city));
-    item.append(button);
-    return item;
-  });
-  cityResults.replaceChildren(...items);
-  cityResults.hidden = !matches.length;
-  locationStatus.textContent = !matches.length && citySearch.value.trim() ? "未找到匹配的城市。" : "";
-});
+bindPicker(citySearch, cityResults, searchCities, describeCity, chooseCity, "未找到匹配的城市。");
 
-citySearch.addEventListener("keydown", event => {
-  if (event.key === "Enter" && matches.length && !cityResults.hidden) chooseCity(matches[0]);
-  if (event.key === "Escape") cityResults.hidden = true;
-  if (event.key === "ArrowDown" && !cityResults.hidden) cityResults.querySelector("button")?.focus();
-});
-
-document.addEventListener("pointerdown", event => {
-  if (event.target instanceof Node && event.target !== citySearch && !cityResults.contains(event.target)) {
-    cityResults.hidden = true;
-  }
+document.querySelector("#reset-view")!.addEventListener("click", () => {
+  tracking = false;
+  focusKey = "";
+  viewport.reset();
+  render();
+  expandedCanvas.focus({ preventScroll: true });
 });
 
 locate.addEventListener("click", () => {

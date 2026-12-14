@@ -109,24 +109,20 @@ select {
   gap: 0.5rem;
 }
 
-.city-results {
-  position: absolute;
-  z-index: 1;
-  inset: 100% 0 auto auto;
-  width: max-content;
-  max-width: min(32rem, 90vw);
-  margin: 0;
-  padding: 0.35rem;
-  list-style: none;
-  background: #101620;
-  border: 1px solid #40516a;
-  border-radius: 0.35rem;
+#city-search {
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.city-results button {
+.city-picker { z-index: 2; }
+.expanded-sidebar .city-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.expanded-sidebar .picker-results {
+  left: 0;
   width: 100%;
-  border-color: transparent;
-  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 button:enabled {
@@ -268,7 +264,7 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  width: min(12rem, calc(100vw - 1.5rem));
+  width: min(14rem, calc(100vw - 1.5rem));
   min-height: 0;
   padding: clamp(0.5rem, 1.6vw, 1rem);
   overflow: auto;
@@ -385,16 +381,18 @@ footer {
   cursor: grabbing;
 }
 
-.sky-zoom {
+.view-controls {
   position: absolute;
   inset: auto auto 1rem 1rem;
-  padding: 0.2rem 0.45rem;
+  padding: 0 0 0 0.45rem;
   border-radius: 0.25rem;
   background: #101620;
   color: #c5cddd;
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 #expanded-status {
@@ -415,12 +413,48 @@ footer {
 @media (min-width: 56rem) {
   .sky {
     display: grid;
-    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+    grid-template-columns: minmax(15rem, 17.5rem) minmax(0, 1fr);
     gap: 1.5rem;
   }
 
   .sky-controls {
-    padding-block-start: 1.75rem;
+    padding-block-start: 0.35rem;
+    font-size: 0.92rem;
+  }
+
+  .sky-controls .city-picker,
+  .sky-controls .target-picker,
+  .sky-controls .star-detail {
+    width: 100%;
+  }
+
+  .sky-controls .city-picker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .sky-controls .observation-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .observation-controls label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sky-controls .observation-controls input { min-width: 0; }
+  .sky-controls .location-controls,
+  .sky-controls .observation-controls { gap: 0.5rem; }
+  .sky-controls .location-controls { margin-bottom: 0.5rem; }
+  .sky-controls .chart-layers,
+  .sky-controls .target-picker,
+  .sky-controls .star-detail,
+  #expand-sky { margin-top: 0.65rem; }
+  .sky-controls:has(.star-detail:not([hidden])) .chart-help { display: none; }
+  .sky-controls #location-name {
+    color: var(--star-name-gold);
   }
 
   .observation-controls,
@@ -430,10 +464,6 @@ footer {
     gap: 0.75rem;
   }
 
-  .city-picker {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 
   canvas {
     width: min(100%, 44rem, calc(100svh - 12.5rem));
@@ -459,7 +489,7 @@ footer {
 
 .target-picker {
   position: relative;
-  width: min(100%, 15rem);
+  width: min(100%, 17.5rem);
   margin-top: 1rem;
   z-index: 1;
 }

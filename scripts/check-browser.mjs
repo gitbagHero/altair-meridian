@@ -127,6 +127,8 @@ try {
   await settle();
   await assertCentered();
   await closeChart();
+  const card = await detail.boundingBox();
+  assert.ok(card.y + card.height <= 800, "details should fit the desktop viewport");
   assert.match(await detail.innerText(), /天鹰座 · 视星等 0.76/);
   assert.match(await detail.innerText(), /高度 53.0° · 方位 140.7° 东南/);
   await page.locator("#time").fill("23:59");
@@ -175,6 +177,36 @@ try {
   await track.click();
   await closeChart();
   assert.equal(await track.getAttribute("aria-pressed"), "false");
+  const city = page.locator("#city-search");
+  async function changeCity(query) {
+    await page.locator("#expanded-tools-toggle").click();
+    await city.fill(query);
+    await city.press("Enter");
+    await page.mouse.move(500, 350);
+    await settle();
+  }
+  await find("天狼星");
+  await track.click();
+  await settle();
+  await page.locator("#expanded-tools-toggle").click();
+  await city.fill("Santiago");
+  assert.ok(await page.locator("#city-results [role=option]").count() > 1);
+  await city.fill("Sydney");
+  await page.locator("#city-results [role=option]").first().click();
+  await settle();
+  assert.match(await detail.innerText(), /悉尼 · 2026-01-16 22:30/);
+  assert.equal(await track.getAttribute("aria-pressed"), "true");
+  await assertCentered();
+  await page.mouse.move(500, 350);
+  await page.locator("#reset-view").click();
+  assert.equal(await page.locator("#sky-zoom").textContent(), "100%");
+  assert.equal(await track.getAttribute("aria-pressed"), "false");
+  assert.equal(await page.locator('#expanded-options [name="backgroundStars"]').isChecked(), false);
+  assert.match(await detail.innerText(), /悉尼 · 2026-01-16 22:30/);
+  await changeCity("北京");
+  await closeChart();
+  assert.equal(await page.locator("#location-name").innerText(), "北京");
+  assert.equal(await page.locator("#time").inputValue(), "22:30");
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
