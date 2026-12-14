@@ -1,3 +1,5 @@
+import { bindPicker } from "./picker";
+import { searchTargets, resultTitle } from "./target-search";
 import { stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
 import "./style.css";
 import sky from "./data/sky.json";
@@ -58,6 +60,16 @@ const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOut
   selection = nearestTarget(visible, point.x - expandedCenter.x, point.y - expandedCenter.y);
   render();
 });
+
+const targetSearch = document.querySelector<HTMLInputElement>("#target-search")!;
+const picker = targetSearch.parentElement!;
+const help = document.querySelector(".chart-help")!;
+bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => {
+  selection = target.id;
+  targetSearch.value = "";
+  render();
+  (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
+}, "未找到匹配的天体。");
 
 date.value = todayAtLocation();
 time.value = defaultObservationTime;
@@ -155,7 +167,7 @@ expand.addEventListener("click", () => {
   expanded.hidden = false;
   page.inert = true;
   document.body.classList.add("showing-expanded-sky");
-  expandedStage.append(detail);
+  expandedStage.append(picker, detail);
   setExpandedTools(false);
   toolsToggle.focus({ preventScroll: true });
   render();
@@ -179,6 +191,7 @@ function closeExpanded() {
   setExpandedTools(false);
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
+  help.before(picker);
   controls.append(detail);
   nativeFullscreen = false;
   if (document.fullscreenElement === expanded) void document.exitFullscreen().catch(() => {});
@@ -192,11 +205,11 @@ document.addEventListener("fullscreenchange", () => {
   else if (nativeFullscreen) closeExpanded();
 });
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || expanded.hidden) return;
+  if (event.isComposing || event.key !== "Escape" || expanded.hidden) return;
   event.preventDefault();
   event.stopPropagation();
   closeExpanded();
-}, true);
+});
 
 function changeLocation(site: typeof location) {
   location = site;

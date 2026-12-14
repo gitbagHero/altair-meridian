@@ -41,6 +41,10 @@
             <label><input name="constellationLines" type="checkbox" checked /> 星座连线</label>
             <label><input name="backgroundStars" type="checkbox" checked /> 杂星背景</label>
           </div>
+          <div class="target-picker">
+            <input id="target-search" type="search" autocomplete="off" placeholder="搜索天体或编号" aria-label="搜索天体" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="target-results" />
+            <ul id="target-results" class="picker-results" role="listbox" aria-label="天体搜索结果" hidden></ul>
+          </div>
           <p class="chart-help">拖动日期圈切换日期，点击天体查看详情。</p>
           <aside id="star-detail" class="star-detail" aria-live="polite" hidden>
             <button id="clear-target" type="button" aria-label="关闭天体详情">×</button>

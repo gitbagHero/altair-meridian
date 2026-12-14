@@ -76,6 +76,25 @@ try {
   assert.equal(await page.locator("#star-group").textContent(), "星团");
   await closeChart();
   await page.locator("#clear-target").click();
+  const search = page.locator("#target-search");
+  async function find(query) {
+    await search.fill(query);
+    await search.press("Enter");
+    await settle();
+  }
+  await search.fill("不存在的天体");
+  assert.match(await page.locator("#target-results").innerText(), /未找到/);
+  await search.press("Escape");
+  await find("牛郎星");
+  assert.equal(await name.innerText(), "河鼓二");
+  await openChart();
+  await search.fill("Alnair");
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  assert.equal(await name.innerText(), "鹤一");
+  await find("M 45");
+  assert.equal(await name.innerText(), "昴星团");
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

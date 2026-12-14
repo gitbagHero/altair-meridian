@@ -456,3 +456,51 @@ footer {
   border: none;
   font-size: 1.15rem;
 }
+
+.target-picker {
+  position: relative;
+  width: min(100%, 15rem);
+  margin-top: 1rem;
+  z-index: 1;
+}
+
+.target-picker input {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.expanded-stage .target-picker {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  margin: 0;
+  width: min(13rem, 50vw);
+}
+
+.expanded-stage .target-picker input {
+  background: #101620e6;
+  border-color: #40516a;
+}
+
+.picker-results {
+  box-sizing: border-box;
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  margin: 0;
+  width: min(19rem, 85vw);
+  max-height: min(18rem, 35vh);
+  overflow: auto;
+  list-style: none;
+  padding: 0.25rem;
+  background: #101620;
+  border: 1px solid #40516a;
+  border-radius: 0.4rem;
+  font-size: 0.875rem;
+}
+
+.expanded-stage .picker-results { right: 0; }
+.picker-results li { padding: 0.45rem 0.5rem; }
+.picker-results [role="option"] { cursor: pointer; }
+.picker-results [aria-selected="true"],
+.picker-results [role="option"]:hover { color: var(--star-name-gold); background: #26374d; }
