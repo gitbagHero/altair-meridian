@@ -580,7 +580,7 @@ footer {
 }
 #moon-icon { width: 2rem; height: 2rem; margin: 0; }
 
-#events {
+#atlas, #events {
   width: min(26rem, 82vw);
   padding: 1.25rem 1.4rem;
   border: 1px solid #40516a;
@@ -588,11 +588,11 @@ footer {
   background: #101a2a;
   color: #e1e9f6;
 }
-#events::backdrop { background: #030911aa; }
-#events form { float: right; }
+:is(#atlas, #events)::backdrop { background: #030911aa; }
+:is(#atlas, #events) form { float: right; }
 #events button { padding: 0.1rem 0.5rem; }
-#events h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
-#events p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
+:is(#atlas, #events) h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
+:is(#atlas, #events) p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
 #events table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 #events td { padding: 0.55rem 0; border-bottom: 1px solid #30415a; }
 #events td:nth-child(even) { text-align: right; color: #90dfd2; font-variant-numeric: tabular-nums; }
@@ -624,8 +624,8 @@ footer {
 main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 .night-mode { color: #e8b5a9; }
 .red-light { background: #090000; }
-.red-light :is(main, .expanded-sky, #events) { filter: url("#red-light"); }
-.red-light #events::backdrop { background: #030000aa; }
+.red-light :is(main, .expanded-sky, #events, #atlas) { filter: url("#red-light"); }
+.red-light :is(#atlas, #events)::backdrop { background: #030000aa; }
 .red-light .night-mode { color: white; border-color: currentColor; }
 
 .sky-heading, .culture-controls {
@@ -651,4 +651,37 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
   .sky-controls .chart-layers, .sky-controls .target-picker, .sky-controls .star-detail { margin-top: 0.4rem; }
   .sky-controls .observation-controls, .sky-controls .location-controls { gap: 0.35rem; }
   .sky-controls .location-controls { margin-bottom: 0.35rem; }
+}
+
+#atlas { width: min(40rem, 88vw); font-size: 0.9rem; }
+#atlas form button { padding: 0.1rem 0.5rem; }
+#atlas-examples, .atlas-filters, .atlas-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+#atlas-examples button { font-size: 0.82rem; padding: 0.2rem 0.65rem; border-radius: 1rem; }
+.atlas-filters { margin: 1rem 0; }
+#atlas-query { min-width: 8rem; flex: 1; }
+.atlas-grid { display: grid; grid-template-columns: 40% 1fr; height: min(43vh, 24rem); }
+#atlas-list, #atlas-detail { overflow: auto; scrollbar-color: #445571 transparent; }
+#atlas-list { border-right: 1px solid #30415a; padding-right: 0.5rem; }
+#atlas-detail { padding-left: 1rem; }
+#atlas-detail h3 { margin: 0.15rem 0; font-size: 1rem; color: #ffb99d; }
+#atlas-list button, #atlas-members button {
+  display: flex;
+  width: 100%;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 0.45rem;
+}
+#atlas-list span, #atlas-members span { color: #b3c6dd; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+#atlas-members span { color: #90dfd2; }
+#atlas-members .below, #atlas-members .below span { color: #95a5ba; }
+#atlas-list button[aria-pressed="true"], #atlas-list button:hover, #atlas-members button:hover { background: #263750; }
+#highlight, #clear-region { border-color: #966857; color: #ffb99d; }
+@media (max-width: 34rem) {
+  #atlas { padding: 0.8rem; }
+  #atlas-detail { padding-left: 0.5rem; }
+  #atlas-list button, #atlas-members button { flex-direction: column; align-items: flex-start; gap: 0; }
 }

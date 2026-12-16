@@ -1,3 +1,4 @@
+import { exampleGroups, type Asterism } from "./traditional";
 import type { Layers } from "./sky-layers";
 import { drawTrajectory, type Trail } from "./trajectory";
 import { starId, planetId, clusterId, type Marker } from "./targets";
@@ -12,6 +13,7 @@ import type { SkyView } from "./sky-viewport";
 import { allStarLabelsZoom, labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
 import type { LabelBox } from "./star-labels";
 
+const overview = (g: Asterism) => g.region === g.name || g.name.endsWith("垣") || exampleGroups.includes(g);
 const size = 800;
 const outerRadius = 300;
 const fullTurn = 2 * Math.PI;
@@ -205,6 +207,9 @@ export function drawPlanisphere(
   if (modern && layers.constellationLines) context.stroke();
 
   const traditionalLabels: typeof labels = [];
+  const focus = traditional ? layers.focus : undefined;
+  const highlight = new Set(focus?.members);
+  const clusterGroups = new Map<string, Asterism>();
   if (traditional) {
     context.save();
     context.strokeStyle = "#ce886e";
@@ -212,6 +217,10 @@ export function drawPlanisphere(
     if (modern) context.setLineDash([5, 3]);
     context.beginPath();
     for (const group of layers.groups) {
+      if (group.cluster) {
+        clusterGroups.set(group.cluster, group);
+        continue;
+      }
       if (layers.asterismLines) {
         for (const [a, b] of group.segments) {
           const from = projected.get(a), to = projected.get(b);
@@ -220,9 +229,9 @@ export function drawPlanisphere(
           context.lineTo(to.x, to.y);
         }
       }
-      if (!layers.asterismNames) continue;
+      if (!layers.asterismNames || (!layers.region && zoom < 1.5 && !overview(group))) continue;
       const members = group.members.map(id => projected.get(id)!).filter(star => star.aboveHorizon);
-      if (members.length < Math.min(2, group.members.length) || !members.length) continue;
+      if (!members.length || (!layers.region && members.length < Math.min(2, group.members.length))) continue;
       traditionalLabels.push({
         text: group.name,
         x: members.reduce((sum, star) => sum + star.x, 0) / members.length,
@@ -237,13 +246,17 @@ export function drawPlanisphere(
   const namedStars = [];
   const visible: Marker[] = [];
   const occupied: LabelBox[] = [];
-  const clusters = horizonOnly && zoom >= clusterLabelZoom ? visibleClusters(frame, { center, scale, width, height }) : [];
+  const showClusters = horizonOnly && zoom >= clusterLabelZoom;
+  const clusters = (showClusters || clusterGroups.size) ? visibleClusters(frame, { center, scale, width, height })
+    .filter(c => showClusters || clusterGroups.has(c.designation)) : [];
   if (clusters.length) {
     context.save();
     context.strokeStyle = clusterColor;
     context.lineWidth = 1.3;
     context.setLineDash([2, 2]);
     for (const { x, y, designation } of clusters) {
+      const group = clusterGroups.get(designation);
+      if (group && layers.asterismNames) traditionalLabels.push({ text: group.name, x, y: y + 17 });
       visible.push({ id: clusterId(designation), x, y, radius: clusterRadius });
       context.beginPath();
       context.arc(x, y, clusterRadius, 0, fullTurn);
@@ -276,6 +289,19 @@ export function drawPlanisphere(
   }
   context.globalAlpha = 1;
 
+  if (focus) {
+    context.strokeStyle = "#ffab78";
+    context.lineWidth = 1.7;
+    for (const hip of highlight) {
+      const point = projected.get(hip)!;
+      if (!point.aboveHorizon) continue;
+      context.beginPath();
+      context.arc(point.x, point.y, Math.max(4, starRadius(point.magnitude, horizonOnly) + 2), 0, fullTurn);
+      context.stroke();
+    }
+    context.lineWidth = 1;
+    traditionalLabels.sort((a, b) => Number(b.text === focus.name) - Number(a.text === focus.name));
+  }
   namedStars.sort((a, b) => a.magnitude - b.magnitude);
   const insideHorizon = (x: number, y: number) =>
     context.isPointInPath(windowPath, (center.x + x) * pixelX, (center.y + y) * pixelY);
@@ -363,7 +389,7 @@ export function drawPlanisphere(
       context.fillText(name, box.x, box.y, box.width);
     };
     context.fillStyle = clusterColor;
-    for (const cluster of clusters) {
+    if (showClusters) for (const cluster of clusters) {
       drawName(cluster.label, { ...cluster, radius: clusterRadius });
     }
     context.fillStyle = "#f3dbad";

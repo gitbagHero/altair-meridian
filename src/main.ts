@@ -1,4 +1,5 @@
-import { createLayers, bindLayers } from "./sky-layers";
+import { bindAtlas } from "./atlas";
+import { createLayers, bindLayers, showRegion } from "./sky-layers";
 import { createTrajectory } from "./trajectory";
 import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
@@ -51,6 +52,8 @@ const phaseIcon = document.querySelector<HTMLCanvasElement>("#moon-icon")!;
 const phaseText = document.querySelector("#moon-text")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
+const atlas = document.querySelector<HTMLDialogElement>("#atlas")!;
+const browse = document.querySelector<HTMLButtonElement>("#browse")!;
 const eventDialog = document.querySelector<HTMLDialogElement>("#events")!;
 const eventButtons = document.querySelectorAll<HTMLButtonElement>(".show-events");
 const targetSchedule = document.querySelector("#target-times")!;
@@ -136,6 +139,7 @@ function render() {
     updateNightTimeline();
   }
   const instant = playback.sync();
+  browse.disabled = !instant;
   for (const button of eventButtons) button.disabled = !instant;
   if (!instant) {
     activeStatus.textContent = "请选择有效的当地日期和时间。";
@@ -186,7 +190,7 @@ function render() {
     centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
     visibilityStatus.textContent = below ? (tracking ? "地平线以下，升起后恢复追踪" : "当前位于地平线以下") :
       tracking ? "正在追踪 · 拖动星图可停止" :
-      target.kind === "cluster" && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
+      target.kind === "cluster" && !visible.some(marker => marker.id === selection) && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
       !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
     const facts = targetFacts(target, instant, location);
     targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;
@@ -218,7 +222,25 @@ for (const button of nightButtons) {
   });
 }
 
-bindLayers(layers, render);
+const syncLayers = bindLayers(layers, render);
+const openAtlas = bindAtlas(atlas, (region, group, id) => {
+  atlas.close();
+  if (layers.mode === "modern") layers.mode = "compare";
+  showRegion(layers, region, group);
+  syncLayers();
+  selectTarget(id);
+  if (id && !expanded.hidden) focusKey = observationKey();
+  else if (!expanded.hidden) viewport.reset();
+  render();
+  (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
+});
+browse.addEventListener("click", () => {
+  playback.pause();
+  const instant = playback.sync();
+  if (!instant) return;
+  (expanded.hidden ? document.body : expanded).append(atlas);
+  openAtlas(createSkyFrame(instant, location), [location.name, date.value, time.value].join(" · "), layers.region, layers.focus);
+});
 
 date.addEventListener("input", render);
 time.addEventListener("input", render);
@@ -309,6 +331,7 @@ function closeExpanded() {
   if (expanded.hidden) return;
   playback.pause();
   eventDialog.close();
+  atlas.close();
   expanded.hidden = true;
   tracking = false;
   focusKey = "";
@@ -332,7 +355,7 @@ document.addEventListener("fullscreenchange", () => {
   else if (nativeFullscreen) closeExpanded();
 });
 document.addEventListener("keydown", event => {
-  if (eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
+  if (atlas.open || eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
   event.preventDefault();
   event.stopPropagation();
   closeExpanded();

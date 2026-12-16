@@ -35,6 +35,8 @@
             <option value="traditional">传统星官</option>
             <option value="compare">中西对照</option>
           </select>
+          <button id="browse" aria-haspopup="dialog">星官目录</button>
+          <button id="clear-region" title="恢复全部星官" hidden></button>
         </div>
       </div>
 
@@ -152,6 +154,29 @@
         </div>
       </div>
     </section>
+    <dialog id="atlas" aria-labelledby="atlas-title">
+      <form method="dialog"><button aria-label="关闭星官目录">×</button></form>
+      <h2 id="atlas-title">星官目录</h2>
+      <p id="atlas-date"></p>
+      <div id="atlas-examples" aria-label="代表星官"></div>
+      <div class="atlas-filters">
+        <select id="region" aria-label="按星区筛选"><option value="">全部星区</option></select>
+        <input id="atlas-query" type="search" placeholder="搜索星官或成员星" aria-label="搜索星官或成员星" autofocus />
+      </div>
+      <div class="atlas-grid">
+        <div id="atlas-list" aria-label="星官"></div>
+        <section id="atlas-detail" aria-live="polite">
+          <h3 id="atlas-name"></h3>
+          <p id="atlas-status"></p>
+          <div class="atlas-actions">
+            <button id="highlight">高亮星官</button>
+            <button id="isolate">只看本星区</button>
+          </div>
+          <p>选择成员查看详情 · 高度为负时在地平线下</p>
+          <div id="atlas-members"></div>
+        </section>
+      </div>
+    </dialog>
     <dialog id="events" aria-labelledby="events-heading">
       <form method="dialog"><button aria-label="关闭时刻表">×</button></form>
       <h2 id="events-heading">日月与晨昏</h2>

@@ -1,6 +1,6 @@
 import traditional from "./data/traditional.json";
 import sky from "./data/sky.json";
-import clusters from "./data/clusters.json";
+import { clusterCatalog } from "./clusters";
 import { solarBodies } from "./planets";
 import type { Point } from "./sky";
 
@@ -13,7 +13,7 @@ export const stars = [...sky.stars, ...traditional.extra].map(([hip, raHours, de
 export const targets = [
   ...stars,
   ...solarBodies.map(item => ({ ...item, id: planetId(item.name) })),
-  ...clusters.map(cluster => ({ ...cluster, kind: "cluster" as const, id: clusterId(cluster.designation) })),
+  ...clusterCatalog.map(cluster => ({ ...cluster, kind: "cluster" as const, id: clusterId(cluster.designation) })),
 ];
 export type Target = (typeof targets)[number];
 export const targetById = new Map(targets.map(target => [target.id, target]));

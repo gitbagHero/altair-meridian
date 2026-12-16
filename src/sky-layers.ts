@@ -1,4 +1,4 @@
-import { exampleGroups, type Asterism } from "./traditional";
+import { groups, type Asterism } from "./traditional";
 
 export type Culture = "modern" | "traditional" | "compare";
 const switches = {
@@ -8,6 +8,8 @@ const switches = {
 };
 export type Layers = Record<keyof typeof switches, boolean> & {
   mode: Culture;
+  region?: string;
+  focus?: Asterism;
   groups: readonly Asterism[];
   members: ReadonlySet<number>;
 };
@@ -16,8 +18,15 @@ export function createLayers(): Layers {
   return {
     mode: "modern", constellationLines: true, constellationNames: true,
     asterismLines: true, asterismNames: true, backgroundStars: true, starNames: true,
-    groups: exampleGroups, members: new Set(exampleGroups.flatMap(group => group.members)),
+    groups, members: new Set(groups.flatMap(group => group.members)),
   };
+}
+
+export function showRegion(layers: Layers, region?: string, focus?: Asterism) {
+  layers.region = region;
+  layers.focus = focus;
+  layers.groups = region ? groups.filter(group => group.region === region) : groups;
+  layers.members = new Set(layers.groups.flatMap(group => group.members));
 }
 
 export function bindLayers(layers: Layers, redraw: () => void) {
@@ -44,10 +53,19 @@ export function bindLayers(layers: Layers, redraw: () => void) {
 
   function sync() {
     mode.value = layers.mode;
+    const clear = document.querySelector<HTMLButtonElement>("#clear-region")!;
+    clear.setAttribute("aria-label", "清除星区筛选和高亮，恢复全部星官");
+    clear.hidden = layers.mode === "modern" || !layers.region;
+    clear.textContent = (layers.focus?.name ?? layers.region ?? "") + " ×";
     for (const label of document.querySelectorAll<HTMLElement>(".chart-layers [data-system]")) {
       label.hidden = layers.mode !== "compare" && label.dataset.system !== layers.mode;
     }
   }
+  document.querySelector("#clear-region")!.addEventListener("click", () => {
+    showRegion(layers);
+    sync();
+    redraw();
+  });
   mode.addEventListener("change", () => {
     layers.mode = mode.value as Culture;
     sync();
