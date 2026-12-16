@@ -1,3 +1,4 @@
+import { drawTrajectory, type Trail } from "./trajectory";
 import { starId, planetId, clusterId, type Marker } from "./targets";
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, Point, SkyFrame } from "./sky";
@@ -45,6 +46,7 @@ interface ChartOptions {
   horizonOnly: boolean;
   layers: { constellationLines: boolean; backgroundStars: boolean };
   view?: SkyView;
+  trail?: Trail;
 }
 
 function starOpacity(magnitude: number) {
@@ -105,7 +107,7 @@ export function drawPlanisphere(
   catalog: Catalog,
   date: string,
   time: string,
-  { selection, horizonOnly, layers, view }: ChartOptions,
+  { selection, horizonOnly, layers, view, trail }: ChartOptions,
 ) {
   const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
   const { width, height } = bounds;
@@ -196,6 +198,7 @@ export function drawPlanisphere(
   }
   if (layers.constellationLines) context.stroke();
 
+  if (trail) drawTrajectory(context, trail, scale);
   const namedStars = [];
   const visible: Marker[] = [];
   const occupied: LabelBox[] = [];

@@ -610,3 +610,6 @@ footer {
 #play { color: var(--star-name-gold); min-width: 4rem; }
 #play[aria-pressed="true"] { border-color: #e6b87e; }
 #play:disabled { opacity: 0.45; }
+
+.star-detail #trail-legend { margin-top: 0.4rem; color: #b0d6d6; font-size: 0.78rem; }
+.star-detail #trail-legend[hidden] { display: none; }

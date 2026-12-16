@@ -1,3 +1,4 @@
+import { createTrajectory } from "./trajectory";
 import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
@@ -33,6 +34,15 @@ const time = document.querySelector<HTMLInputElement>("#time")!;
 const status = document.querySelector("#chart-status")!;
 const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const controls = detail.parentElement!;
+const trajectory = createTrajectory();
+const trailButton = document.querySelector<HTMLButtonElement>("#toggle-trail")!;
+const trailLegend = document.querySelector<HTMLElement>("#trail-legend")!;
+let showTrail = false;
+trailButton.addEventListener("click", () => {
+  showTrail = !showTrail;
+  trailButton.setAttribute("aria-pressed", String(showTrail));
+  render();
+});
 const trackTarget = document.querySelector<HTMLButtonElement>("#track-target")!;
 const centerTarget = document.querySelector<HTMLButtonElement>("#center-target")!;
 const phasePanel = document.querySelector<HTMLElement>("#moon-phase")!;
@@ -142,8 +152,15 @@ function render() {
   if (horizonOnly && (tracking || focusKey) && position && position.altitude >= 0) {
     viewport.centerOn(position.point, frame.latitude);
   }
+  const trail = target && showTrail ? trajectory(target, instant, location) : undefined;
+  trailLegend.hidden = !trail;
+  if (trail) {
+    trailLegend.textContent = trail.past.some(Boolean) || trail.future.some(Boolean)
+      ? "虚线为过去 6 小时，实线为未来 6 小时"
+      : "前后 6 小时均在地平线下";
+  }
   const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, bodies, phase }, date.value, time.value, {
-    selection, horizonOnly, layers, view: horizonOnly ? viewport.current() : undefined,
+    selection, horizonOnly, layers, trail, view: horizonOnly ? viewport.current() : undefined,
   });
   visible = drawing.visible;
   if (horizonOnly) expandedCenter = drawing.center;

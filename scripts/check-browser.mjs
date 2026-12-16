@@ -14,6 +14,13 @@ try {
   // Capture painted locations in CSS pixels so clicks test the real hit areas.
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
+    const stroke = proto.stroke;
+    proto.stroke = function (...args) {
+      if (this.canvas.paint && this.lineWidth === 1.5) {
+        this.canvas.paint.push({ key: "trail", dash: this.getLineDash() });
+      }
+      return stroke.apply(this, args);
+    };
     for (const method of ["clearRect", "arc", "fillText"]) {
       const original = proto[method];
       proto[method] = function (...args) {
@@ -309,6 +316,20 @@ try {
   await city.press("Enter");
   await page.locator("main .go-now").click();
   assert.equal(await page.locator("#time").inputValue(), "04:58");
+  await find("天狼星");
+  const trail = page.locator("#toggle-trail");
+  await trail.click();
+  const paths = async canvas => (await marks(canvas)).filter(m => m.key === "trail");
+  assert.deepEqual((await paths(home)).map(m => m.dash), [[5, 5], []]);
+  await track.click();
+  await settle();
+  await chart.press("Equal");
+  await settle();
+  await assertCentered();
+  assert.equal((await paths(chart)).length, 2);
+  await trail.click();
+  assert.equal((await paths(chart)).length, 0);
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
