@@ -348,6 +348,30 @@ try {
   assert.equal(await page.locator("#sky-zoom").textContent(), "200%");
   await closeChart();
   assert.equal(await night.getAttribute("aria-pressed"), "false");
+  // Release scenario: play a tracked lunar path, open the almanac, then exit.
+  await city.fill("北京");
+  await city.press("Enter");
+  await page.locator("#date").fill("2026-12-16");
+  await page.locator("#time").fill("21:00");
+  await find("月亮");
+  await trail.click();
+  const moonCard = await detail.boundingBox();
+  assert.ok(moonCard.y + moonCard.height <= 800);
+  await track.click();
+  await nightFull.click();
+  await page.locator("#speed").selectOption("10");
+  await play.click();
+  await page.waitForFunction(() => document.querySelector("#time").value > "21:00");
+  await page.locator("#expanded-sky .show-events").click();
+  assert.equal(await play.textContent(), "播放");
+  await page.locator("#events button").click();
+  await settle();
+  await assertCentered();
+  assert.equal((await paths(chart)).length, 2);
+  assert.match(await detail.innerText(), /照明/);
+  await closeChart();
+  assert.equal(await night.getAttribute("aria-pressed"), "true");
+  assert.equal(await trail.getAttribute("aria-pressed"), "true");
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
