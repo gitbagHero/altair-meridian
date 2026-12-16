@@ -15,3 +15,13 @@ it("ranks exact matches and disambiguates duplicates", () => {
   expect(searchTargets("  ")).toEqual([]);
   expect(searchTargets("不存在")).toEqual([]);
 });
+
+it("finds aliases and supplementary members by name and HIP", () => {
+  expect(searchTargets("天枢")[0].name).toBe("北斗一");
+  expect(searchTargets("牛郎")[0].id).toBe("star:97649");
+  const star = searchTargets("昴宿三")[0];
+  expect(star).toBe(searchTargets("HIP 17579")[0]);
+  expect(resultTitle(star)).toContain("昴宿三 · 昴宿 · HIP 17579");
+  expect(searchTargets("积尸（鬼宿）")[0].id).toBe("cluster:M44");
+  expect(searchTargets("NGC6231")[0].name).toBe("神宫");
+});

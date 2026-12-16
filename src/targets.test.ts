@@ -19,3 +19,10 @@ it("picks the closest disk, allows bright edges and rejects empty space", () => 
   expect(nearestTarget(markers, 21, 10)).toBe("b");
   expect(nearestTarget(markers, 26, 10)).toBeUndefined();
 });
+
+it("retains shared line memberships, additional star names and cluster associations", () => {
+  expect(describeTarget(targetById.get(starId(26311))!).group).toContain("参宿、伐(附参宿)");
+  expect(describeTarget(targetById.get(starId(39429))!).group).toContain("弧矢");
+  expect(describeTarget(targetById.get(starId(54061))!).aliases).toContain("天枢");
+  expect(describeTarget(targetById.get(clusterId("M44"))!).group).toContain("鬼宿（二十八宿）");
+});

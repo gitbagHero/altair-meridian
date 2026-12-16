@@ -6,7 +6,7 @@ import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
 import { searchTargets, resultTitle } from "./target-search";
-import { stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
+import { memberships, stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
 import "./style.css";
 import sky from "./data/sky.json";
 import { createSkyFrame } from "./sky";
@@ -116,6 +116,12 @@ const targetSearch = document.querySelector<HTMLInputElement>("#target-search")!
 const picker = targetSearch.parentElement!;
 const help = document.querySelector(".chart-help")!;
 bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => {
+  if (layers.region && layers.mode !== "modern") {
+    const links = memberships.get(target.id) ?? [];
+    if (!links.some(group => group.region === layers.region)) showRegion(layers);
+    else if (layers.focus && !links.includes(layers.focus)) showRegion(layers, layers.region);
+    syncLayers();
+  }
   selectTarget(target.id);
   focusKey = expanded.hidden ? "" : observationKey();
   targetSearch.value = "";
@@ -206,7 +212,8 @@ function render() {
     }
     const description = describeTarget(target);
     starName.textContent = target.name;
-    starAliases.textContent = description.aliases;
+    starAliases.textContent = target.kind === "star" && !target.name.startsWith("HIP ")
+      ? [description.aliases, `HIP ${target.hip}`].filter(Boolean).join(" · ") : description.aliases;
     starGroup.textContent = description.group;
   }
 }

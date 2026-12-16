@@ -1,4 +1,4 @@
-import { exampleGroups, type Asterism } from "./traditional";
+import { memberNames, exampleGroups, type Asterism } from "./traditional";
 import type { Layers } from "./sky-layers";
 import { drawTrajectory, type Trail } from "./trajectory";
 import { starId, planetId, clusterId, type Marker } from "./targets";
@@ -22,6 +22,7 @@ const stellarMagnitudeRange = { brightest: -1.5, faintest: 5.5 };
 const brightStarMagnitudeLimit = 3.5;
 const clusterColor = "#cfb7f6";
 const clusterRadius = 7;
+const memberLabelZoom = 3;
 export const dateRing = { inner: 319, outer: 356 };
 const directions = [
   { label: "北", azimuth: 0, dx: 0, dy: -17 },
@@ -244,6 +245,7 @@ export function drawPlanisphere(
 
   if (trail) drawTrajectory(context, trail, scale);
   const namedStars = [];
+  const traditionalStars = [];
   const visible: Marker[] = [];
   const occupied: LabelBox[] = [];
   const showClusters = horizonOnly && zoom >= clusterLabelZoom;
@@ -283,6 +285,10 @@ export function drawPlanisphere(
     context.fill();
     visible.push({ id: starId(star.hip), x: star.x, y: star.y, radius, faint: !named });
     if (named) namedStars.push({ ...star, radius });
+    if (horizonOnly && traditional && layers.starNames && layers.members.has(star.hip) &&
+        (highlight.has(star.hip) || zoom >= (layers.region ? 2 : memberLabelZoom) || selection === starId(star.hip))) {
+      traditionalStars.push({ ...star, radius });
+    }
     if (horizonOnly && radius > 3) {
       occupied.push({ x: star.x - radius, y: star.y, width: 2 * radius, height: 2 * radius });
     }
@@ -341,10 +347,26 @@ export function drawPlanisphere(
     }
     occupied.push({ x: x - radius, y, width: 2 * radius, height: 2 * radius });
   }
+  const written = new Set<string>();
+  const viewport = { left: 2 - center.x, right: width - center.x - 2, top: 2 - center.y, bottom: height - center.y - 2 };
+  const drawName = (name: string, position: Point & { radius: number }, force: boolean) => {
+    if (written.has(name)) return;
+    const box = placeStarLabel(position, context.measureText(name).width, viewport, occupied, insideHorizon, force);
+    if (!box) return;
+    occupied.push(box);
+    context.fillText(name, box.x, box.y, box.width);
+    written.add(name);
+  };
+  const selectedStar = traditionalStars.find(star => starId(star.hip) === selection);
+  if (selectedStar) {
+    context.fillStyle = "#f3dbad";
+    drawName(memberNames.get(selectedStar.hip)![0], selectedStar, true);
+  }
   context.fillStyle = "#ffb99d";
   for (const { text, x, y } of traditionalLabels) {
+    if (written.has(text)) continue;
     const left = x - context.measureText(text).width / 2;
-    if (!writeLabel(text, left, y) && !writeLabel(text, left, y - 20)) writeLabel(text, left, y + 14);
+    if (writeLabel(text, left, y) || writeLabel(text, left, y - 20) || writeLabel(text, left, y + 14)) written.add(text);
   }
   context.fillStyle = "#a7bcda";
   if (layers.constellationNames) for (const { text, x, y } of labels) {
@@ -353,7 +375,8 @@ export function drawPlanisphere(
   }
   context.fillStyle = "#f3dbad";
   for (const star of namedStars) {
-    if (layers.starNames && !horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
+    const text = catalog.names.get(star.hip)!;
+    if (layers.starNames && !horizonOnly && !written.has(text)) writeLabel(text, star.x + 4, star.y + 6);
   }
   const selected = visible.find(marker => marker.id === selection);
   if (selected) {
@@ -381,20 +404,20 @@ export function drawPlanisphere(
   if (horizonOnly) {
     context.font = "13px sans-serif";
     context.textAlign = "left";
-    const viewport = { left: 2 - center.x, right: width - center.x - 2, top: 2 - center.y, bottom: height - center.y - 2 };
-    const drawName = (name: string, position: Point & { radius: number }) => {
-      const box = placeStarLabel(position, context.measureText(name).width, viewport, occupied, insideHorizon, zoom >= allStarLabelsZoom);
-      if (!box) return;
-      occupied.push(box);
-      context.fillText(name, box.x, box.y, box.width);
-    };
     context.fillStyle = clusterColor;
     if (showClusters) for (const cluster of clusters) {
-      drawName(cluster.label, { ...cluster, radius: clusterRadius });
+      drawName(cluster.label, { ...cluster, radius: clusterRadius }, true);
     }
     context.fillStyle = "#f3dbad";
-    if (layers.starNames) for (const star of starsToLabel(namedStars, zoom)) {
-      drawName(catalog.names.get(star.hip)!, star);
+    if (layers.starNames) {
+      traditionalStars.sort((a, b) => a.magnitude - b.magnitude);
+      for (const star of traditionalStars) {
+        if (highlight.has(star.hip)) drawName(memberNames.get(star.hip)![0], star, false);
+      }
+      for (const star of starsToLabel(namedStars, zoom)) {
+        drawName(catalog.names.get(star.hip)!, star, zoom >= allStarLabelsZoom);
+      }
+      for (const star of traditionalStars) drawName(memberNames.get(star.hip)![0], star, false);
     }
   } else {
     drawRings(context, date, time, frame.latitude < 0 ? -1 : 1);
