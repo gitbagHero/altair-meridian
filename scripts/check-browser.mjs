@@ -330,6 +330,24 @@ try {
   await trail.click();
   assert.equal((await paths(chart)).length, 0);
   await closeChart();
+  const night = page.locator("main .night-mode");
+  await night.click();
+  assert.equal(await night.getAttribute("aria-pressed"), "true");
+  await track.click();
+  await settle();
+  await assertCentered();
+  const nightFull = page.locator("#expanded-sky .night-mode");
+  assert.equal(await nightFull.getAttribute("aria-pressed"), "true");
+  assert.match(await page.locator("#expanded-sky").evaluate(el => getComputedStyle(el).filter), /red-light/);
+  await page.locator("#expanded-sky .show-events").click();
+  assert.match(await page.locator("#events").evaluate(el => getComputedStyle(el).filter), /red-light/);
+  await page.locator("#events button").click();
+  await nightFull.click();
+  await assertCentered();
+  assert.equal(await track.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#sky-zoom").textContent(), "200%");
+  await closeChart();
+  assert.equal(await night.getAttribute("aria-pressed"), "false");
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

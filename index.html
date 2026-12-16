@@ -6,7 +6,18 @@
     <title>Altair Meridian · 中文活动星图</title>
   </head>
   <body>
+    <svg aria-hidden="true" class="color-filters" width="0" height="0">
+      <defs>
+        <filter id="red-light" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0.22 0.67 0.08 0 -0.045
+                                              0    0    0    0  0
+                                              0    0    0    0  0
+                                              0    0    0    1  0" />
+        </filter>
+      </defs>
+    </svg>
     <main>
+      <button class="night-mode" type="button" aria-pressed="false">夜间红光</button>
       <h1 lang="en">Altair Meridian</h1>
       <figure class="motto" lang="en">
         <blockquote cite="https://marcuschown.com/wp-content/uploads/2014/09/Never-Ending-Days-of-Being-Dead-sample.pdf#page=10">
@@ -27,6 +38,7 @@
               <ul id="city-results" class="picker-results" role="listbox" aria-label="城市搜索结果" hidden></ul>
             </div>
             <div class="location-actions">
+              <span id="location-name">北京</span>
               <button id="locate" type="button">使用我的位置</button>
               <button class="go-now" type="button">回到此刻</button>
             </div>
@@ -34,7 +46,6 @@
           </div>
           <p id="location-status" role="status"></p>
           <div class="observation-controls">
-            <span id="location-name">北京</span>
             <label>观测日期 <input id="date" type="date" min="1900-01-01" max="2100-12-31" required /></label>
             <label>当地时间 <input id="time" type="time" required /></label>
           </div>
@@ -100,6 +111,7 @@
             <option value="60">每秒 1 小时</option>
           </select>
           <button class="go-now" type="button">回到此刻</button>
+          <button class="night-mode" type="button" aria-pressed="false">夜间红光</button>
         </div>
       </header>
       <div class="expanded-stage">

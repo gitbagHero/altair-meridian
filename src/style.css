@@ -453,6 +453,12 @@ footer {
   .sky-controls .star-detail,
   #expand-sky { margin-top: 0.65rem; }
   .sky-controls:has(.star-detail:not([hidden])) .chart-help { display: none; }
+  .sky-controls .star-detail {
+    line-height: 1.4;
+    padding-block: 0.55rem;
+  }
+  .sky-controls #star-aliases:not(:empty) { display: inline; margin-left: 0.4rem; }
+  .sky-controls .target-data { margin-top: 0.4rem; padding-top: 0.4rem; }
   .sky-controls #location-name {
     color: var(--star-name-gold);
   }
@@ -613,3 +619,11 @@ footer {
 
 .star-detail #trail-legend { margin-top: 0.4rem; color: #b0d6d6; font-size: 0.78rem; }
 .star-detail #trail-legend[hidden] { display: none; }
+
+.color-filters { position: absolute; pointer-events: none; }
+main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
+.night-mode { color: #e8b5a9; }
+.red-light { background: #090000; }
+.red-light :is(main, .expanded-sky, #events) { filter: url("#red-light"); }
+.red-light #events::backdrop { background: #030000aa; }
+.red-light .night-mode { color: white; border-color: currentColor; }

@@ -203,6 +203,17 @@ function render() {
   }
 }
 
+const nightButtons = document.querySelectorAll<HTMLButtonElement>(".night-mode");
+for (const button of nightButtons) {
+  button.addEventListener("click", () => {
+    const night = document.documentElement.classList.toggle("red-light");
+    for (const toggle of nightButtons) {
+      toggle.setAttribute("aria-pressed", String(night));
+      toggle.textContent = night ? "关闭红光" : "夜间红光";
+    }
+  });
+}
+
 for (const layer of ["constellationLines", "backgroundStars"] as const) {
   const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${layer}"]`);
   for (const input of inputs) {
