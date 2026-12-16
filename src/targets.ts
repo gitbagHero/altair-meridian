@@ -1,12 +1,14 @@
+import traditional from "./data/traditional.json";
 import sky from "./data/sky.json";
 import clusters from "./data/clusters.json";
 import { solarBodies } from "./planets";
 import type { Point } from "./sky";
 
+const baseHips = new Set(sky.stars.map(star => star[0]));
 const details = new Map(sky.details.map(star => [star.hip, star]));
-export const stars = sky.stars.map(([hip, raHours, decDegrees, magnitude]) => {
+export const stars = [...sky.stars, ...traditional.extra].map(([hip, raHours, decDegrees, magnitude]) => {
   const info = details.get(hip);
-  return { kind: "star" as const, id: starId(hip), name: info?.name ?? `HIP ${hip}`, hip, raHours, decDegrees, magnitude, info };
+  return { supplementary: !baseHips.has(hip), kind: "star" as const, id: starId(hip), name: info?.name ?? `HIP ${hip}`, hip, raHours, decDegrees, magnitude, info };
 });
 export const targets = [
   ...stars,

@@ -1,3 +1,4 @@
+import type { Layers } from "./sky-layers";
 import { drawTrajectory, type Trail } from "./trajectory";
 import { starId, planetId, clusterId, type Marker } from "./targets";
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
@@ -29,6 +30,7 @@ const directions = [
 
 export interface Star extends Equatorial {
   hip: number;
+  supplementary: boolean;
   magnitude: number;
 }
 
@@ -44,7 +46,7 @@ interface Catalog {
 interface ChartOptions {
   selection?: string;
   horizonOnly: boolean;
-  layers: { constellationLines: boolean; backgroundStars: boolean };
+  layers: Layers;
   view?: SkyView;
   trail?: Trail;
 }
@@ -159,7 +161,11 @@ export function drawPlanisphere(
   context.fill(windowPath);
   context.save();
   context.clip(windowPath);
-  const projected = new Map(catalog.stars.map(star => {
+  const modern = layers.mode !== "traditional";
+  const traditional = layers.mode !== "modern";
+  const activeStars = catalog.stars.filter(star =>
+    !star.supplementary || (traditional && layers.members.has(star.hip)) || selection === starId(star.hip));
+  const projected = new Map(activeStars.map(star => {
     const equatorial = frame.fromJ2000(star);
     const point = projectStar(equatorial, frame);
     return [star.hip, {
@@ -173,7 +179,7 @@ export function drawPlanisphere(
   const labels: { text: string; x: number; y: number }[] = [];
   context.strokeStyle = "#496384";
   context.beginPath();
-  for (const constellation of catalog.constellations) {
+  for (const constellation of modern ? catalog.constellations : []) {
     const labelStars = new Set<number>();
     for (const [left, right] of constellation.paths) {
       const from = projected.get(left);
@@ -196,7 +202,36 @@ export function drawPlanisphere(
     }
     labels.push({ text: constellation.name, x: x / labelStars.size, y: y / labelStars.size - 7 });
   }
-  if (layers.constellationLines) context.stroke();
+  if (modern && layers.constellationLines) context.stroke();
+
+  const traditionalLabels: typeof labels = [];
+  if (traditional) {
+    context.save();
+    context.strokeStyle = "#ce886e";
+    context.lineWidth = 1.15;
+    if (modern) context.setLineDash([5, 3]);
+    context.beginPath();
+    for (const group of layers.groups) {
+      if (layers.asterismLines) {
+        for (const [a, b] of group.segments) {
+          const from = projected.get(a), to = projected.get(b);
+          if (!from || !to || (!from.aboveHorizon && !to.aboveHorizon)) continue;
+          context.moveTo(from.x, from.y);
+          context.lineTo(to.x, to.y);
+        }
+      }
+      if (!layers.asterismNames) continue;
+      const members = group.members.map(id => projected.get(id)!).filter(star => star.aboveHorizon);
+      if (members.length < Math.min(2, group.members.length) || !members.length) continue;
+      traditionalLabels.push({
+        text: group.name,
+        x: members.reduce((sum, star) => sum + star.x, 0) / members.length,
+        y: members.reduce((sum, star) => sum + star.y, 0) / members.length + 9,
+      });
+    }
+    if (layers.asterismLines) context.stroke();
+    context.restore();
+  }
 
   if (trail) drawTrajectory(context, trail, scale);
   const namedStars = [];
@@ -224,7 +259,8 @@ export function drawPlanisphere(
     const screenY = center.y + star.y;
     if (screenX < 0 || screenX >= width || screenY < 0 || screenY >= height) continue;
     const named = catalog.names.has(star.hip);
-    if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !catalog.lineStars.has(star.hip) && selection !== starId(star.hip)) {
+    if (!layers.backgroundStars && star.magnitude > backgroundMagnitudeLimit && !named && !(modern && catalog.lineStars.has(star.hip))
+        && !(traditional && layers.members.has(star.hip)) && selection !== starId(star.hip)) {
       continue;
     }
     const radius = starRadius(star.magnitude, horizonOnly);
@@ -279,13 +315,19 @@ export function drawPlanisphere(
     }
     occupied.push({ x: x - radius, y, width: 2 * radius, height: 2 * radius });
   }
+  context.fillStyle = "#ffb99d";
+  for (const { text, x, y } of traditionalLabels) {
+    const left = x - context.measureText(text).width / 2;
+    if (!writeLabel(text, left, y) && !writeLabel(text, left, y - 20)) writeLabel(text, left, y + 14);
+  }
   context.fillStyle = "#a7bcda";
-  for (const { text, x, y } of labels) {
-    writeLabel(text, x - context.measureText(text).width / 2, y);
+  if (layers.constellationNames) for (const { text, x, y } of labels) {
+    const left = x - context.measureText(text).width / 2;
+    if (!writeLabel(text, left, y) && traditional) writeLabel(text, left, y - 16);
   }
   context.fillStyle = "#f3dbad";
   for (const star of namedStars) {
-    if (!horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
+    if (layers.starNames && !horizonOnly) writeLabel(catalog.names.get(star.hip)!, star.x + 4, star.y + 6);
   }
   const selected = visible.find(marker => marker.id === selection);
   if (selected) {
@@ -325,7 +367,7 @@ export function drawPlanisphere(
       drawName(cluster.label, { ...cluster, radius: clusterRadius });
     }
     context.fillStyle = "#f3dbad";
-    for (const star of starsToLabel(namedStars, zoom)) {
+    if (layers.starNames) for (const star of starsToLabel(namedStars, zoom)) {
       drawName(catalog.names.get(star.hip)!, star);
     }
   } else {

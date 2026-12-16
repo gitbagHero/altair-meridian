@@ -27,7 +27,16 @@
           Marcus Chown, <cite><a href="https://marcuschown.com/wp-content/uploads/2014/09/Never-Ending-Days-of-Being-Dead-sample.pdf#page=10">The Never-Ending Days of Being Dead</a></cite>
         </figcaption>
       </figure>
-      <p>中文活动星图</p>
+      <div class="sky-heading">
+        <span>中文活动星图</span>
+        <div class="culture-controls">
+          <select id="culture" aria-label="星空模式">
+            <option value="modern">现代星座</option>
+            <option value="traditional">传统星官</option>
+            <option value="compare">中西对照</option>
+          </select>
+        </div>
+      </div>
 
       <section class="sky" aria-label="活动星图">
         <div class="sky-controls">
@@ -52,10 +61,7 @@
           <p id="chart-status" role="status"></p>
           <button id="expand-sky" type="button">全屏看星图</button>
           <button type="button" class="show-events">日月与晨昏</button>
-          <div class="chart-layers" role="group" aria-label="星图图层">
-            <label><input name="constellationLines" type="checkbox" checked /> 星座连线</label>
-            <label><input name="backgroundStars" type="checkbox" checked /> 杂星背景</label>
-          </div>
+          <div class="chart-layers" role="group" aria-label="星图图层"></div>
           <div class="target-picker">
             <input id="target-search" type="search" autocomplete="off" placeholder="搜索天体或编号" aria-label="搜索天体" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="target-results" />
             <ul id="target-results" class="picker-results" role="listbox" aria-label="天体搜索结果" hidden></ul>
@@ -140,10 +146,7 @@
                 <button id="reset-time" type="button">恢复 21:00</button>
               </div>
             </div>
-            <div class="chart-layers" role="group" aria-label="星图图层">
-              <label><input name="constellationLines" type="checkbox" checked /> 星座连线</label>
-              <label><input name="backgroundStars" type="checkbox" checked /> 杂星背景</label>
-            </div>
+            <div class="chart-layers" role="group" aria-label="星图图层"></div>
             <button id="close-sky" type="button">退出全屏</button>
           </aside>
         </div>

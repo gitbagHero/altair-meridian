@@ -627,3 +627,28 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 .red-light :is(main, .expanded-sky, #events) { filter: url("#red-light"); }
 .red-light #events::backdrop { background: #030000aa; }
 .red-light .night-mode { color: white; border-color: currentColor; }
+
+.sky-heading, .culture-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.sky-heading {
+  gap: 1.1rem;
+  color: #c5cddd;
+  margin-top: 0.5rem;
+}
+.sky-heading .culture-controls { font-size: 0.84rem; }
+.sky-heading .culture-controls :is(select, button) { padding: 0.15rem 0.5rem; }
+.sky-heading + .sky { margin-top: 0.65rem; }
+.chart-layers label[hidden] { display: none; }
+.chart-layers [data-system="traditional"] { color: #ffb99d; }
+.chart-layers [data-system="modern"] { color: #a7bcda; }
+.chart-layers { gap: 0.25rem 0.65rem; font-size: 0.8rem; }
+@media (min-width: 56rem) {
+  .sky-controls .chart-layers { display: grid; grid-template-columns: 1fr 1fr; }
+  .sky-controls .chart-layers, .sky-controls .target-picker, .sky-controls .star-detail { margin-top: 0.4rem; }
+  .sky-controls .observation-controls, .sky-controls .location-controls { gap: 0.35rem; }
+  .sky-controls .location-controls { margin-bottom: 0.35rem; }
+}

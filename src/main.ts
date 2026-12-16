@@ -1,3 +1,4 @@
+import { createLayers, bindLayers } from "./sky-layers";
 import { createTrajectory } from "./trajectory";
 import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
@@ -75,7 +76,10 @@ const catalog = {
   lineStars: new Set(sky.constellations.flatMap(({ paths }) => paths.flat())),
   names: new Map(sky.details.map(star => [star.hip, star.name])),
 };
-const layers = { constellationLines: true, backgroundStars: true };
+const layers = createLayers();
+const cultureControls = document.querySelector<HTMLElement>(".culture-controls")!;
+const skyHeading = document.querySelector(".sky-heading")!;
+const playbackControls = document.querySelector(".playback-controls")!;
 let visible: Marker[] = [];
 let keyboard: string[] = [];
 let expandedCenter = { x: 0, y: 0 };
@@ -214,17 +218,7 @@ for (const button of nightButtons) {
   });
 }
 
-for (const layer of ["constellationLines", "backgroundStars"] as const) {
-  const inputs = document.querySelectorAll<HTMLInputElement>(`input[name="${layer}"]`);
-  for (const input of inputs) {
-    input.checked = layers[layer];
-    input.addEventListener("change", () => {
-      layers[layer] = input.checked;
-      for (const control of inputs) control.checked = input.checked;
-      render();
-    });
-  }
-}
+bindLayers(layers, render);
 
 date.addEventListener("input", render);
 time.addEventListener("input", render);
@@ -292,6 +286,7 @@ expand.addEventListener("click", () => {
   expanded.hidden = false;
   page.inert = true;
   document.body.classList.add("showing-expanded-sky");
+  playbackControls.prepend(cultureControls);
   expandedStage.append(picker, detail);
   expandedLocation.after(cityPicker);
   setExpandedTools(false);
@@ -322,6 +317,7 @@ function closeExpanded() {
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
   locate.parentElement!.before(cityPicker);
+  skyHeading.append(cultureControls);
   help.before(picker);
   controls.append(detail);
   nativeFullscreen = false;

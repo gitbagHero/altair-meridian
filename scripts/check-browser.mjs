@@ -16,6 +16,9 @@ try {
     const proto = CanvasRenderingContext2D.prototype;
     const stroke = proto.stroke;
     proto.stroke = function (...args) {
+      if (this.canvas.paint && this.strokeStyle === "#ce886e") {
+        this.canvas.paint.push({ key: "traditional-lines", dash: this.getLineDash() });
+      }
       if (this.canvas.paint && this.lineWidth === 1.5) {
         this.canvas.paint.push({ key: "trail", dash: this.getLineDash() });
       }
@@ -372,6 +375,51 @@ try {
   await closeChart();
   assert.equal(await night.getAttribute("aria-pressed"), "true");
   assert.equal(await trail.getAttribute("aria-pressed"), "true");
+  await night.click();
+  await trail.click();
+  await page.locator("#clear-target").click();
+  await page.locator("#date").fill("2026-01-15");
+  await page.locator("#time").fill("21:00");
+  const mode = page.locator("#culture");
+  const painted = async canvas => (await marks(canvas)).map(m => m.key);
+  assert.equal(await mode.inputValue(), "modern");
+  assert.ok(!(await painted(home)).includes("traditional-lines"));
+  await mode.selectOption("traditional");
+  assert.ok(!(await painted(home)).includes("猎户座"));
+  await page.locator('main [name="backgroundStars"]').uncheck();
+  await openChart();
+  assert.equal(await mode.inputValue(), "traditional");
+  assert.ok((await painted(chart)).includes("参宿"));
+  await mode.selectOption("compare");
+  const compare = await painted(chart);
+  assert.ok(compare.includes("参宿") && compare.includes("猎户座"));
+  await page.locator("#expanded-tools-toggle").click();
+  await page.locator('#expanded-options [name="asterismLines"]').uncheck();
+  assert.ok(!(await painted(chart)).includes("traditional-lines"));
+  await closeChart();
+  assert.equal(await page.locator('main [name="asterismLines"]').isChecked(), false);
+  await page.locator('main [name="asterismLines"]').check();
+  await page.locator('main [name="asterismNames"]').uncheck();
+  await openChart();
+  assert.ok(!(await painted(chart)).includes("参宿"));
+  assert.ok((await painted(chart)).includes("猎户座"));
+  await closeChart();
+  await page.locator('main [name="asterismNames"]').check();
+  await mode.selectOption("traditional");
+  for (const [date, labels] of [
+    ["2026-01-15", ["参宿", "昴宿"]],
+    ["2026-08-15", ["北斗", "河鼓", "织女", "心宿"]],
+  ]) {
+    await page.locator("#date").fill(date);
+    await openChart();
+    const shown = await painted(chart);
+    for (const label of labels) assert.ok(shown.includes(label), label);
+    assert.ok(!shown.includes(date.endsWith("01-15") ? "心宿" : "参宿"));
+    await chart.press("Equal");
+    await settle();
+    assert.ok((await painted(chart)).includes("traditional-lines"));
+    await closeChart();
+  }
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {
