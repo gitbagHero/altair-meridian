@@ -26,7 +26,10 @@
               <input id="city-search" type="search" placeholder="搜索城市" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-results" />
               <ul id="city-results" class="picker-results" role="listbox" aria-label="城市搜索结果" hidden></ul>
             </div>
-            <button id="locate" type="button">使用我的位置</button>
+            <div class="location-actions">
+              <button id="locate" type="button">使用我的位置</button>
+              <button class="go-now" type="button">回到此刻</button>
+            </div>
             <label id="time-zone-control" hidden>时区 <select id="time-zone"></select></label>
           </div>
           <p id="location-status" role="status"></p>
@@ -85,6 +88,16 @@
         <div id="date-strip" class="timeline-strip" tabindex="0" role="group" aria-label="循环日期带，按左右方向键切换日期" aria-describedby="night-date">
           <div id="date-ticks" class="timeline-ticks" aria-hidden="true"></div>
           <span id="night-date" class="timeline-marker"></span>
+        </div>
+        <div class="playback-controls" role="group" aria-label="时间播放">
+          <span id="playback-date"></span>
+          <button id="play" type="button" aria-pressed="false">播放</button>
+          <select id="speed" aria-label="播放速度">
+            <option value="1">每秒 1 分钟</option>
+            <option value="10" selected>每秒 10 分钟</option>
+            <option value="60">每秒 1 小时</option>
+          </select>
+          <button class="go-now" type="button">回到此刻</button>
         </div>
       </header>
       <div class="expanded-stage">

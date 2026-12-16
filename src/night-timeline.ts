@@ -84,6 +84,7 @@ export function setupNightTimeline(
   time: HTMLInputElement,
   render: () => void,
   todayAtLocation: () => string,
+  onManual: () => void,
 ) {
   const expandedDate = document.querySelector<HTMLInputElement>("#expanded-date")!;
   const expandedTime = document.querySelector<HTMLInputElement>("#expanded-time")!;
@@ -117,6 +118,7 @@ export function setupNightTimeline(
       syncFields();
       return;
     }
+    onManual();
     selectedDate = base;
     observation = next;
     date.value = next.date;

@@ -592,3 +592,21 @@ footer {
 #events td:nth-child(even) { text-align: right; color: #90dfd2; font-variant-numeric: tabular-nums; }
 #events td:nth-child(3) { padding-left: 1.4rem; }
 #target-times { font-size: 0.78rem; }
+
+.location-actions, .playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.playback-controls {
+  justify-content: center;
+  margin: 0.35rem auto 0.25rem;
+  font-size: 0.8rem;
+  color: #c5cddd;
+  font-variant-numeric: tabular-nums;
+}
+.playback-controls :is(select,button) { padding: 0.2rem 0.55rem; border-color: #40516a; }
+#play { color: var(--star-name-gold); min-width: 4rem; }
+#play[aria-pressed="true"] { border-color: #e6b87e; }
+#play:disabled { opacity: 0.45; }

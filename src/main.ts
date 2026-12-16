@@ -1,3 +1,4 @@
+import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
@@ -7,7 +8,7 @@ import "./style.css";
 import sky from "./data/sky.json";
 import { createSkyFrame } from "./sky";
 import { drawPlanisphere, dateRing, pointerOnDisc } from "./planisphere";
-import { dateAt, dayOfYear, defaultObservationTime, instantAt, shiftDate } from "./observation";
+import { dateAt, dayOfYear, defaultObservationTime, shiftDate } from "./observation";
 import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
 import { lunarPhase, drawMoon } from "./moon";
@@ -84,7 +85,8 @@ function observationKey() {
 }
 let nativeFullscreen = false;
 let fullscreenRequest = false;
-const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation);
+const playback = setupPlayback(date, time, () => location.timeZone, render);
+const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation, playback.manual);
 const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOutputElement>("#sky-zoom")!, render, point => {
   selectTarget(nearestTarget(visible, point.x - expandedCenter.x, point.y - expandedCenter.y));
   render();
@@ -119,9 +121,7 @@ function render() {
     expandedLocation.textContent = location.name;
     updateNightTimeline();
   }
-  const instant = date.validity.valid && time.validity.valid
-    ? instantAt(date.value, time.value, location.timeZone)
-    : null;
+  const instant = playback.sync();
   for (const button of eventButtons) button.disabled = !instant;
   if (!instant) {
     activeStatus.textContent = "请选择有效的当地日期和时间。";
@@ -205,6 +205,7 @@ new ResizeObserver(() => { if (!expanded.hidden) render(); }).observe(expandedSt
 
 for (const button of eventButtons) {
   button.addEventListener("click", () => {
+    playback.pause();
     const rows = dailyRows(localDay(date.value, location));
     eventDialog.querySelector("#events-date")!.textContent = `${location.name} · ${date.value} · ${location.timeZone}`;
     eventDialog.querySelector("#events-rows")!.replaceChildren(...rows.map(values => {
@@ -283,6 +284,7 @@ expand.addEventListener("click", () => {
 
 function closeExpanded() {
   if (expanded.hidden) return;
+  playback.pause();
   eventDialog.close();
   expanded.hidden = true;
   tracking = false;
@@ -291,7 +293,7 @@ function closeExpanded() {
   setExpandedTools(false);
   page.inert = false;
   document.body.classList.remove("showing-expanded-sky");
-  locate.before(cityPicker);
+  locate.parentElement!.before(cityPicker);
   help.before(picker);
   controls.append(detail);
   nativeFullscreen = false;
@@ -313,6 +315,7 @@ document.addEventListener("keydown", event => {
 });
 
 function changeLocation(site: typeof location) {
+  playback.manual();
   location = site;
   locationName.textContent = site.name;
   focusKey = "";
@@ -394,6 +397,7 @@ canvas.addEventListener("pointermove", event => {
   const delta = Math.round(direction * drag.rotation * dayOfYear(drag.date).days / (2 * Math.PI));
   const next = shiftDate(drag.date, delta);
   if (next === date.value || next < date.min || next > date.max) return;
+  playback.manual();
   date.value = next;
   render();
 });
