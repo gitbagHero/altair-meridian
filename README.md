@@ -79,3 +79,13 @@ python3 scripts/build-sky.py hygdata_v41.csv modern.json chinese.json chinese.md
 python3 -m pip install opencc-python-reimplemented==0.1.7
 python3 scripts/build-cities.py CN.zip cities15000.zip
 ```
+
+### 传统星官数据
+
+`src/data/traditional.json` 沿用 CC BY-SA 4.0。星官、星名及星区采用上文锁定的 Stellarium 中国传统星空版本，原作者为 Karrie Berglund 和 Sun Shuwei。可对照[香港太空馆星区、星官及星名表](https://hk.space.museum/tc/web/spm/resources/teachers-corner/constellations-and-myths/glossary-of-chinese-star-regions-asterisms-and-star-names.html)。不同历史星表的名称和范围有差异，本项目保留该版数据的分类。
+
+脚本读取上文的 HYG v4.1、传统星空 JSON、归属说明和 OpenNGC 主表，在已有 `sky.json` 基础上生成。按 HIP 合并星点，保留 1,399 颗成员恒星的星名，其中补入 207 颗。积尸（鬼宿）、鱼和神宫分别对应 M44、M7 和 NGC 6231。三台、西咸、羽林军各有一个 HIP 未在 HYG 中找到，海山另有一个 Gaia 标识无法按 HIP 匹配。这四处保留缺失记录，连线在缺口处中断。
+
+```sh
+python3 scripts/build-traditional.py hygdata_v41.csv chinese.json chinese.md NGC.csv
+```

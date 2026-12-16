@@ -78,3 +78,13 @@ https://creativecommons.org/licenses/by/4.0/
 
 Source versions, attribution and regeneration instructions
 https://github.com/gitbagHero/altair-meridian#许可
+
+Traditional Chinese asterisms
+
+Adapted from Stellarium's Chinese sky culture by Karrie Berglund and Sun
+Shuwei, based on Hong Kong Space Museum maps and Yi Shitong's catalog.
+Regions, traditional names and path endpoints were matched to HYG v4.1.
+Three cluster anchors use OpenNGC, including the position and V magnitude
+of NGC 6231. Code and source revisions are documented in the README.
+The derived traditional.json is licensed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
