@@ -1,3 +1,4 @@
+import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
 import { searchTargets, resultTitle } from "./target-search";
@@ -38,6 +39,10 @@ const phaseIcon = document.querySelector<HTMLCanvasElement>("#moon-icon")!;
 const phaseText = document.querySelector("#moon-text")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
+const eventDialog = document.querySelector<HTMLDialogElement>("#events")!;
+const eventButtons = document.querySelectorAll<HTMLButtonElement>(".show-events");
+const targetSchedule = document.querySelector("#target-times")!;
+let scheduleKey = "";
 const targetDirection = document.querySelector("#target-direction")!;
 const visibilityStatus = document.querySelector("#visibility-status")!;
 const starName = document.querySelector("#star-name")!;
@@ -117,6 +122,7 @@ function render() {
   const instant = date.validity.valid && time.validity.valid
     ? instantAt(date.value, time.value, location.timeZone)
     : null;
+  for (const button of eventButtons) button.disabled = !instant;
   if (!instant) {
     activeStatus.textContent = "请选择有效的当地日期和时间。";
     activeCanvas.hidden = true;
@@ -167,6 +173,12 @@ function render() {
     const { altitude, azimuth } = position;
     const bearing = Number(azimuth.toFixed(1)) % 360;
     targetDirection.textContent = `高度 ${altitude.toFixed(1)}° · 方位 ${bearing.toFixed(1)}° ${compassDirection(bearing)}`;
+    const key = [target.id, date.value, location.latitude, location.longitude, location.timeZone].join("/");
+    if (key !== scheduleKey) {
+      const times = targetTimes(localDay(date.value, location), target);
+      targetSchedule.textContent = `升 ${times.rise} · 中天 ${times.transit} · 落 ${times.set}`;
+      scheduleKey = key;
+    }
     const description = describeTarget(target);
     starName.textContent = target.name;
     starAliases.textContent = description.aliases;
@@ -190,6 +202,20 @@ date.addEventListener("input", render);
 time.addEventListener("input", render);
 window.addEventListener("resize", render);
 new ResizeObserver(() => { if (!expanded.hidden) render(); }).observe(expandedStage);
+
+for (const button of eventButtons) {
+  button.addEventListener("click", () => {
+    const rows = dailyRows(localDay(date.value, location));
+    eventDialog.querySelector("#events-date")!.textContent = `${location.name} · ${date.value} · ${location.timeZone}`;
+    eventDialog.querySelector("#events-rows")!.replaceChildren(...rows.map(values => {
+      const row = document.createElement("tr");
+      for (const value of values) row.insertCell().textContent = value;
+      return row;
+    }));
+    (expanded.hidden ? document.body : expanded).append(eventDialog);
+    eventDialog.showModal();
+  });
+}
 
 function setExpandedTools(open: boolean) {
   if (open === !expandedOptions.hidden) return;
@@ -257,6 +283,7 @@ expand.addEventListener("click", () => {
 
 function closeExpanded() {
   if (expanded.hidden) return;
+  eventDialog.close();
   expanded.hidden = true;
   tracking = false;
   focusKey = "";
@@ -279,7 +306,7 @@ document.addEventListener("fullscreenchange", () => {
   else if (nativeFullscreen) closeExpanded();
 });
 document.addEventListener("keydown", event => {
-  if (event.isComposing || event.key !== "Escape" || expanded.hidden) return;
+  if (eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
   event.preventDefault();
   event.stopPropagation();
   closeExpanded();

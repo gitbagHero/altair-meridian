@@ -3,7 +3,7 @@ const formatters = new Map<string, Intl.DateTimeFormat>();
 
 export const defaultObservationTime = "21:00";
 
-function wallTime(instant: Date, timeZone: string) {
+export function wallTime(instant: Date, timeZone: string) {
   let formatter = formatters.get(timeZone);
   if (!formatter) {
     formatter = new Intl.DateTimeFormat("en", {

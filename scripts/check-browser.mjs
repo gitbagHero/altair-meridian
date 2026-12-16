@@ -267,6 +267,17 @@ try {
   await closeChart();
   await find("Moon");
   assert.equal(await name.innerText(), "月亮");
+  await page.locator("#date").fill("2026-01-15");
+  await page.locator("main .show-events").click();
+  assert.match(await page.locator("#events-rows").innerText(), /07:3[34]/);
+  await page.keyboard.press("Escape");
+  await find("北极星");
+  assert.match(await detail.innerText(), /升 — · 中天 .* · 落 —/);
+  await openChart();
+  await page.locator("#expanded-sky .show-events").click();
+  assert.match(await page.locator("#events-date").innerText(), /2026-01-15/);
+  await page.locator("#events button").click();
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

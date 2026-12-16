@@ -573,3 +573,22 @@ footer {
   margin-top: 0.5rem;
 }
 #moon-icon { width: 2rem; height: 2rem; margin: 0; }
+
+#events {
+  width: min(26rem, 82vw);
+  padding: 1.25rem 1.4rem;
+  border: 1px solid #40516a;
+  border-radius: 0.65rem;
+  background: #101a2a;
+  color: #e1e9f6;
+}
+#events::backdrop { background: #030911aa; }
+#events form { float: right; }
+#events button { padding: 0.1rem 0.5rem; }
+#events h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
+#events p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
+#events table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+#events td { padding: 0.55rem 0; border-bottom: 1px solid #30415a; }
+#events td:nth-child(even) { text-align: right; color: #90dfd2; font-variant-numeric: tabular-nums; }
+#events td:nth-child(3) { padding-left: 1.4rem; }
+#target-times { font-size: 0.78rem; }
