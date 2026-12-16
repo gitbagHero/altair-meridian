@@ -1,6 +1,6 @@
 import sky from "./data/sky.json";
 import clusters from "./data/clusters.json";
-import { planets } from "./planets";
+import { solarBodies } from "./planets";
 import type { Point } from "./sky";
 
 const details = new Map(sky.details.map(star => [star.hip, star]));
@@ -10,7 +10,7 @@ export const stars = sky.stars.map(([hip, raHours, decDegrees, magnitude]) => {
 });
 export const targets = [
   ...stars,
-  ...planets.map(planet => ({ ...planet, kind: "planet" as const, id: planetId(planet.name) })),
+  ...solarBodies.map(item => ({ ...item, id: planetId(item.name) })),
   ...clusters.map(cluster => ({ ...cluster, kind: "cluster" as const, id: clusterId(cluster.designation) })),
 ];
 export type Target = (typeof targets)[number];
@@ -21,6 +21,8 @@ export function planetId(name: string) { return `planet:${name}`; }
 export function clusterId(code: string) { return `cluster:${code}`; }
 
 export function describeTarget(target: Target) {
+  if (target.kind === "sun") return { aliases: "Sun", group: "太阳系恒星" };
+  if (target.kind === "moon") return { aliases: "Moon", group: "地球的天然卫星" };
   if (target.kind === "planet") return { aliases: target.body, group: "太阳系行星" };
   if (target.kind === "cluster") return { aliases: target.designation, group: "星团" };
   const star = target.info;

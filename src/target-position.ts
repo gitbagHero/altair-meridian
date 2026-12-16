@@ -3,11 +3,11 @@ import constellationNames from "./data/constellation-names.json";
 import type { Location } from "./sky";
 import { horizontalPosition, projectStar, type SkyFrame } from "./sky";
 import type { Target } from "./targets";
-import type { Planet } from "./planets";
+import type { SolarPosition } from "./planets";
 
-export function targetPosition(target: Target, frame: SkyFrame, planets: readonly Planet[]) {
-  const position = target.kind === "planet"
-    ? planets.find(planet => planet.name === target.name)!
+export function targetPosition(target: Target, frame: SkyFrame, bodies: readonly SolarPosition[]) {
+  const position = "body" in target
+    ? bodies.find(item => item.body === target.body)!
     : frame.fromJ2000(target);
   return {
     ...horizontalPosition(position, frame),
@@ -25,7 +25,7 @@ export function targetFacts(target: Target, instant: Date, site: Location) {
   // Astronomical constellation boundaries take J2000, not the equator of date used on the chart.
   let symbol: string;
   let magnitude: number | undefined;
-  if (target.kind === "planet") {
+  if ("body" in target) {
     const observer = new Observer(site.latitude, site.longitude, 0);
     const { ra, dec } = Equator(target.body, instant, observer, false, true);
     symbol = Constellation(ra, dec).symbol;

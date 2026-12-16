@@ -252,6 +252,21 @@ try {
   await city.press("Enter");
   assert.equal(await page.locator("#location-name").innerText(), "北京");
   assert.ok(await page.locator("#time-zone").isHidden());
+  await page.locator("#date").fill("2026-01-03");
+  await page.locator("#time").fill("21:00");
+  await find("月球");
+  assert.match(await detail.innerText(), /满月 · 照明 99/);
+  await track.click();
+  await settle();
+  await assertCentered();
+  await find("Sun");
+  assert.ok(await center.isDisabled());
+  await setExpanded("time", "12:00");
+  await center.click();
+  await assertCentered();
+  await closeChart();
+  await find("Moon");
+  assert.equal(await name.innerText(), "月亮");
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

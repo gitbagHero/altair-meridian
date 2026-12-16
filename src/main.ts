@@ -9,7 +9,8 @@ import { drawPlanisphere, dateRing, pointerOnDisc } from "./planisphere";
 import { dateAt, dayOfYear, defaultObservationTime, instantAt, shiftDate } from "./observation";
 import { describeCity, searchCities } from "./cities";
 import type { City } from "./cities";
-import { planetPositions } from "./planets";
+import { lunarPhase, drawMoon } from "./moon";
+import { solarPositions } from "./planets";
 import { setupNightTimeline } from "./night-timeline";
 import { setupSkyViewport } from "./sky-viewport";
 
@@ -32,6 +33,9 @@ const detail = document.querySelector<HTMLElement>("#star-detail")!;
 const controls = detail.parentElement!;
 const trackTarget = document.querySelector<HTMLButtonElement>("#track-target")!;
 const centerTarget = document.querySelector<HTMLButtonElement>("#center-target")!;
+const phasePanel = document.querySelector<HTMLElement>("#moon-phase")!;
+const phaseIcon = document.querySelector<HTMLCanvasElement>("#moon-icon")!;
+const phaseText = document.querySelector("#moon-text")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
 const targetDirection = document.querySelector("#target-direction")!;
@@ -124,14 +128,15 @@ function render() {
   activeStatus.textContent = "";
   activeCanvas.hidden = false;
   const frame = createSkyFrame(instant, location);
-  const planets = planetPositions(instant, location);
+  const bodies = solarPositions(instant, location);
+  const phase = lunarPhase(instant);
   const target = selection ? targetById.get(selection) : undefined;
-  const position = target && targetPosition(target, frame, planets);
+  const position = target && targetPosition(target, frame, bodies);
   if (focusKey !== observationKey()) focusKey = "";
   if (horizonOnly && (tracking || focusKey) && position && position.altitude >= 0) {
     viewport.centerOn(position.point, frame.latitude);
   }
-  const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, planets }, date.value, time.value, {
+  const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, bodies, phase }, date.value, time.value, {
     selection, horizonOnly, layers, view: horizonOnly ? viewport.current() : undefined,
   });
   visible = drawing.visible;
@@ -139,6 +144,13 @@ function render() {
   keyboard = drawing.keyboard;
   detail.hidden = !target;
   if (target && position) {
+    phasePanel.hidden = target.kind !== "moon";
+    if (!phasePanel.hidden) {
+      phaseText.textContent = `${phase.name} · 照明 ${(phase.fraction * 100).toFixed(1)}%`;
+      const context = phaseIcon.getContext("2d")!;
+      context.clearRect(0, 0, 64, 64);
+      drawMoon(context, 32, 32, 30, phase);
+    }
     const below = position.altitude < 0;
     trackTarget.textContent = tracking ? "停止追踪" : "持续追踪";
     trackTarget.setAttribute("aria-pressed", String(tracking));

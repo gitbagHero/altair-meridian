@@ -565,3 +565,11 @@ footer {
 
 #target-site { color: #a7bcda; }
 .expanded-stage .star-detail { max-height: calc(100% - 5rem); overflow: auto; }
+
+#moon-phase:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+#moon-icon { width: 2rem; height: 2rem; margin: 0; }

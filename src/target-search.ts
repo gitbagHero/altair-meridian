@@ -3,7 +3,8 @@ import { targets, type Target } from "./targets";
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 
 function namesFor(target: Target) {
-  if (target.kind === "planet") return [target.name, target.body];
+  if (target.kind === "moon") return [target.name, target.body, "月球"];
+  if ("body" in target) return [target.name, target.body];
   if (target.kind === "cluster") return [target.name, target.designation];
   const names = [`HIP ${target.hip}`, String(target.hip)];
   if (target.info) {
@@ -28,7 +29,7 @@ export function searchTargets(text: string, limit = 8) {
 }
 
 export function resultTitle(target: Target) {
-  if (target.kind === "planet") return `${target.name} · ${target.body}`;
+  if ("body" in target) return `${target.name} · ${target.body}`;
   if (target.kind === "cluster") return `${target.name} · ${target.designation}`;
   if (!target.info) return `${target.name} · 恒星`;
   return [target.name, target.info.alias, target.info.english, `HIP ${target.hip}`].filter(Boolean).join(" · ");

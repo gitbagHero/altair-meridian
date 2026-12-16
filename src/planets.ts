@@ -11,14 +11,21 @@ export const planets = [
   { body: Body.Neptune, name: "海王星" },
 ];
 
-export interface Planet extends Equatorial {
+export const solarBodies = [
+  { body: Body.Sun, name: "太阳", kind: "sun" },
+  { body: Body.Moon, name: "月亮", kind: "moon" },
+  ...planets.map(item => ({ ...item, kind: "planet" as const })),
+] as const;
+
+export interface SolarPosition extends Equatorial {
+  body: Body;
   name: string;
 }
 
-export function planetPositions(instant: Date, location: Location): Planet[] {
+export function solarPositions(instant: Date, location: Location): SolarPosition[] {
   const observer = new Observer(location.latitude, location.longitude, 0);
-  return planets.map(({ body, name }) => {
+  return solarBodies.map(({ body, name }) => {
     const { ra, dec } = Equator(body, instant, observer, true, true);
-    return { name, raHours: ra, decDegrees: dec };
+    return { body, name, raHours: ra, decDegrees: dec };
   });
 }

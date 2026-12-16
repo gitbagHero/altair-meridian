@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createSkyFrame } from "./sky";
-import { planetPositions } from "./planets";
+import { solarPositions } from "./planets";
 import { searchTargets } from "./target-search";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import names from "./data/constellation-names.json";
@@ -14,7 +14,7 @@ function observe(query: string, instant: Date) {
   const target = searchTargets(query)[0];
   const frame = createSkyFrame(instant, beijing);
   return {
-    ...targetPosition(target, frame, planetPositions(instant, beijing)),
+    ...targetPosition(target, frame, solarPositions(instant, beijing)),
     ...targetFacts(target, instant, beijing),
   };
 }

@@ -3,7 +3,9 @@ import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from 
 import type { Equatorial, Point, SkyFrame } from "./sky";
 import { clusterLabelZoom, visibleClusters } from "./clusters";
 import { dayOfYear, shiftDate } from "./observation";
-import type { Planet } from "./planets";
+import { Body } from "astronomy-engine";
+import { drawMoon, type lunarPhase } from "./moon";
+import type { SolarPosition } from "./planets";
 import type { SkyView } from "./sky-viewport";
 import { allStarLabelsZoom, labelOverlap, placeStarLabel, starsToLabel } from "./star-labels";
 import type { LabelBox } from "./star-labels";
@@ -34,7 +36,8 @@ interface Catalog {
   constellations: readonly { name: string; paths: readonly number[][] }[];
   lineStars: ReadonlySet<number>;
   names: ReadonlyMap<number, string>;
-  planets: readonly Planet[];
+  bodies: readonly SolarPosition[];
+  phase: ReturnType<typeof lunarPhase>;
 }
 
 interface ChartOptions {
@@ -248,21 +251,30 @@ export function drawPlanisphere(
     context.fillText(text, x, y);
     return true;
   };
-  context.fillStyle = "#90dfd2";
-  context.strokeStyle = "#90dfd2";
-  for (const planet of catalog.planets) {
-    if (horizontalPosition(planet, frame).altitude < 0) continue;
-    const position = projectStar(planet, frame);
+  for (const body of catalog.bodies) {
+    if (horizontalPosition(body, frame).altitude < 0) continue;
+    const position = projectStar(body, frame);
     const x = position.x * scale;
     const y = position.y * scale;
     if (x + center.x < 0 || x + center.x >= width || y + center.y < 0 || y + center.y >= height) continue;
-    visible.push({ id: planetId(planet.name), x, y, radius: 3.25 });
-    context.beginPath();
-    context.arc(x, y, 3.25, 0, fullTurn);
-    context.stroke();
-    if (!writeLabel(planet.name, x + 6, y - 5)) {
-      writeLabel(planet.name, x - context.measureText(planet.name).width - 6, y + 5);
+    const moon = body.body === Body.Moon;
+    const sun = body.body === Body.Sun;
+    const radius = moon || sun ? (horizonOnly ? 10 : 6) : 3.25;
+    visible.push({ id: planetId(body.name), x, y, radius });
+    context.fillStyle = sun ? "#ffd78a" : moon ? "#fff1cb" : "#90dfd2";
+    if (moon) drawMoon(context, x, y, radius, catalog.phase);
+    else {
+      context.beginPath();
+      context.arc(x, y, radius, 0, fullTurn);
+      context.strokeStyle = context.fillStyle;
+      if (sun) context.fill();
+      else context.stroke();
     }
+    const gap = Math.ceil(radius) + 3;
+    if (!writeLabel(body.name, x + gap, y - 5)) {
+      writeLabel(body.name, x - context.measureText(body.name).width - gap, y + 5);
+    }
+    occupied.push({ x: x - radius, y, width: 2 * radius, height: 2 * radius });
   }
   context.fillStyle = "#a7bcda";
   for (const { text, x, y } of labels) {
