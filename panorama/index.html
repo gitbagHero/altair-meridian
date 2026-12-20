@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>全景星空 · Altair Meridian</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="22" cy="22" r="16" stroke-opacity=".65"/>
+            <ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-34 22 22)"/>
+            <path fill="currentColor" stroke="none" d="M22 1l2 18 10 3-10 2-2 18-2-18-10-2 10-3z"/>
+          </svg>
+          <div>Altair Meridian<small>全景星空 · 预览</small></div>
+        </div>
+        <div class="picker">
+          <input id="city" type="search" role="combobox" aria-label="搜索城市" autocomplete="off" aria-controls="cities" aria-expanded="false" placeholder="搜索城市" />
+          <ul id="cities" role="listbox" hidden></ul>
+        </div>
+      </header>
+      <div id="notice" role="status" hidden></div>
+      <footer>
+        <div class="station"><strong id="site"></strong><span id="coordinates"></span></div>
+        <div class="dock">
+          <input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required />
+          <input id="time" aria-label="当地时间" type="time" required />
+          <button class="go-now">此刻</button>
+        </div>
+        <div id="clock"><span id="zone"></span><span id="utc"></span></div>
+      </footer>
+    </main>
+    <script type="module" src="../src/panorama/main.ts"></script>
+  </body>
+</html>

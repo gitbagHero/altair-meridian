@@ -120,3 +120,7 @@ python3 scripts/build-traditional.py hygdata_v41.csv chinese.json chinese.md NGC
 ### 扩展星表和星色
 
 用上文的 HYG v4.1 运行 `python3 scripts/build-faint.py hygdata_v41.csv` 生成 `src/data/faint.json`（CC BY-SA 4.0）。按 HIP 去重后补入 5,850 颗恒星。8,914 颗恒星中有 8,911 颗提供 B−V，缺测采用中性色。色彩仅用于区分色指数范围。银河示意带按 Astronomy Engine 的银道与 J2000 坐标转换绘制，范围为银纬 ±12°，不表示真实亮度或尘埃分布。
+
+## 三维全景独立预览
+
+运行 `npm run dev` 后访问开发网址下的 `panorama/`。此页面单独构建，沿用二维的城市、UTC 时刻和天体目录。可将 v0.6.0 观测链接的 `#sky=…` 片段附到全景网址，仅读取，不改写原星图。运行 `npm run build` 后用 `npm run test:panorama` 验证。见[三维全景开发计划](docs/panorama-proposal.md)。

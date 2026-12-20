@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: #e5edf7;
+  background: #060d19;
+  --gold: #f4d4a1;
+  --muted: #aabdd5;
+  --line: 1px solid #9fbcdb3d;
+  --panel: #0a1627eb;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#040a16, #112945 78%, #060d19); }
+header, footer {
+  position: absolute; left: 0; right: 0; padding: 24px 30px;
+  display: flex; align-items: center; justify-content: space-between;
+  pointer-events: none; gap: 12px;
+}
+header { top: 0; background: linear-gradient(#040a14ab,transparent); z-index: 3; }
+footer { bottom: 0; background: linear-gradient(transparent,#040a14d9); font-variant-numeric: tabular-nums; }
+header > *, footer > * { pointer-events: auto; }
+.brand { display: flex; gap: 11px; align-items: center; color: var(--gold); font: 22px Georgia,serif; }
+.brand small { display: block; font: 11px system-ui; letter-spacing: .25em; margin-top: 3px; color: var(--muted); }
+input, button, select {
+  border: var(--line); background: var(--panel); color: inherit; border-radius: 9px; padding: 8px 12px;
+  font: inherit; font-variant-numeric: tabular-nums;
+}
+button, select { cursor: pointer; }
+button:hover, [aria-selected=true], li:hover, button[aria-pressed=true] { background: #213954; color: var(--gold); }
+button:disabled { opacity: .5; cursor: default; }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); }
+.picker { position: relative; }
+.picker input { width: 175px; }
+input::placeholder { color: var(--muted); }
+.picker ul { position: absolute; top: 100%; right: 0; width: min(330px,85vw); padding: 5px; margin: 6px 0;
+  background: #091524; list-style: none; border: var(--line); border-radius: 12px; max-height: 48vh; overflow: auto; }
+.picker li { cursor: pointer; padding: 9px; border-radius: 6px; }
+.station, #clock { display: grid; color: var(--muted); font-size: 12px; }
+#clock { text-align: right; }
+#site { color: var(--gold); font-size: 16px; }
+.dock { display: flex; align-items: center; padding: 6px; border-radius: 16px; background: var(--panel); border: var(--line); gap: 4px; }
+.dock :is(input,select,button) { border: none; background-color: transparent; padding: 7px 8px; }
+.dock button:hover { background: #293952; }
+#notice { position: absolute; top: 23%; left: 50%; transform: translateX(-50%); background: var(--panel);
+  padding: 12px 16px; border-radius: 8px; color: var(--gold); }

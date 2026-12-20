@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+const url = process.argv[2];
+const server = url ? undefined : await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const root = url || server.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "chrome" });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, timezoneId: "UTC" });
+  const errors = [], requests = [];
+  page.on("pageerror", err => errors.push(err.message));
+  page.on("request", request => requests.push(request.url()));
+  page.setDefaultTimeout(10000);
+  page.setDefaultNavigationTimeout(60000);
+  const el = query => page.locator(query);
+  await page.goto(root);
+  await el("#planisphere").waitFor();
+  assert.ok(!requests.some(src => src.includes("/panorama/")));
+  const panorama = new URL("panorama/", root).href;
+  await page.goto(panorama);
+  await el("#date").fill("2026-01-15");
+  assert.match(await el("#utc").innerText(), /13:00 UTC/);
+  async function chooseCity(name) {
+    await el("#city").fill(name);
+    await el("#city").press("Enter");
+  }
+  await chooseCity("Sydney");
+  assert.match(await el("#utc").innerText(), /10:00 UTC/);
+  await chooseCity("北京");
+  await el("#time").fill("00:01");
+  assert.match(await el("#utc").innerText(), /2026-01-14 16:01/);
+  await el("#time").fill("21:00");
+  assert.deepEqual(errors, []);
+  console.log("Panorama checks passed", panorama);
+} finally {
+  await browser.close();
+  await server?.close();
+}
