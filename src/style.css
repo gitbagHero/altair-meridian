@@ -580,7 +580,7 @@ footer {
 }
 #moon-icon { width: 2rem; height: 2rem; margin: 0; }
 
-#atlas, #events {
+#deep-dialog, #atlas, #events {
   width: min(26rem, 82vw);
   padding: 1.25rem 1.4rem;
   border: 1px solid #40516a;
@@ -588,11 +588,11 @@ footer {
   background: #101a2a;
   color: #e1e9f6;
 }
-:is(#atlas, #events)::backdrop { background: #030911aa; }
-:is(#atlas, #events) form { float: right; }
+:is(#deep-dialog, #atlas, #events)::backdrop { background: #030911aa; }
+:is(#deep-dialog, #atlas, #events) form { float: right; }
 #events button { padding: 0.1rem 0.5rem; }
-:is(#atlas, #events) h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
-:is(#atlas, #events) p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
+:is(#deep-dialog, #atlas, #events) h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
+:is(#deep-dialog, #atlas, #events) p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
 #events table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 #events td { padding: 0.55rem 0; border-bottom: 1px solid #30415a; }
 #events td:nth-child(even) { text-align: right; color: #90dfd2; font-variant-numeric: tabular-nums; }
@@ -624,8 +624,8 @@ footer {
 main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 .night-mode { color: #e8b5a9; }
 .red-light { background: #090000; }
-.red-light :is(main, .expanded-sky, #events, #atlas) { filter: url("#red-light"); }
-.red-light :is(#atlas, #events)::backdrop { background: #030000aa; }
+.red-light :is(main, .expanded-sky, #events, #atlas, #deep-dialog) { filter: url("#red-light"); }
+.red-light :is(#deep-dialog, #atlas, #events)::backdrop { background: #030000aa; }
 .red-light .night-mode { color: white; border-color: currentColor; }
 
 .sky-heading, .culture-controls {
@@ -653,12 +653,12 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
   .sky-controls .location-controls { margin-bottom: 0.35rem; }
 }
 
-#atlas { width: min(40rem, 88vw); font-size: 0.9rem; }
+#deep-dialog, #atlas { width: min(40rem, 88vw); font-size: 0.9rem; }
 #atlas form button { padding: 0.1rem 0.5rem; }
 #atlas-examples, .atlas-filters, .atlas-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
 #atlas-examples button { font-size: 0.82rem; padding: 0.2rem 0.65rem; border-radius: 1rem; }
 .atlas-filters { margin: 1rem 0; }
-#atlas-query { min-width: 8rem; flex: 1; }
+#deep-query, #atlas-query { min-width: 8rem; flex: 1; }
 .atlas-grid { display: grid; grid-template-columns: 40% 1fr; height: min(43vh, 24rem); }
 #atlas-list, #atlas-detail { overflow: auto; scrollbar-color: #445571 transparent; }
 #atlas-list { border-right: 1px solid #30415a; padding-right: 0.5rem; }
@@ -685,3 +685,17 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
   #atlas-detail { padding-left: 0.5rem; }
   #atlas-list button, #atlas-members button { flex-direction: column; align-items: flex-start; gap: 0; }
 }
+
+#deep-list { overflow: auto; height: min(42vh, 24rem); margin-bottom: 1rem; scrollbar-color: #445571 transparent; }
+#deep-list button {
+  width: 100%; display: grid; align-items: center; grid-template-columns: 17% 29% 22% 16% 16%;
+  border: 0; border-bottom: 1px solid #25354c; text-align: left; background: transparent;
+  padding: 0.55rem 0.4rem; font-variant-numeric: tabular-nums;
+}
+#deep-list button:hover { background: #263750; }
+#deep-list span:first-child { color: var(--star-name-gold); }
+#deep-list span:nth-child(3) { color: #cfb7f6; }
+#deep-list span:nth-child(n+4) { text-align: right; }
+#deep-list span:last-child { color: #90dfd2; }
+#deep-list .below span:last-child { color: #98a7bf; }
+.atlas-filters { align-items: center; }

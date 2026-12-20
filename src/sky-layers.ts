@@ -1,3 +1,4 @@
+import type { DeepMode } from "./clusters";
 import { groups, type Asterism } from "./traditional";
 
 export type Culture = "modern" | "traditional" | "compare";
@@ -8,6 +9,7 @@ const switches = {
 };
 export type Layers = Record<keyof typeof switches, boolean> & {
   mode: Culture;
+  deep: DeepMode;
   region?: string;
   focus?: Asterism;
   groups: readonly Asterism[];
@@ -16,7 +18,7 @@ export type Layers = Record<keyof typeof switches, boolean> & {
 
 export function createLayers(): Layers {
   return {
-    mode: "modern", constellationLines: true, constellationNames: true,
+    mode: "modern", deep: "自动", constellationLines: true, constellationNames: true,
     asterismLines: true, asterismNames: true, backgroundStars: true, starNames: true,
     groups, members: new Set(groups.flatMap(group => group.members)),
   };

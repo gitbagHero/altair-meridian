@@ -36,6 +36,7 @@
             <option value="compare">中西对照</option>
           </select>
           <button id="browse" aria-haspopup="dialog">星官目录</button>
+          <button id="deep-button" aria-haspopup="dialog">深空目录</button>
           <button id="clear-region" title="恢复全部星官" hidden></button>
         </div>
       </div>
@@ -154,6 +155,20 @@
         </div>
       </div>
     </section>
+    <dialog id="deep-dialog" aria-labelledby="deep-title">
+      <form method="dialog"><button aria-label="关闭深空目录">×</button></form>
+      <h2 id="deep-title">深空目录</h2>
+      <p id="deep-date"></p>
+      <div class="atlas-filters">
+        <input id="deep-query" type="search" placeholder="名称或编号，如 M31" aria-label="搜索深空天体" autofocus />
+        <select id="deep-filter" aria-label="目录分类"><option value="">全部类型</option></select>
+        <label><input id="deep-above" type="checkbox" /> 地平线上方</label>
+      </div>
+      <p id="deep-count" role="status"></p>
+      <div id="deep-list"></div>
+      <label>深空图层 <select id="deep-mode"></select></label>
+      <p>自动模式从 200% 显示精选星团，300% 显示全部类型。选中目标和传统星官的标记始终保留。</p>
+    </dialog>
     <dialog id="atlas" aria-labelledby="atlas-title">
       <form method="dialog"><button aria-label="关闭星官目录">×</button></form>
       <h2 id="atlas-title">星官目录</h2>

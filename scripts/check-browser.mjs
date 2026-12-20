@@ -491,6 +491,28 @@ try {
   assert.equal(await track.getAttribute("aria-pressed"), "false");
   await assertCentered();
   await closeChart();
+  await page.locator("#clear-target").click();
+  const deep = page.locator("#deep-button");
+  await deep.click();
+  assert.equal(await page.locator("#deep-list button").count(), 114);
+  await page.locator("#deep-above").check();
+  await page.locator("#deep-filter").selectOption("星系");
+  await page.locator("#deep-mode").selectOption("星系");
+  await page.locator("#deep-query").fill("ngc 224");
+  await page.locator('#deep-list button[value="M31"]').click();
+  assert.match(await detail.innerText(), /仙女座星系/);
+  assert.match(await detail.innerText(), /NGC 224/);
+  await center.click();
+  await settle();
+  await assertCentered();
+  await deep.click();
+  assert.equal(await page.locator("#deep-mode").inputValue(), "星系");
+  await page.locator("#deep-filter").selectOption("星云");
+  await page.locator('#deep-list button[value="M42"]').click();
+  await settle();
+  assert.match(await name.innerText(), /猎户座大星云/);
+  await assertCentered();
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

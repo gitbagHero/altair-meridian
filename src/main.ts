@@ -1,3 +1,4 @@
+import { bindDeepBrowser } from "./deep-browser";
 import { bindAtlas } from "./atlas";
 import { createLayers, bindLayers, showRegion } from "./sky-layers";
 import { createTrajectory } from "./trajectory";
@@ -52,6 +53,8 @@ const phaseIcon = document.querySelector<HTMLCanvasElement>("#moon-icon")!;
 const phaseText = document.querySelector("#moon-text")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
+const deepDialog = document.querySelector<HTMLDialogElement>("#deep-dialog")!;
+const deepButton = document.querySelector<HTMLButtonElement>("#deep-button")!;
 const atlas = document.querySelector<HTMLDialogElement>("#atlas")!;
 const browse = document.querySelector<HTMLButtonElement>("#browse")!;
 const eventDialog = document.querySelector<HTMLDialogElement>("#events")!;
@@ -115,19 +118,28 @@ const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOut
 const targetSearch = document.querySelector<HTMLInputElement>("#target-search")!;
 const picker = targetSearch.parentElement!;
 const help = document.querySelector(".chart-help")!;
-bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => {
+function chooseTarget(id: string) {
   if (layers.region && layers.mode !== "modern") {
-    const links = memberships.get(target.id) ?? [];
+    const links = memberships.get(id) ?? [];
     if (!links.some(group => group.region === layers.region)) showRegion(layers);
     else if (layers.focus && !links.includes(layers.focus)) showRegion(layers, layers.region);
     syncLayers();
   }
-  selectTarget(target.id);
+  selectTarget(id);
   focusKey = expanded.hidden ? "" : observationKey();
   targetSearch.value = "";
   render();
   (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
-}, "未找到匹配的天体。");
+}
+bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => chooseTarget(target.id), "未找到匹配的天体。");
+const openDeep = bindDeepBrowser(deepDialog, layers, render, chooseTarget);
+deepButton.addEventListener("click", () => {
+  playback.pause();
+  const instant = playback.sync();
+  if (!instant) return;
+  (expanded.hidden ? document.body : expanded).append(deepDialog);
+  openDeep(createSkyFrame(instant, location), [location.name, date.value, time.value].join(" · "));
+});
 
 date.value = todayAtLocation();
 time.value = defaultObservationTime;
@@ -145,7 +157,7 @@ function render() {
     updateNightTimeline();
   }
   const instant = playback.sync();
-  browse.disabled = !instant;
+  deepButton.disabled = browse.disabled = !instant;
   for (const button of eventButtons) button.disabled = !instant;
   if (!instant) {
     activeStatus.textContent = "请选择有效的当地日期和时间。";
@@ -196,7 +208,6 @@ function render() {
     centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
     visibilityStatus.textContent = below ? (tracking ? "地平线以下，升起后恢复追踪" : "当前位于地平线以下") :
       tracking ? "正在追踪 · 拖动星图可停止" :
-      "category" in target && !visible.some(marker => marker.id === selection) && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
       !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
     const facts = targetFacts(target, instant, location);
     targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;
@@ -339,6 +350,7 @@ function closeExpanded() {
   playback.pause();
   eventDialog.close();
   atlas.close();
+  deepDialog.close();
   expanded.hidden = true;
   tracking = false;
   focusKey = "";
@@ -362,7 +374,7 @@ document.addEventListener("fullscreenchange", () => {
   else if (nativeFullscreen) closeExpanded();
 });
 document.addEventListener("keydown", event => {
-  if (atlas.open || eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
+  if (deepDialog.open || atlas.open || eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
   event.preventDefault();
   event.stopPropagation();
   closeExpanded();

@@ -4,7 +4,7 @@ import { drawTrajectory, type Trail } from "./trajectory";
 import { starId, planetId, type Marker } from "./targets";
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, Point, SkyFrame } from "./sky";
-import { clusterLabelZoom, visibleClusters, legacyCodes } from "./clusters";
+import { clusterLabelZoom, visibleClusters, displayDeep, drawDeepSymbol } from "./clusters";
 import { dayOfYear, shiftDate } from "./observation";
 import { Body } from "astronomy-engine";
 import { drawMoon, type lunarPhase } from "./moon";
@@ -249,20 +249,18 @@ export function drawPlanisphere(
   const visible: Marker[] = [];
   const occupied: LabelBox[] = [];
   const showClusters = horizonOnly && zoom >= clusterLabelZoom;
-  const clusters = (showClusters || clusterGroups.size || selection?.startsWith("deep:")) ? visibleClusters(frame, { center, scale, width, height })
-    .filter(c => (showClusters && (legacyCodes.has(c.designation) || c.id === selection)) || clusterGroups.has(c.designation)) : [];
+  const clusters = visibleClusters(frame, { center, scale, width, height })
+    .filter(c => displayDeep(layers.deep, c, zoom) || c.id === selection || clusterGroups.has(c.designation))
+    .sort((a, b) => Number(b.id === selection) - Number(a.id === selection));
   if (clusters.length) {
     context.save();
     context.strokeStyle = clusterColor;
     context.lineWidth = 1.3;
-    context.setLineDash([2, 2]);
-    for (const { x, y, designation, id } of clusters) {
+    for (const { x, y, designation, id, category } of clusters) {
       const group = clusterGroups.get(designation);
       if (group && layers.asterismNames) traditionalLabels.push({ text: group.name, x, y: y + 17 });
       visible.push({ id, x, y, radius: clusterRadius });
-      context.beginPath();
-      context.arc(x, y, clusterRadius, 0, fullTurn);
-      context.stroke();
+      drawDeepSymbol(context, category, x, y, clusterRadius);
       occupied.push({ x: x - clusterRadius, y, width: 2 * clusterRadius, height: 2 * clusterRadius });
     }
     context.restore();
@@ -406,7 +404,8 @@ export function drawPlanisphere(
     context.textAlign = "left";
     context.fillStyle = clusterColor;
     if (showClusters) for (const cluster of clusters) {
-      drawName(cluster.label, { ...cluster, radius: clusterRadius }, true);
+      const label = zoom >= 3 || cluster.id === selection || layers.deep === "自动" ? cluster.label : cluster.designation;
+      drawName(label, { ...cluster, radius: clusterRadius }, cluster.id === selection);
     }
     context.fillStyle = "#f3dbad";
     if (layers.starNames) {

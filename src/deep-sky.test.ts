@@ -28,3 +28,14 @@ it("resolves cross-identifications, exceptions and missing V magnitudes", () => 
   expect(targetFacts(m102, new Date(), { latitude: 0, longitude: 0 }).constellation).toBe("天龙座");
   expect(m102).not.toBe(searchTargets("M101")[0]);
 });
+
+it("separates automatic zoom thresholds from explicit filters", async () => {
+  const { displayDeep } = await import("./clusters");
+  const andromeda = deepSky[30];
+  expect(displayDeep("自动", andromeda, 2.99)).toBe(false);
+  expect(displayDeep("自动", andromeda, 3)).toBe(true);
+  expect(displayDeep("星系", andromeda, 1)).toBe(true);
+  expect(displayDeep("星云", andromeda, 4)).toBe(false);
+  expect(displayDeep("自动", deepSky[44], 2)).toBe(true);
+  expect(displayDeep("关闭", deepSky[44], 4)).toBe(false);
+});
