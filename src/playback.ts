@@ -85,6 +85,10 @@ export function setupPlayback(
 
   return {
     pause, manual,
+    restore(instant: Date) {
+      pause();
+      pinned = { instant, date: date.value, time: time.value, atLimit: false };
+    },
     sync() {
       const instant = current();
       toggle.disabled = !instant || (date.value === date.max && time.value === "23:59");

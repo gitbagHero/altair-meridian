@@ -9,6 +9,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, timezoneId: "Asia/Shanghai" });
   page.setDefaultTimeout(10000);
+  if (url) page.setDefaultNavigationTimeout(45000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   // Capture painted locations in CSS pixels so clicks test the real hit areas.
@@ -550,8 +551,54 @@ try {
   for (let i = 0; i < 2; i++) await favorites.first().locator("button").last().click();
   assert.equal(await favorites.count(), 0);
   await closeTools();
+  await page.locator("#date").fill("2026-01-15");
+  await page.locator("#time").fill("21:00");
+  await mode.selectOption("compare");
+  await center.click();
+  await settle();
+  await nightFull.click();
+  await tools.click();
+  async function download(format) {
+    const event = page.waitForEvent("download");
+    await page.locator("#export-" + format).click();
+    const file = await event;
+    assert.ok(file.suggestedFilename().endsWith("." + format));
+    const parts = [];
+    for await (const part of await file.createReadStream()) parts.push(part);
+    return Buffer.concat(parts);
+  }
+  const png = await download("png");
+  assert.equal(png.toString("ascii", 1, 4), "PNG");
+  assert.equal(png.readUInt32BE(20), await chart.evaluate(c => c.height + 80));
+  const json = await download("json");
+  assert.equal(JSON.parse(json).target, "deep:M42");
+  await page.locator("#export-share").click();
+  const link = await page.locator("#share-url").inputValue();
+  assert.ok(link.includes("#sky="));
+  await closeTools();
+  await closeChart();
+  await page.locator("#clear-target").click();
+  await tools.click();
+  const upload = page.locator("#import-file");
+  await upload.setInputFiles({ name: "bad.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await page.locator("#export-message").filter({ hasText: "文件无效" }).waitFor();
+  await upload.setInputFiles({ name: "sky.json", mimeType: "application/json", buffer: json });
+  await chart.waitFor();
+  await settle();
+  await assertCentered();
+  assert.equal(await name.innerText(), "猎户座大星云");
+  await closeChart();
+  await page.goto(link);
+  await page.reload();
+  await chart.waitFor();
+  await settle();
+  assert.equal(await mode.inputValue(), "compare");
+  assert.equal(await nightFull.getAttribute("aria-pressed"), "true");
+  assert.equal(await page.locator("#sky-zoom").textContent(), "200%");
+  assert.equal(await name.innerText(), "猎户座大星云");
+  await closeChart();
   assert.deepEqual(errors, []);
-  console.log("Browser checks passed", page.url());
+  console.log("Browser checks passed", page.url().split("#")[0]);
 } finally {
   await browser.close();
   await server?.close();

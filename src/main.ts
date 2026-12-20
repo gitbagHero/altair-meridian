@@ -1,4 +1,6 @@
-import { bindFavorites, type Site } from "./favorites";
+import { bindExport } from "./export";
+import { parseSnapshot, restoreLayers, settingsOf, type Snapshot } from "./snapshot";
+import { bindFavorites, type Site, readSite } from "./favorites";
 import { bindDeepBrowser } from "./deep-browser";
 import { bindAtlas } from "./atlas";
 import { createLayers, bindLayers, showRegion } from "./sky-layers";
@@ -230,7 +232,7 @@ function render() {
     const description = describeTarget(target);
     starName.textContent = target.name;
     starAliases.textContent = target.kind === "star" && !target.name.startsWith("HIP ")
-      ? [description.aliases, `HIP ${target.hip}`].filter(Boolean).join(" · ") : description.aliases;
+      ? [description.aliases, `HIP ${target.hip}`].filter(Boolean).join(" · ") : description.aliases === target.name ? "" : description.aliases;
     starGroup.textContent = description.group;
   }
 }
@@ -336,7 +338,8 @@ centerTarget.addEventListener("click", () => {
   expandedCanvas.focus({ preventScroll: true });
 });
 
-expand.addEventListener("click", () => {
+expand.addEventListener("click", () => enterExpanded(true));
+function enterExpanded(native: boolean) {
   expanded.hidden = false;
   page.inert = true;
   document.body.classList.add("showing-expanded-sky");
@@ -347,7 +350,7 @@ expand.addEventListener("click", () => {
   toolsToggle.focus({ preventScroll: true });
   render();
 
-  if (document.fullscreenEnabled && !fullscreenRequest) {
+  if (native && document.fullscreenEnabled && !fullscreenRequest) {
     fullscreenRequest = true;
     void expanded.requestFullscreen({ navigationUI: "hide" }).then(() => {
       if (expanded.hidden && document.fullscreenElement === expanded) {
@@ -357,7 +360,7 @@ expand.addEventListener("click", () => {
       // The viewport-sized view remains available when native fullscreen is denied.
     }).finally(() => { fullscreenRequest = false; });
   }
-});
+}
 
 function closeExpanded() {
   if (expanded.hidden) return;
@@ -515,4 +518,48 @@ document.querySelector("#clear-target")!.addEventListener("click", () => {
   render();
   (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
 });
+
+function capture() {
+  const instant = playback.sync();
+  if (!instant) return;
+  const { zoom, offset } = viewport.current();
+  const data: Snapshot = {
+    version: 1, site: readSite(location)!, date: date.value, time: time.value, instant: instant.toISOString(),
+    target: selection, settings: settingsOf(layers), trail: showTrail,
+    night: document.documentElement.classList.contains("red-light"),
+    view: expanded.hidden ? undefined : { zoom, x: offset.x / expandedCanvas.clientWidth, y: offset.y / expandedCanvas.clientHeight },
+  };
+  return { data, canvas: expanded.hidden ? canvas : expandedCanvas };
+}
+
+function restore(shot: Snapshot) {
+  if (!shot.view && !expanded.hidden) closeExpanded();
+  selectTarget(shot.target);
+  Object.assign(layers, restoreLayers(shot.settings));
+  syncLayers();
+  showTrail = shot.trail;
+  trailButton.setAttribute("aria-pressed", String(showTrail));
+  if (document.documentElement.classList.contains("red-light") !== shot.night) nightButtons[0].click();
+  date.value = shot.date;
+  time.value = shot.time;
+  applySite(shot.site);
+  playback.restore(new Date(shot.instant));
+  if (shot.view) {
+    if (expanded.hidden) enterExpanded(false);
+    viewport.restore(shot.view);
+  }
+  render();
+}
+
+bindExport(toolsDialog, capture, restore);
+function readLink() {
+  const hash = window.location.hash;
+  if (!hash.startsWith("#sky=")) return;
+  let shot: Snapshot | undefined;
+  try { shot = parseSnapshot(decodeURIComponent(hash.slice(5))); } catch { /* malformed escape */ }
+  if (shot) restore(shot);
+  else locationStatus.textContent = "观测链接无效，已保留当前星图。";
+}
+window.addEventListener("hashchange", readLink);
 render();
+readLink();

@@ -165,6 +165,19 @@
         <p id="favorites-status" role="status"></p>
         <div id="favorites"></div>
       </section>
+      <section id="export-panel">
+        <h3>导出与分享</h3>
+        <div class="tool-actions">
+          <button id="export-png">保存星图 PNG</button>
+          <button id="export-json">导出 JSON</button>
+          <button id="import-json">导入 JSON</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden />
+          <button id="export-share">复制观测链接</button>
+        </div>
+        <p>链接含地点和保留两位小数的经纬度，JSON 保留原始坐标。星图图片含地点名称。分享前请确认位置可公开。</p>
+        <p id="export-message" role="status"></p>
+        <input id="share-url" aria-label="观测链接" readonly hidden />
+      </section>
       <section id="appearance">
         <h3>星图外观</h3>
         <label><input type="checkbox" id="effect-color" /> 按色指数显示恒星颜色</label>

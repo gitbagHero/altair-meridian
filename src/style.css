@@ -713,3 +713,8 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 #favorites > div { margin-bottom: 0.35rem; font-size: 0.82rem; }
 #favorites button:first-child { flex: 1; text-align: left; }
 #favorites button:last-child { border: none; background: transparent; color: #ffb99d; }
+
+#share-url { box-sizing: border-box; width: 100%; font-size: 0.8rem; }
+#tools-dialog { width: min(34rem, 84vw); }
+#tools-dialog #export-message { color: var(--star-name-gold); }
+#tools-dialog form { position: sticky; top: 0; }

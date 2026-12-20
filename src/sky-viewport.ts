@@ -173,6 +173,11 @@ export function setupSkyViewport(
       zoomLabel.value = `${Math.floor(view.zoom * 100 + 1e-8)}%`;
       canvas.classList.add("zoomed");
     },
+    restore({ x, y, zoom }: { x: number; y: number; zoom: number }) {
+      const { width, height } = canvas.getBoundingClientRect();
+      view = boundSkyView({ zoom, offset: { x: x * width, y: y * height }, allowEdgeCenter: true }, width, height);
+      scheduleDraw();
+    },
     current() {
       const { width, height } = canvas.getBoundingClientRect();
       view = boundSkyView(view, width, height);
