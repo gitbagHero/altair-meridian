@@ -95,3 +95,7 @@ names, display classes and a candidate identification of M102 as NGC 5866.
 https://github.com/mattiaverga/OpenNGC/tree/4e2398a263de663d83f7b86be80c368c34335764
 messier.json is distributed under CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
+
+Additional stars and B-V colour indices from David Nash's HYG v4.1.
+faint.json is distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/

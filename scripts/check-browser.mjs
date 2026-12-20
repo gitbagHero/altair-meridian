@@ -513,6 +513,24 @@ try {
   assert.match(await name.innerText(), /猎户座大星云/);
   await assertCentered();
   await closeChart();
+  await page.locator('main [name="backgroundStars"]').check();
+  const tools = page.locator("#tools-button");
+  const closeTools = () => page.locator("#tools-dialog form button").click();
+  await tools.click();
+  await page.locator("#effect-color").check();
+  await page.locator("#effect-galaxy").check();
+  await closeTools();
+  await openChart();
+  await chart.dispatchEvent("wheel", { deltaY: -1200, clientX: 640, clientY: 455 });
+  await settle();
+  assert.equal(await page.locator("#sky-zoom").textContent(), "800%");
+  const rich = (await marks(chart)).length;
+  await tools.click();
+  assert.ok(await page.locator("#effect-galaxy").isChecked());
+  await page.locator("#effect-faint").uncheck();
+  await closeTools();
+  assert.ok((await marks(chart)).length < rich);
+  await closeChart();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

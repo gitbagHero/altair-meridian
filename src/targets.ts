@@ -1,3 +1,4 @@
+import faint from "./data/faint.json";
 import { groups, memberNames, type Asterism } from "./traditional";
 import traditional from "./data/traditional.json";
 import sky from "./data/sky.json";
@@ -6,10 +7,16 @@ import { solarBodies } from "./planets";
 import type { Point } from "./sky";
 
 const baseHips = new Set(sky.stars.map(star => star[0]));
+const extraHips = new Set(traditional.extra.map(star => star[0]));
+const colors: Record<number, number | undefined> = faint.colors;
 const details = new Map(sky.details.map(star => [star.hip, star]));
-export const stars = [...sky.stars, ...traditional.extra].map(([hip, raHours, decDegrees, magnitude]) => {
+export const stars = [...sky.stars, ...traditional.extra, ...faint.stars].map(([hip, raHours, decDegrees, magnitude]) => {
   const info = details.get(hip);
-  return { supplementary: !baseHips.has(hip), kind: "star" as const, id: starId(hip), name: info?.name ?? memberNames.get(hip)?.[0] ?? `HIP ${hip}`, hip, raHours, decDegrees, magnitude, info };
+  return {
+    supplementary: extraHips.has(hip), faint: !baseHips.has(hip) && !extraHips.has(hip),
+    colorIndex: colors[hip], kind: "star" as const, id: starId(hip),
+    name: info?.name ?? memberNames.get(hip)?.[0] ?? `HIP ${hip}`, hip, raHours, decDegrees, magnitude, info,
+  };
 });
 export const targets = [
   ...stars,

@@ -103,3 +103,7 @@ python3 scripts/build-traditional.py hygdata_v41.csv chinese.json chinese.md NGC
 ### 梅西耶目录
 
 用上文锁定的 OpenNGC 主表和补表执行 `python3 scripts/build-messier.py NGC.csv addendum.csv`。生成的 `src/data/messier.json` 沿用 CC BY-SA 4.0。采用 J2000 坐标、V 波段星等和简化的显示分类。未列星等时保留空值。M24、M40、M73 归入「其他」。OpenNGC 补表将 M102 视作 M101 的重复项，本项目参考 [NASA 哈勃梅西耶目录](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-102/) 单列天龙座纺锤星系，采用 NGC 5866 的位置和星等，并注明辨认有争议。
+
+### 扩展星表和星色
+
+用上文的 HYG v4.1 运行 `python3 scripts/build-faint.py hygdata_v41.csv` 生成 `src/data/faint.json`（CC BY-SA 4.0）。按 HIP 去重后补入 5,850 颗恒星。8,914 颗恒星中有 8,911 颗提供 B−V，缺测采用中性色。色彩仅用于区分色指数范围。银河示意带按 Astronomy Engine 的银道与 J2000 坐标转换绘制，范围为银纬 ±12°，不表示真实亮度或尘埃分布。

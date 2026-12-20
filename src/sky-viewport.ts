@@ -8,7 +8,7 @@ export interface SkyView {
 }
 
 const defaultView: SkyView = { zoom: 1, offset: { x: 0, y: 0 } };
-const maxZoom = 4;
+const maxZoom = 8;
 
 export function boundSkyView(view: SkyView, width: number, height: number): SkyView {
   // A located object on the horizon can require more pan than ordinary zoom.

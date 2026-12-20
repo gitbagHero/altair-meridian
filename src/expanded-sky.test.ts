@@ -65,7 +65,7 @@ describe("fullscreen viewport", () => {
   it("clamps scale and pan and recenters exactly at the default scale", () => {
     const view = { zoom: 2, offset: { x: 800, y: -800 } };
     expect(boundSkyView(view, 1280, 620).offset).toEqual({ x: 640, y: -310 });
-    expect(zoomSkyView(view, 20, { x: 0, y: 0 }, 1280, 620).zoom).toBe(4);
+    expect(zoomSkyView(view, 20, { x: 0, y: 0 }, 1280, 620).zoom).toBe(8);
     expect(zoomSkyView(view, 0.9, { x: -90, y: 90 }, 1280, 620)).toEqual({
       zoom: 1, offset: { x: 0, y: 0 },
     });

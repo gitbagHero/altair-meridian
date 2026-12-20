@@ -1,3 +1,4 @@
+import { drawGalaxy, faintZoom, starColor } from "./appearance";
 import { memberNames, exampleGroups, type Asterism } from "./traditional";
 import type { Layers } from "./sky-layers";
 import { drawTrajectory, type Trail } from "./trajectory";
@@ -34,6 +35,8 @@ const directions = [
 export interface Star extends Equatorial {
   hip: number;
   supplementary: boolean;
+  colorIndex?: number;
+  faint: boolean;
   magnitude: number;
 }
 
@@ -106,6 +109,9 @@ export function pointerOnDisc(canvas: HTMLCanvasElement, event: MouseEvent) {
   return { x, y, angle: Math.atan2(y, x), radius: Math.hypot(x, y) };
 }
 
+// A pan or zoom does not change the equatorial transform or the horizon.
+const projections = new WeakMap<SkyFrame, Map<number, Point & { aboveHorizon: boolean }>>();
+
 export function drawPlanisphere(
   canvas: HTMLCanvasElement,
   frame: SkyFrame,
@@ -166,19 +172,26 @@ export function drawPlanisphere(
   context.clip(windowPath);
   const modern = layers.mode !== "traditional";
   const traditional = layers.mode !== "modern";
-  const activeStars = catalog.stars.filter(star =>
-    !star.supplementary || (traditional && layers.members.has(star.hip)) || selection === starId(star.hip));
-  const projected = new Map(activeStars.map(star => {
-    const equatorial = frame.fromJ2000(star);
-    const point = projectStar(equatorial, frame);
-    return [star.hip, {
-      hip: star.hip,
-      x: point.x * scale,
-      y: point.y * scale,
-      aboveHorizon: horizontalPosition(equatorial, frame).altitude >= 0,
-      magnitude: star.magnitude,
-    }];
-  }));
+  if (layers.galaxy) drawGalaxy(context, frame, scale);
+  const includeFaint = layers.faint && layers.backgroundStars && zoom >= faintZoom;
+  const cached = projections.get(frame) ?? new Map<number, Point & { aboveHorizon: boolean }>();
+  projections.set(frame, cached);
+  const projected = new Map<number, Point & Pick<Star, "hip" | "magnitude" | "colorIndex"> & { aboveHorizon: boolean }>();
+  for (const star of catalog.stars) {
+    if ((star.faint && !includeFaint || star.supplementary && !(includeFaint && star.magnitude <= 6.5) && !(traditional && layers.members.has(star.hip)))
+        && selection !== starId(star.hip)) continue;
+    let point = cached.get(star.hip);
+    if (!point) {
+      const equatorial = frame.fromJ2000(star);
+      point = { ...projectStar(equatorial, frame), aboveHorizon: horizontalPosition(equatorial, frame).altitude >= 0 };
+      cached.set(star.hip, point);
+    }
+    const x = point.x * scale, y = point.y * scale;
+    if (star.faint && (!point.aboveHorizon || x + center.x < 0 || x + center.x >= width ||
+        y + center.y < 0 || y + center.y >= height)) continue;
+    projected.set(star.hip, { hip: star.hip, x, y, aboveHorizon: point.aboveHorizon,
+      magnitude: star.magnitude, colorIndex: star.colorIndex });
+  }
   const labels: { text: string; x: number; y: number }[] = [];
   context.strokeStyle = "#496384";
   context.beginPath();
@@ -277,6 +290,7 @@ export function drawPlanisphere(
       continue;
     }
     const radius = starRadius(star.magnitude, horizonOnly);
+    if (layers.color) context.fillStyle = starColor(star.colorIndex);
     if (horizonOnly) context.globalAlpha = starOpacity(star.magnitude);
     context.beginPath();
     context.arc(star.x, star.y, radius, 0, fullTurn);

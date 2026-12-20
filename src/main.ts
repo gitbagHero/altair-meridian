@@ -53,6 +53,8 @@ const phaseIcon = document.querySelector<HTMLCanvasElement>("#moon-icon")!;
 const phaseText = document.querySelector("#moon-text")!;
 const targetSite = document.querySelector("#target-site")!;
 const targetData = document.querySelector("#target-facts")!;
+const toolsDialog = document.querySelector<HTMLDialogElement>("#tools-dialog")!;
+const toolsButton = document.querySelector<HTMLButtonElement>("#tools-button")!;
 const deepDialog = document.querySelector<HTMLDialogElement>("#deep-dialog")!;
 const deepButton = document.querySelector<HTMLButtonElement>("#deep-button")!;
 const atlas = document.querySelector<HTMLDialogElement>("#atlas")!;
@@ -148,6 +150,7 @@ function todayAtLocation() {
   return dateAt(new Date(), location.timeZone);
 }
 
+let frameCache: { key: string; value: ReturnType<typeof createSkyFrame> } | undefined;
 function render() {
   const horizonOnly = !expanded.hidden;
   const activeCanvas = horizonOnly ? expandedCanvas : canvas;
@@ -169,7 +172,9 @@ function render() {
   }
   activeStatus.textContent = "";
   activeCanvas.hidden = false;
-  const frame = createSkyFrame(instant, location);
+  const frameKey = [instant.getTime(), location.latitude, location.longitude].join("/");
+  if (frameCache?.key !== frameKey) frameCache = { key: frameKey, value: createSkyFrame(instant, location) };
+  const frame = frameCache.value;
   const bodies = solarPositions(instant, location);
   const phase = lunarPhase(instant);
   const target = selection ? targetById.get(selection) : undefined;
@@ -239,6 +244,12 @@ for (const button of nightButtons) {
     }
   });
 }
+
+toolsButton.addEventListener("click", () => {
+  playback.pause();
+  (expanded.hidden ? document.body : expanded).append(toolsDialog);
+  toolsDialog.showModal();
+});
 
 const syncLayers = bindLayers(layers, render);
 const openAtlas = bindAtlas(atlas, (region, group, id) => {
@@ -351,6 +362,7 @@ function closeExpanded() {
   eventDialog.close();
   atlas.close();
   deepDialog.close();
+  toolsDialog.close();
   expanded.hidden = true;
   tracking = false;
   focusKey = "";
@@ -374,7 +386,7 @@ document.addEventListener("fullscreenchange", () => {
   else if (nativeFullscreen) closeExpanded();
 });
 document.addEventListener("keydown", event => {
-  if (deepDialog.open || atlas.open || eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
+  if (toolsDialog.open || deepDialog.open || atlas.open || eventDialog.open || event.isComposing || event.key !== "Escape" || expanded.hidden) return;
   event.preventDefault();
   event.stopPropagation();
   closeExpanded();

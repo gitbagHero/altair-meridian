@@ -580,7 +580,7 @@ footer {
 }
 #moon-icon { width: 2rem; height: 2rem; margin: 0; }
 
-#deep-dialog, #atlas, #events {
+#tools-dialog, #deep-dialog, #atlas, #events {
   width: min(26rem, 82vw);
   padding: 1.25rem 1.4rem;
   border: 1px solid #40516a;
@@ -588,11 +588,11 @@ footer {
   background: #101a2a;
   color: #e1e9f6;
 }
-:is(#deep-dialog, #atlas, #events)::backdrop { background: #030911aa; }
-:is(#deep-dialog, #atlas, #events) form { float: right; }
+:is(#tools-dialog, #deep-dialog, #atlas, #events)::backdrop { background: #030911aa; }
+:is(#tools-dialog, #deep-dialog, #atlas, #events) form { float: right; }
 #events button { padding: 0.1rem 0.5rem; }
-:is(#deep-dialog, #atlas, #events) h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
-:is(#deep-dialog, #atlas, #events) p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
+:is(#tools-dialog, #deep-dialog, #atlas, #events) h2 { font-size: 1.15rem; margin: 0; color: var(--star-name-gold); }
+:is(#tools-dialog, #deep-dialog, #atlas, #events) p { font-size: 0.82rem; color: #b3c6dd; margin: 0.65rem 0; }
 #events table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 #events td { padding: 0.55rem 0; border-bottom: 1px solid #30415a; }
 #events td:nth-child(even) { text-align: right; color: #90dfd2; font-variant-numeric: tabular-nums; }
@@ -624,8 +624,8 @@ footer {
 main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 .night-mode { color: #e8b5a9; }
 .red-light { background: #090000; }
-.red-light :is(main, .expanded-sky, #events, #atlas, #deep-dialog) { filter: url("#red-light"); }
-.red-light :is(#deep-dialog, #atlas, #events)::backdrop { background: #030000aa; }
+.red-light :is(main, .expanded-sky, #events, #atlas, #deep-dialog, #tools-dialog) { filter: url("#red-light"); }
+.red-light :is(#tools-dialog, #deep-dialog, #atlas, #events)::backdrop { background: #030000aa; }
 .red-light .night-mode { color: white; border-color: currentColor; }
 
 .sky-heading, .culture-controls {
@@ -699,3 +699,9 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 #deep-list span:last-child { color: #90dfd2; }
 #deep-list .below span:last-child { color: #98a7bf; }
 .atlas-filters { align-items: center; }
+
+#tools-dialog { font-size: 0.9rem; max-height: 80vh; }
+#tools-dialog h3 { margin: 0.85rem 0 0.5rem; color: #9bdcd1; font-size: 0.94rem; }
+#tools-dialog section + section { border-top: 1px solid #30415a; margin-top: 1rem; }
+#appearance label { display: flex; gap: 0.35rem; align-items: center; padding: 0.3rem 0; }
+#appearance input { accent-color: var(--star-name-gold); }

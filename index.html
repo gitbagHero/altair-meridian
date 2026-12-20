@@ -37,6 +37,7 @@
           </select>
           <button id="browse" aria-haspopup="dialog">星官目录</button>
           <button id="deep-button" aria-haspopup="dialog">深空目录</button>
+          <button id="tools-button" aria-haspopup="dialog">观测工具</button>
           <button id="clear-region" title="恢复全部星官" hidden></button>
         </div>
       </div>
@@ -155,6 +156,17 @@
         </div>
       </div>
     </section>
+    <dialog id="tools-dialog" aria-labelledby="tools-title">
+      <form method="dialog"><button aria-label="关闭观测工具">×</button></form>
+      <h2 id="tools-title">观测工具</h2>
+      <section id="appearance">
+        <h3>星图外观</h3>
+        <label><input type="checkbox" id="effect-color" /> 按色指数显示恒星颜色</label>
+        <label><input type="checkbox" id="effect-galaxy" /> 显示银河示意带</label>
+        <label><input type="checkbox" id="effect-faint" /> 全屏 400% 起增加暗星</label>
+        <p>星色按 B−V 分级。银河用银道两侧各 12° 示意走向。开启杂星背景后，暗星可显示至 +6.5 等。全屏最高放大到 800%。</p>
+      </section>
+    </dialog>
     <dialog id="deep-dialog" aria-labelledby="deep-title">
       <form method="dialog"><button aria-label="关闭深空目录">×</button></form>
       <h2 id="deep-title">深空目录</h2>

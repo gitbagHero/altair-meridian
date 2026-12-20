@@ -10,6 +10,9 @@ const switches = {
 export type Layers = Record<keyof typeof switches, boolean> & {
   mode: Culture;
   deep: DeepMode;
+  galaxy: boolean;
+  color: boolean;
+  faint: boolean;
   region?: string;
   focus?: Asterism;
   groups: readonly Asterism[];
@@ -18,6 +21,7 @@ export type Layers = Record<keyof typeof switches, boolean> & {
 
 export function createLayers(): Layers {
   return {
+    galaxy: false, color: false, faint: true,
     mode: "modern", deep: "自动", constellationLines: true, constellationNames: true,
     asterismLines: true, asterismNames: true, backgroundStars: true, starNames: true,
     groups, members: new Set(groups.flatMap(group => group.members)),
@@ -53,7 +57,20 @@ export function bindLayers(layers: Layers, redraw: () => void) {
     }
   }
 
+  for (const key of ["galaxy", "color", "faint"] as const) {
+    const control = document.querySelector<HTMLInputElement>("#effect-" + key)!;
+    control.addEventListener("change", () => {
+      layers[key] = control.checked;
+      redraw();
+    });
+  }
   function sync() {
+    for (const key of ["galaxy", "color", "faint"] as const) {
+      document.querySelector<HTMLInputElement>("#effect-" + key)!.checked = layers[key];
+    }
+    for (const key of Object.keys(switches) as (keyof typeof switches)[]) {
+      for (const panel of panels) panel.querySelector<HTMLInputElement>(`[name="${key}"]`)!.checked = layers[key];
+    }
     mode.value = layers.mode;
     const clear = document.querySelector<HTMLButtonElement>("#clear-region")!;
     clear.setAttribute("aria-label", "清除星区筛选和高亮，恢复全部星官");
