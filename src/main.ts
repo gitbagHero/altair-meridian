@@ -1,3 +1,4 @@
+import { bindFavorites, type Site } from "./favorites";
 import { bindDeepBrowser } from "./deep-browser";
 import { bindAtlas } from "./atlas";
 import { createLayers, bindLayers, showRegion } from "./sky-layers";
@@ -245,7 +246,9 @@ for (const button of nightButtons) {
   });
 }
 
+const refreshFavorites = bindFavorites(toolsDialog, applySite, chooseTarget);
 toolsButton.addEventListener("click", () => {
+  refreshFavorites(location, selection);
   playback.pause();
   (expanded.hidden ? document.body : expanded).append(toolsDialog);
   toolsDialog.showModal();
@@ -401,13 +404,17 @@ function changeLocation(site: typeof location) {
   render();
 }
 
-function chooseCity(city: City) {
+function applySite(city: Site) {
   locationRequest++;
   locate.disabled = false;
   locationStatus.textContent = "";
   timeZoneControl.hidden = true;
   citySearch.value = city.name;
   changeLocation(city);
+}
+
+function chooseCity(city: City) {
+  applySite(city);
   citySearch.focus();
 }
 

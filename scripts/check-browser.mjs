@@ -531,6 +531,25 @@ try {
   await closeTools();
   assert.ok((await marks(chart)).length < rich);
   await closeChart();
+  await tools.click();
+  await page.locator("#save-site").click();
+  await page.locator("#save-target").click();
+  await closeTools();
+  await page.reload();
+  await city.fill("Sydney");
+  await city.press("Enter");
+  await tools.click();
+  const favorites = page.locator("#favorites > div");
+  assert.equal(await favorites.count(), 2);
+  await favorites.first().locator("button").first().click();
+  assert.equal(await page.locator("#location-name").innerText(), "北京");
+  await tools.click();
+  await favorites.last().locator("button").first().click();
+  assert.equal(await name.textContent(), "猎户座大星云");
+  await tools.click();
+  for (let i = 0; i < 2; i++) await favorites.first().locator("button").last().click();
+  assert.equal(await favorites.count(), 0);
+  await closeTools();
   assert.deepEqual(errors, []);
   console.log("Browser checks passed", page.url());
 } finally {

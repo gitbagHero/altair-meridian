@@ -705,3 +705,11 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 #tools-dialog section + section { border-top: 1px solid #30415a; margin-top: 1rem; }
 #appearance label { display: flex; gap: 0.35rem; align-items: center; padding: 0.3rem 0; }
 #appearance input { accent-color: var(--star-name-gold); }
+
+.tool-actions, #favorites > div { display: flex; gap: 0.5rem; }
+.tool-actions { flex-wrap: wrap; }
+#tools-dialog button:disabled { opacity: 0.55; }
+#favorites { max-height: 11rem; overflow-y: auto; scrollbar-color: #445571 transparent; }
+#favorites > div { margin-bottom: 0.35rem; font-size: 0.82rem; }
+#favorites button:first-child { flex: 1; text-align: left; }
+#favorites button:last-child { border: none; background: transparent; color: #ffb99d; }

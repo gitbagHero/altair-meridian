@@ -1,0 +1,30 @@
+import { expect, it } from "vitest";
+import { favoritesStore, readSite } from "./favorites";
+const site = { name: "同名", latitude: 1, longitude: 1, timeZone: "UTC" };
+it("keeps separate coordinates, only persists site fields and restores valid ids", () => {
+  let data = "";
+  const storage = () => ({ getItem: () => data || null, setItem: (_key: string, value: string) => { data = value; } });
+  const saved = favoritesStore(storage);
+  saved.toggleSite({ ...site, ...{ aliases: ["unneeded"] } });
+  saved.toggleSite({ ...site, longitude: 2 });
+  saved.toggleTarget("deep:M31");
+  saved.toggleTarget("unknown");
+  const next = favoritesStore(storage);
+  expect(next.sites.size).toBe(2);
+  expect(data).not.toContain("aliases");
+  expect([...next.targets]).toEqual(["deep:M31"]);
+  next.toggleSite(site);
+  next.toggleTarget("deep:M31");
+  expect(favoritesStore(storage).sites.size).toBe(1);
+  expect(favoritesStore(storage).targets.size).toBe(0);
+});
+it("handles corrupt data, denied storage and invalid sites", () => {
+  expect(readSite({ ...site, timeZone: "Bad/Zone" })).toBeUndefined();
+  expect(readSite({ ...site, longitude: 181 })).toBeUndefined();
+  expect(readSite({ ...site, latitude: NaN })).toBeUndefined();
+  const denied = favoritesStore(() => { throw new Error(); });
+  denied.toggleTarget("deep:M42");
+  expect(denied.message()).toContain("无法保存");
+  expect(denied.targets.has("deep:M42")).toBe(true);
+  expect(favoritesStore(() => ({ getItem: () => "{", setItem: () => {} })).message()).toContain("无法读取");
+});

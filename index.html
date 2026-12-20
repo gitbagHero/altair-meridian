@@ -159,6 +159,12 @@
     <dialog id="tools-dialog" aria-labelledby="tools-title">
       <form method="dialog"><button aria-label="关闭观测工具">×</button></form>
       <h2 id="tools-title">观测工具</h2>
+      <section id="saved">
+        <h3>常用地点与天体收藏</h3>
+        <div class="tool-actions"><button id="save-site"></button><button id="save-target"></button></div>
+        <p id="favorites-status" role="status"></p>
+        <div id="favorites"></div>
+      </section>
       <section id="appearance">
         <h3>星图外观</h3>
         <label><input type="checkbox" id="effect-color" /> 按色指数显示恒星颜色</label>
