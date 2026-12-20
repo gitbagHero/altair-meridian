@@ -21,11 +21,27 @@
           </svg>
           <div>Altair Meridian<small>全景星空 · 预览</small></div>
         </div>
-        <div class="picker">
-          <input id="city" type="search" role="combobox" aria-label="搜索城市" autocomplete="off" aria-controls="cities" aria-expanded="false" placeholder="搜索城市" />
-          <ul id="cities" role="listbox" hidden></ul>
+        <div class="pickers">
+          <div class="picker">
+            <input id="search" type="search" role="combobox" aria-label="搜索天体" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="搜索星名或编号" />
+            <ul id="targets" role="listbox" hidden></ul>
+          </div>
+          <div class="picker">
+            <input id="city" type="search" role="combobox" aria-label="搜索城市" autocomplete="off" aria-controls="cities" aria-expanded="false" placeholder="搜索城市" />
+            <ul id="cities" role="listbox" hidden></ul>
+          </div>
         </div>
       </header>
+      <aside id="details" hidden aria-labelledby="target-name">
+        <button id="dismiss" aria-label="取消选择" title="取消选择 (Esc)">×</button>
+        <h2 id="target-name"></h2>
+        <div id="aliases"></div>
+        <div id="facts"></div>
+        <div id="position"></div>
+        <div id="status"></div>
+        <button id="center">居中</button>
+        <button id="track" aria-pressed="false">追踪</button>
+      </aside>
       <nav aria-label="视角控制">
         <button id="closer" aria-label="放大" title="放大 (+)">＋</button>
         <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
@@ -40,6 +56,13 @@
           <input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required />
           <input id="time" aria-label="当地时间" type="time" required />
           <button class="go-now">此刻</button>
+          <button id="play" aria-pressed="false">播放</button>
+          <select id="speed" aria-label="每秒推进时间">
+            <option value="1">1 分钟/秒</option>
+            <option value="10" selected>10 分钟/秒</option>
+            <option value="60">1 小时/秒</option>
+          </select>
+          <span id="playback-date" role="timer"></span>
         </div>
         <div id="clock"><strong id="angles"></strong><span id="field"></span><span id="utc"></span></div>
       </footer>

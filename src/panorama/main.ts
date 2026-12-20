@@ -1,14 +1,18 @@
-import { skyModel, inView, type Model } from "./sky-model";
+import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model";
 import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
 import { labels } from "./labels";
-import { bindCamera, perspective } from "./camera";
+import { bindCamera, perspective, type Projection } from "./camera";
 import { fitCanvas, paintHorizon } from "./scene";
-import { compassDirection } from "../target-position";
+import { describeTarget, targetById, type Target } from "../targets";
+import { resultTitle, searchTargets } from "../target-search";
+import { setupPlayback } from "../playback";
+import { highlight, hit, locate } from "./selection";
+import { compassDirection, targetFacts } from "../target-position";
 import "./style.css";
 import { describeCity, searchCities } from "../cities";
 import { bindPicker } from "../picker";
-import { dateAt, wallTime } from "../observation";
+import { dateAt } from "../observation";
 import { beijing, fromLink, observe } from "./observer";
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.querySelector<T>("#" + id)!;
@@ -20,7 +24,8 @@ const link = fromLink(window.location.hash);
 let site = link?.observation.site ?? beijing;
 date.value = link?.observation.date ?? dateAt(new Date(), site.timeZone);
 time.value = link?.observation.time ?? "21:00";
-let pinned = link && new Date(link.observation.utc);
+const playback = setupPlayback(date, time, () => site.timeZone, render);
+if (link) playback.restore(new Date(link.observation.utc));
 
 function showNotice(text: string) {
   notice.hidden = !text;
@@ -34,7 +39,71 @@ const field = get<HTMLCanvasElement>("lights");
 const overlay = get<HTMLCanvasElement>("overlay");
 const paintStars = starField(field, schedule);
 let model: Model | undefined;
-const camera = bindCamera(canvas, schedule, () => {});
+const search = get<HTMLInputElement>("search");
+const center = get<HTMLButtonElement>("center");
+const track = get<HTMLButtonElement>("track");
+let selected: Target | undefined;
+let light: Light | undefined;
+let tracking = false;
+let frame: { p: Projection; marks: Mark[] } | undefined;
+const camera = bindCamera(canvas, action => {
+  if (action === "pan") follow(false);
+  schedule();
+}, (x, y) => {
+  if (frame) select(hit(frame.marks, frame.p, x, y));
+});
+
+function follow(on: boolean) {
+  tracking = on;
+  track.setAttribute("aria-pressed", String(on));
+  track.textContent = on ? "停止追踪" : "追踪";
+  if (on) aim();
+}
+
+function aim() {
+  if (light && light.altitude >= 0) camera.aim(light);
+  schedule();
+}
+
+function updateDetails() {
+  light = model && selected && locate(model, selected);
+  get("details").hidden = !selected;
+  center.disabled = !light || light.altitude < 0;
+  track.disabled = !light;
+  if (!light || !model) {
+    get("facts").textContent = get("position").textContent = "";
+    return;
+  }
+  const { constellation, magnitude } = targetFacts(light.target, model.instant, site);
+  const { azimuth, altitude } = light;
+  get("facts").textContent = [constellation, magnitude === undefined ? "" : magnitude.toFixed(2) + " 等",
+    "category" in light.target ? "仅标目录位置" : ""].filter(Boolean).join(" · ");
+  get("position").textContent = `${compassDirection(azimuth)} ${(Number(azimuth.toFixed(1)) % 360).toFixed(1)}° · 高度 ${altitude.toFixed(1)}°`;
+  if (tracking) aim();
+}
+
+function select(target?: Target, centerOnTarget = false) {
+  follow(false);
+  selected = target;
+  get("target-name").textContent = target?.name ?? "";
+  get("aliases").textContent = target ? describeTarget(target).aliases : "";
+  updateDetails();
+  if (centerOnTarget) aim();
+  schedule();
+}
+
+bindPicker(search, get("targets"), searchTargets, resultTitle, target => {
+  search.value = "";
+  select(target, true);
+  canvas.focus({ preventScroll: true });
+}, "没有找到天体");
+get("dismiss").onclick = () => select();
+center.onclick = aim;
+track.onclick = () => { follow(!tracking); schedule(); };
+window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !event.isComposing && !(event.target instanceof HTMLInputElement)) select();
+});
+
 let pending = 0;
 function schedule() {
   if (pending) return;
@@ -54,11 +123,20 @@ function draw() {
   const top = overlay.getContext("2d")!;
   top.setTransform(ratio, 0, 0, ratio, 0, 0);
   top.clearRect(0, 0, p.width, p.height);
+  frame = undefined;
+  let visible;
   if (model) {
     const marks = inView(model, p);
     paintStars(model, p, ratio, top, marks);
     paintDiscs(top, p, model, ratio);
-    if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks);
+    frame = { p, marks };
+    visible = light && highlight(top, p, light);
+    if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
+  }
+  if (selected) {
+    get("status").textContent = !light ? "请先校正观测时间" :
+      light.altitude < 0 ? (tracking ? "地平线以下 · 升起后恢复追踪" : "地平线以下") :
+      tracking ? "追踪中 · 转动视角可停止" : visible ? "固定朝向" : "视野外 · 点击居中定位";
   }
   const bearing = Number(view.azimuth.toFixed(1)) % 360;
   get("angles").textContent = `${compassDirection(bearing)}  ${bearing.toFixed(1)}° · 仰角 ${view.altitude.toFixed(1)}°`;
@@ -73,30 +151,22 @@ window.addEventListener("resize", schedule);
 
 function render() {
   schedule();
-  const current = observe(site, date.value, time.value, pinned);
+  const current = observe(site, date.value, time.value, playback.sync());
   model = current && skyModel(current);
+  updateDetails();
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");
   get("zone").textContent = site.timeZone;
   get("utc").textContent = current ? current.utc.slice(0, 16).replace("T", " ") + " UTC" : "";
   showNotice(current ? "" : "请检查日期和时间，该地点可能没有这个当地时刻。");
 }
-function edit() {
-  pinned = undefined;
-  render();
-}
 bindPicker(city, get("cities"), searchCities, describeCity, item => {
+  playback.manual();
   site = item;
   city.value = "";
-  edit();
-}, "没有找到城市");
-date.oninput = time.oninput = edit;
-document.querySelector(".go-now")!.addEventListener("click", () => {
-  pinned = new Date(Math.floor(Date.now() / 60000) * 60000);
-  const stamp = wallTime(pinned, site.timeZone);
-  date.value = stamp.slice(0, 10);
-  time.value = stamp.slice(11, 16);
   render();
-});
+}, "没有找到城市");
+date.oninput = time.oninput = render;
 render();
+if (link?.target) select(targetById.get(link.target), true);
 if (window.location.hash.startsWith("#sky=") && !link) showNotice("观测链接无效，已使用默认观测条件。");

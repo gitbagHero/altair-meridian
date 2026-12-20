@@ -57,3 +57,36 @@ nav button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.
 
 #overlay, #lights { pointer-events: none; }
 #names { font-size: 16px; }
+
+.pickers { display: flex; gap: 10px; }
+#search { width: 204px; }
+#details {
+  position: absolute; top: 99px; left: 30px; width: 260px; max-height: calc(100% - 210px);
+  padding: 16px 19px; overflow: auto; border: var(--line); border-radius: 16px;
+  font-variant-numeric: tabular-nums; background: linear-gradient(145deg,#102239f5,#071223db);
+}
+h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
+#dismiss { float: right; margin: -6px -10px; background: none; border: none; font-size: 20px; }
+#aliases, #facts, #status { font-size: 13px; color: var(--muted); margin-top: 4px; }
+#position { margin-top: 14px; }
+#status { margin-bottom: 14px; color: var(--gold); }
+#details button:not(#dismiss) { padding: 6px 18px; margin-right: 4px; }
+#play { color: var(--gold); border-left: var(--line); border-radius: 0 8px 8px 0; padding-left: 15px; }
+#playback-date { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+@media (max-width: 960px) {
+  footer, header { padding: 16px; }
+  #details { left: 16px; top: 84px; }
+  .dock { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  footer { padding-bottom: 74px; align-items: end; }
+  #zone, #coordinates, #field, #utc { display: none; }
+  #targets { left: 0; }
+}
+@media (max-width: 680px) {
+  .brand div { display: none; }
+  .pickers { flex: 1; }
+  .picker, #search, #city { width: 100%; min-width: 0; }
+  .dock { flex-wrap: wrap; width: min(340px, 98%); justify-content: center; }
+  footer { padding-bottom: 112px; }
+  #details { width: 225px; padding: 11px; max-height: calc(100% - 230px); }
+  nav { right: 10px; }
+}

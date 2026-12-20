@@ -34,17 +34,17 @@ export function perspective(view: Camera, width: number, height: number) {
 }
 export type Projection = ReturnType<typeof perspective>;
 
-export function bindCamera(canvas: HTMLCanvasElement, change: () => void, pick: (x: number, y: number) => void) {
+export function bindCamera(canvas: HTMLCanvasElement, change: (action: "pan" | "zoom") => void, pick: (x: number, y: number) => void) {
   let view = { ...home };
   let drag: { x: number; y: number; start: Camera; moved: boolean; id: number } | undefined;
   function move(az: number, alt: number, fov = view.fov) {
     view = camera(az, alt, fov);
-    change();
+    change("pan");
   }
   function reset() { move(home.azimuth, home.altitude, home.fov); }
   function zoom(factor: number) {
     view = camera(view.azimuth, view.altitude, view.fov * factor);
-    change();
+    change("zoom");
   }
   canvas.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return;
