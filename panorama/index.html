@@ -8,6 +8,7 @@
   </head>
   <body>
     <main>
+      <canvas id="sky" tabindex="0" aria-label="天球全景，拖动或用方向键环视，滚轮或加减键缩放，Home 回正"></canvas>
       <header>
         <div class="brand">
           <svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
@@ -22,15 +23,21 @@
           <ul id="cities" role="listbox" hidden></ul>
         </div>
       </header>
+      <nav aria-label="视角控制">
+        <button id="closer" aria-label="放大" title="放大 (+)">＋</button>
+        <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
+        <button id="reset" aria-label="视角回正" title="视角回正 (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button>
+        <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
+      </nav>
       <div id="notice" role="status" hidden></div>
       <footer>
-        <div class="station"><strong id="site"></strong><span id="coordinates"></span></div>
+        <div class="station"><strong id="site"></strong><span id="coordinates"></span><span id="zone"></span></div>
         <div class="dock">
           <input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required />
           <input id="time" aria-label="当地时间" type="time" required />
           <button class="go-now">此刻</button>
         </div>
-        <div id="clock"><span id="zone"></span><span id="utc"></span></div>
+        <div id="clock"><strong id="angles"></strong><span id="field"></span><span id="utc"></span></div>
       </footer>
     </main>
     <script type="module" src="../src/panorama/main.ts"></script>

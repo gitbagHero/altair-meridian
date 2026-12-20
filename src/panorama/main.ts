@@ -1,3 +1,6 @@
+import { bindCamera, perspective } from "./camera";
+import { fitCanvas, paintHorizon } from "./scene";
+import { compassDirection } from "../target-position";
 import "./style.css";
 import { describeCity, searchCities } from "../cities";
 import { bindPicker } from "../picker";
@@ -20,7 +23,35 @@ function showNotice(text: string) {
   notice.textContent = text;
 }
 
+const canvas = get<HTMLCanvasElement>("sky");
+const grid = get("grid");
+const camera = bindCamera(canvas, schedule, () => {});
+let pending = 0;
+function schedule() {
+  if (pending) return;
+  pending = requestAnimationFrame(draw);
+}
+function draw() {
+  pending = 0;
+  const view = camera.current();
+  const p = perspective(view, canvas.clientWidth, canvas.clientHeight);
+  const ratio = fitCanvas(canvas);
+  const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  paintHorizon(ctx, p, grid.getAttribute("aria-pressed") === "true");
+  const bearing = Number(view.azimuth.toFixed(1)) % 360;
+  get("angles").textContent = `${compassDirection(bearing)}  ${bearing.toFixed(1)}° · 仰角 ${view.altitude.toFixed(1)}°`;
+  get("field").textContent = `垂直视场 ${view.fov.toFixed(1)}°`;
+}
+grid.onclick = () => {
+  grid.setAttribute("aria-pressed", String(grid.getAttribute("aria-pressed") !== "true"));
+  schedule();
+};
+new ResizeObserver(schedule).observe(canvas);
+window.addEventListener("resize", schedule);
+
 function render() {
+  schedule();
   const current = observe(site, date.value, time.value, pinned);
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");

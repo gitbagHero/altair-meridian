@@ -31,6 +31,28 @@ try {
   await el("#time").fill("00:01");
   assert.match(await el("#utc").innerText(), /2026-01-14 16:01/);
   await el("#time").fill("21:00");
+  const sky = el("#sky");
+  const settle = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await sky.press("ArrowRight");
+  await settle();
+  assert.match(await el("#angles").innerText(), /154.2°/);
+  await page.mouse.move(500, 330);
+  await page.mouse.down();
+  await page.mouse.move(620, 250, { steps: 5 });
+  await page.mouse.up();
+  await settle();
+  assert.match(await el("#angles").innerText(), /17.4°/);
+  await sky.dispatchEvent("wheel", { deltaY: -200 });
+  await settle();
+  assert.ok(!/76.0°/.test(await el("#field").innerText()));
+  await el("#grid").click();
+  assert.equal(await el("#grid").getAttribute("aria-pressed"), "true");
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await settle();
+  assert.equal(await sky.evaluate(c => c.width), 1024);
+  await sky.press("Home");
+  await settle();
+  assert.match(await el("#field").innerText(), /76.0°/);
   assert.deepEqual(errors, []);
   console.log("Panorama checks passed", panorama);
 } finally {
