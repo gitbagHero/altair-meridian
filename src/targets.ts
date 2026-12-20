@@ -1,7 +1,7 @@
 import { groups, memberNames, type Asterism } from "./traditional";
 import traditional from "./data/traditional.json";
 import sky from "./data/sky.json";
-import { clusterCatalog } from "./clusters";
+import { deepSky } from "./clusters";
 import { solarBodies } from "./planets";
 import type { Point } from "./sky";
 
@@ -14,7 +14,7 @@ export const stars = [...sky.stars, ...traditional.extra].map(([hip, raHours, de
 export const targets = [
   ...stars,
   ...solarBodies.map(item => ({ ...item, id: planetId(item.name) })),
-  ...clusterCatalog.map(cluster => ({ ...cluster, kind: "cluster" as const, id: clusterId(cluster.designation) })),
+  ...deepSky,
 ];
 export type Target = (typeof targets)[number];
 export const targetById = new Map(targets.map(target => [target.id, target]));
@@ -39,7 +39,7 @@ export function describeTarget(target: Target) {
   if (target.kind === "sun") return { aliases: "Sun", group: "太阳系恒星" };
   if (target.kind === "moon") return { aliases: "Moon", group: "地球的天然卫星" };
   if (target.kind === "planet") return { aliases: target.body, group: "太阳系行星" };
-  const cluster = target.kind === "cluster";
+  const cluster = "category" in target;
   const aliases = cluster ? target.designation : starAliases(target).join(" · ");
   const entries = memberships.get(target.id) ?? [];
   const names = entries.map(entry => entry.name);
@@ -54,7 +54,10 @@ export function describeTarget(target: Target) {
     return region + "（" + kind + "）";
   });
   if (names.length) parts.unshift(names.join("、") + "（星官）");
-  if (cluster) parts.unshift("星团");
+  if (cluster) {
+    parts.unshift([target.category, target.other].filter(Boolean).join(" · "));
+    if (target.designation === "M102") parts.push("候选天体，归属有争议");
+  }
   return { aliases, group: parts.join(" · ") || "恒星" };
 }
 

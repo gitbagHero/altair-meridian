@@ -196,7 +196,7 @@ function render() {
     centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
     visibilityStatus.textContent = below ? (tracking ? "地平线以下，升起后恢复追踪" : "当前位于地平线以下") :
       tracking ? "正在追踪 · 拖动星图可停止" :
-      target.kind === "cluster" && !visible.some(marker => marker.id === selection) && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
+      "category" in target && !visible.some(marker => marker.id === selection) && (!horizonOnly || viewport.current().zoom < 2) ? "全屏放大至 200% 可见标记" :
       !visible.some(marker => marker.id === target.id) ? "当前位于视野之外" : "";
     const facts = targetFacts(target, instant, location);
     targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;

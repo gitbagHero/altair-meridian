@@ -1,10 +1,10 @@
 import { memberNames, exampleGroups, type Asterism } from "./traditional";
 import type { Layers } from "./sky-layers";
 import { drawTrajectory, type Trail } from "./trajectory";
-import { starId, planetId, clusterId, type Marker } from "./targets";
+import { starId, planetId, type Marker } from "./targets";
 import { horizonDirection, horizonPoint, horizontalPosition, projectStar } from "./sky";
 import type { Equatorial, Point, SkyFrame } from "./sky";
-import { clusterLabelZoom, visibleClusters } from "./clusters";
+import { clusterLabelZoom, visibleClusters, legacyCodes } from "./clusters";
 import { dayOfYear, shiftDate } from "./observation";
 import { Body } from "astronomy-engine";
 import { drawMoon, type lunarPhase } from "./moon";
@@ -249,17 +249,17 @@ export function drawPlanisphere(
   const visible: Marker[] = [];
   const occupied: LabelBox[] = [];
   const showClusters = horizonOnly && zoom >= clusterLabelZoom;
-  const clusters = (showClusters || clusterGroups.size) ? visibleClusters(frame, { center, scale, width, height })
-    .filter(c => showClusters || clusterGroups.has(c.designation)) : [];
+  const clusters = (showClusters || clusterGroups.size || selection?.startsWith("deep:")) ? visibleClusters(frame, { center, scale, width, height })
+    .filter(c => (showClusters && (legacyCodes.has(c.designation) || c.id === selection)) || clusterGroups.has(c.designation)) : [];
   if (clusters.length) {
     context.save();
     context.strokeStyle = clusterColor;
     context.lineWidth = 1.3;
     context.setLineDash([2, 2]);
-    for (const { x, y, designation } of clusters) {
+    for (const { x, y, designation, id } of clusters) {
       const group = clusterGroups.get(designation);
       if (group && layers.asterismNames) traditionalLabels.push({ text: group.name, x, y: y + 17 });
-      visible.push({ id: clusterId(designation), x, y, radius: clusterRadius });
+      visible.push({ id, x, y, radius: clusterRadius });
       context.beginPath();
       context.arc(x, y, clusterRadius, 0, fullTurn);
       context.stroke();

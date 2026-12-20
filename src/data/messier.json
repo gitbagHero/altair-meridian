@@ -1,0 +1,985 @@
+[
+  {
+    "designation": "M1",
+    "name": "蟹状星云",
+    "category": "星云",
+    "other": "NGC 1952",
+    "raHours": 5.575547,
+    "decDegrees": 22.014472,
+    "magnitude": 8.4
+  },
+  {
+    "designation": "M2",
+    "name": "M2",
+    "category": "球状星团",
+    "other": "NGC 7089",
+    "raHours": 21.557503,
+    "decDegrees": -0.823306,
+    "magnitude": 6.25
+  },
+  {
+    "designation": "M3",
+    "name": "M3",
+    "category": "球状星团",
+    "other": "NGC 5272",
+    "raHours": 13.703119,
+    "decDegrees": 28.375444,
+    "magnitude": 6.39
+  },
+  {
+    "designation": "M4",
+    "name": "M4",
+    "category": "球状星团",
+    "other": "NGC 6121",
+    "raHours": 16.393167,
+    "decDegrees": -26.525528,
+    "magnitude": 5.4
+  },
+  {
+    "designation": "M5",
+    "name": "M5",
+    "category": "球状星团",
+    "other": "NGC 5904",
+    "raHours": 15.309375,
+    "decDegrees": 2.082694,
+    "magnitude": 5.95
+  },
+  {
+    "designation": "M6",
+    "name": "蝴蝶星团",
+    "category": "疏散星团",
+    "other": "NGC 6405",
+    "raHours": 17.672431,
+    "decDegrees": -32.254167,
+    "magnitude": 4.2
+  },
+  {
+    "designation": "M7",
+    "name": "托勒密星团",
+    "category": "疏散星团",
+    "other": "NGC 6475",
+    "raHours": 17.89755,
+    "decDegrees": -34.792833,
+    "magnitude": 3.3
+  },
+  {
+    "designation": "M8",
+    "name": "礁湖星云",
+    "category": "星云",
+    "other": "NGC 6523",
+    "raHours": 18.061464,
+    "decDegrees": -24.380167,
+    "magnitude": 5.8
+  },
+  {
+    "designation": "M9",
+    "name": "M9",
+    "category": "球状星团",
+    "other": "NGC 6333",
+    "raHours": 17.319939,
+    "decDegrees": -18.51625,
+    "magnitude": 8.42
+  },
+  {
+    "designation": "M10",
+    "name": "M10",
+    "category": "球状星团",
+    "other": "NGC 6254",
+    "raHours": 16.952497,
+    "decDegrees": -4.099333,
+    "magnitude": 4.98
+  },
+  {
+    "designation": "M11",
+    "name": "野鸭星团",
+    "category": "疏散星团",
+    "other": "NGC 6705",
+    "raHours": 18.851664,
+    "decDegrees": -6.270028,
+    "magnitude": 5.8
+  },
+  {
+    "designation": "M12",
+    "name": "M12",
+    "category": "球状星团",
+    "other": "NGC 6218",
+    "raHours": 16.787367,
+    "decDegrees": -1.947833,
+    "magnitude": 6.07
+  },
+  {
+    "designation": "M13",
+    "name": "武仙座球状星团",
+    "category": "球状星团",
+    "other": "NGC 6205",
+    "raHours": 16.694897,
+    "decDegrees": 36.461306,
+    "magnitude": 5.8
+  },
+  {
+    "designation": "M14",
+    "name": "M14",
+    "category": "球状星团",
+    "other": "NGC 6402",
+    "raHours": 17.626711,
+    "decDegrees": -3.245917,
+    "magnitude": 5.73
+  },
+  {
+    "designation": "M15",
+    "name": "M15",
+    "category": "球状星团",
+    "other": "NGC 7078",
+    "raHours": 21.49955,
+    "decDegrees": 12.166833,
+    "magnitude": 6.3
+  },
+  {
+    "designation": "M16",
+    "name": "鹰状星云",
+    "category": "星云",
+    "other": "NGC 6611",
+    "raHours": 18.313381,
+    "decDegrees": -13.807222,
+    "magnitude": 6.0
+  },
+  {
+    "designation": "M17",
+    "name": "欧米伽星云",
+    "category": "星云",
+    "other": "NGC 6618",
+    "raHours": 18.346419,
+    "decDegrees": -16.171528,
+    "magnitude": 7.0
+  },
+  {
+    "designation": "M18",
+    "name": "M18",
+    "category": "疏散星团",
+    "other": "NGC 6613",
+    "raHours": 18.332914,
+    "decDegrees": -17.101972,
+    "magnitude": 6.9
+  },
+  {
+    "designation": "M19",
+    "name": "M19",
+    "category": "球状星团",
+    "other": "NGC 6273",
+    "raHours": 17.0438,
+    "decDegrees": -26.267944,
+    "magnitude": 5.57
+  },
+  {
+    "designation": "M20",
+    "name": "三叶星云",
+    "category": "星云",
+    "other": "NGC 6514",
+    "raHours": 18.045031,
+    "decDegrees": -22.971889,
+    "magnitude": 8.5
+  },
+  {
+    "designation": "M21",
+    "name": "M21",
+    "category": "疏散星团",
+    "other": "NGC 6531",
+    "raHours": 18.070403,
+    "decDegrees": -22.490056,
+    "magnitude": 5.9
+  },
+  {
+    "designation": "M22",
+    "name": "M22",
+    "category": "球状星团",
+    "other": "NGC 6656",
+    "raHours": 18.606722,
+    "decDegrees": -23.903417
+  },
+  {
+    "designation": "M23",
+    "name": "M23",
+    "category": "疏散星团",
+    "other": "NGC 6494",
+    "raHours": 17.951325,
+    "decDegrees": -18.985333,
+    "magnitude": 5.5
+  },
+  {
+    "designation": "M24",
+    "name": "人马座恒星云",
+    "category": "其他",
+    "other": "IC 4715",
+    "raHours": 18.282256,
+    "decDegrees": -18.514556,
+    "magnitude": 4.5
+  },
+  {
+    "designation": "M25",
+    "name": "M25",
+    "category": "疏散星团",
+    "other": "IC 4725",
+    "raHours": 18.529658,
+    "decDegrees": -19.114944,
+    "magnitude": 4.6
+  },
+  {
+    "designation": "M26",
+    "name": "M26",
+    "category": "疏散星团",
+    "other": "NGC 6694",
+    "raHours": 18.755183,
+    "decDegrees": -9.383611,
+    "magnitude": 8.87
+  },
+  {
+    "designation": "M27",
+    "name": "哑铃星云",
+    "category": "星云",
+    "other": "NGC 6853",
+    "raHours": 19.993439,
+    "decDegrees": 22.721028,
+    "magnitude": 7.4
+  },
+  {
+    "designation": "M28",
+    "name": "M28",
+    "category": "球状星团",
+    "other": "NGC 6626",
+    "raHours": 18.409136,
+    "decDegrees": -24.869833,
+    "magnitude": 6.9
+  },
+  {
+    "designation": "M29",
+    "name": "M29",
+    "category": "疏散星团",
+    "other": "NGC 6913",
+    "raHours": 20.399381,
+    "decDegrees": 38.507667,
+    "magnitude": 6.6
+  },
+  {
+    "designation": "M30",
+    "name": "M30",
+    "category": "球状星团",
+    "other": "NGC 7099",
+    "raHours": 21.672783,
+    "decDegrees": -23.179083,
+    "magnitude": 7.1
+  },
+  {
+    "designation": "M31",
+    "name": "仙女座星系",
+    "category": "星系",
+    "other": "NGC 224",
+    "raHours": 0.712319,
+    "decDegrees": 41.269056,
+    "magnitude": 3.44
+  },
+  {
+    "designation": "M32",
+    "name": "M32",
+    "category": "星系",
+    "other": "NGC 221",
+    "raHours": 0.711619,
+    "decDegrees": 40.865278,
+    "magnitude": 8.13
+  },
+  {
+    "designation": "M33",
+    "name": "三角座星系",
+    "category": "星系",
+    "other": "NGC 598",
+    "raHours": 1.564136,
+    "decDegrees": 30.660222,
+    "magnitude": 5.79
+  },
+  {
+    "designation": "M34",
+    "name": "M34",
+    "category": "疏散星团",
+    "other": "NGC 1039",
+    "raHours": 2.702056,
+    "decDegrees": 42.746139,
+    "magnitude": 5.2
+  },
+  {
+    "designation": "M35",
+    "name": "M35",
+    "category": "疏散星团",
+    "other": "NGC 2168",
+    "raHours": 6.151406,
+    "decDegrees": 24.338639
+  },
+  {
+    "designation": "M36",
+    "name": "M36",
+    "category": "疏散星团",
+    "other": "NGC 1960",
+    "raHours": 5.604928,
+    "decDegrees": 34.14075,
+    "magnitude": 6.0
+  },
+  {
+    "designation": "M37",
+    "name": "M37",
+    "category": "疏散星团",
+    "other": "NGC 2099",
+    "raHours": 5.871764,
+    "decDegrees": 32.553,
+    "magnitude": 5.6
+  },
+  {
+    "designation": "M38",
+    "name": "M38",
+    "category": "疏散星团",
+    "other": "NGC 1912",
+    "raHours": 5.478469,
+    "decDegrees": 35.854917,
+    "magnitude": 6.4
+  },
+  {
+    "designation": "M39",
+    "name": "M39",
+    "category": "疏散星团",
+    "other": "NGC 7092",
+    "raHours": 21.530089,
+    "decDegrees": 48.438167,
+    "magnitude": 4.6
+  },
+  {
+    "designation": "M40",
+    "name": "温尼克双星",
+    "category": "其他",
+    "other": "",
+    "raHours": 12.371139,
+    "decDegrees": 58.084444,
+    "magnitude": 8.0
+  },
+  {
+    "designation": "M41",
+    "name": "M41",
+    "category": "疏散星团",
+    "other": "NGC 2287",
+    "raHours": 6.76665,
+    "decDegrees": -20.754222,
+    "magnitude": 4.5
+  },
+  {
+    "designation": "M42",
+    "name": "猎户座大星云",
+    "category": "星云",
+    "other": "NGC 1976",
+    "raHours": 5.587911,
+    "decDegrees": -5.389667,
+    "magnitude": 4.0
+  },
+  {
+    "designation": "M43",
+    "name": "德梅朗星云",
+    "category": "星云",
+    "other": "NGC 1982",
+    "raHours": 5.59205,
+    "decDegrees": -5.267472,
+    "magnitude": 9.0
+  },
+  {
+    "designation": "M44",
+    "name": "蜂巢星团",
+    "category": "疏散星团",
+    "other": "NGC 2632",
+    "raHours": 8.672833,
+    "decDegrees": 19.672056,
+    "magnitude": 3.1
+  },
+  {
+    "designation": "M45",
+    "name": "昴星团",
+    "category": "疏散星团",
+    "other": "Mel 22",
+    "raHours": 3.791278,
+    "decDegrees": 24.105278,
+    "magnitude": 1.2
+  },
+  {
+    "designation": "M46",
+    "name": "M46",
+    "category": "疏散星团",
+    "other": "NGC 2437",
+    "raHours": 7.696339,
+    "decDegrees": -14.81,
+    "magnitude": 6.1
+  },
+  {
+    "designation": "M47",
+    "name": "M47",
+    "category": "疏散星团",
+    "other": "NGC 2422",
+    "raHours": 7.609728,
+    "decDegrees": -14.482611,
+    "magnitude": 4.4
+  },
+  {
+    "designation": "M48",
+    "name": "M48",
+    "category": "疏散星团",
+    "other": "NGC 2548",
+    "raHours": 8.228661,
+    "decDegrees": -5.750444,
+    "magnitude": 5.8
+  },
+  {
+    "designation": "M49",
+    "name": "M49",
+    "category": "星系",
+    "other": "NGC 4472",
+    "raHours": 12.496322,
+    "decDegrees": 8.000472,
+    "magnitude": 8.28
+  },
+  {
+    "designation": "M50",
+    "name": "M50",
+    "category": "疏散星团",
+    "other": "NGC 2323",
+    "raHours": 7.044575,
+    "decDegrees": -8.364028,
+    "magnitude": 5.9
+  },
+  {
+    "designation": "M51",
+    "name": "涡状星系",
+    "category": "星系",
+    "other": "NGC 5194",
+    "raHours": 13.497975,
+    "decDegrees": 47.195167,
+    "magnitude": 8.36
+  },
+  {
+    "designation": "M52",
+    "name": "M52",
+    "category": "疏散星团",
+    "other": "NGC 7654",
+    "raHours": 23.413444,
+    "decDegrees": 61.593167,
+    "magnitude": 6.9
+  },
+  {
+    "designation": "M53",
+    "name": "M53",
+    "category": "球状星团",
+    "other": "NGC 5024",
+    "raHours": 13.215342,
+    "decDegrees": 18.169111,
+    "magnitude": 7.79
+  },
+  {
+    "designation": "M54",
+    "name": "M54",
+    "category": "球状星团",
+    "other": "NGC 6715",
+    "raHours": 18.917575,
+    "decDegrees": -30.4785,
+    "magnitude": 7.7
+  },
+  {
+    "designation": "M55",
+    "name": "M55",
+    "category": "球状星团",
+    "other": "NGC 6809",
+    "raHours": 19.6665,
+    "decDegrees": -30.962083,
+    "magnitude": 6.49
+  },
+  {
+    "designation": "M56",
+    "name": "M56",
+    "category": "球状星团",
+    "other": "NGC 6779",
+    "raHours": 19.276531,
+    "decDegrees": 30.1845,
+    "magnitude": 8.4
+  },
+  {
+    "designation": "M57",
+    "name": "环状星云",
+    "category": "星云",
+    "other": "NGC 6720",
+    "raHours": 18.893058,
+    "decDegrees": 33.028583,
+    "magnitude": 8.8
+  },
+  {
+    "designation": "M58",
+    "name": "M58",
+    "category": "星系",
+    "other": "NGC 4579",
+    "raHours": 12.628756,
+    "decDegrees": 11.818194,
+    "magnitude": 10.3
+  },
+  {
+    "designation": "M59",
+    "name": "M59",
+    "category": "星系",
+    "other": "NGC 4621",
+    "raHours": 12.700622,
+    "decDegrees": 11.647028,
+    "magnitude": 9.56
+  },
+  {
+    "designation": "M60",
+    "name": "M60",
+    "category": "星系",
+    "other": "NGC 4649",
+    "raHours": 12.727772,
+    "decDegrees": 11.552694,
+    "magnitude": 8.79
+  },
+  {
+    "designation": "M61",
+    "name": "M61",
+    "category": "星系",
+    "other": "NGC 4303",
+    "raHours": 12.36525,
+    "decDegrees": 4.473639,
+    "magnitude": 10.25
+  },
+  {
+    "designation": "M62",
+    "name": "M62",
+    "category": "球状星团",
+    "other": "NGC 6266",
+    "raHours": 17.020167,
+    "decDegrees": -30.112361
+  },
+  {
+    "designation": "M63",
+    "name": "向日葵星系",
+    "category": "星系",
+    "other": "NGC 5055",
+    "raHours": 13.263703,
+    "decDegrees": 42.029278,
+    "magnitude": 8.61
+  },
+  {
+    "designation": "M64",
+    "name": "黑眼星系",
+    "category": "星系",
+    "other": "NGC 4826",
+    "raHours": 12.945456,
+    "decDegrees": 21.682972,
+    "magnitude": 8.52
+  },
+  {
+    "designation": "M65",
+    "name": "M65",
+    "category": "星系",
+    "other": "NGC 3623",
+    "raHours": 11.315533,
+    "decDegrees": 13.092361,
+    "magnitude": 9.32
+  },
+  {
+    "designation": "M66",
+    "name": "M66",
+    "category": "星系",
+    "other": "NGC 3627",
+    "raHours": 11.337489,
+    "decDegrees": 12.991528,
+    "magnitude": 8.92
+  },
+  {
+    "designation": "M67",
+    "name": "M67",
+    "category": "疏散星团",
+    "other": "NGC 2682",
+    "raHours": 8.855592,
+    "decDegrees": 11.811944,
+    "magnitude": 6.9
+  },
+  {
+    "designation": "M68",
+    "name": "M68",
+    "category": "球状星团",
+    "other": "NGC 4590",
+    "raHours": 12.657781,
+    "decDegrees": -26.743028,
+    "magnitude": 7.96
+  },
+  {
+    "designation": "M69",
+    "name": "M69",
+    "category": "球状星团",
+    "other": "NGC 6637",
+    "raHours": 18.523119,
+    "decDegrees": -32.347972
+  },
+  {
+    "designation": "M70",
+    "name": "M70",
+    "category": "球状星团",
+    "other": "NGC 6681",
+    "raHours": 18.720178,
+    "decDegrees": -32.291889
+  },
+  {
+    "designation": "M71",
+    "name": "M71",
+    "category": "球状星团",
+    "other": "NGC 6838",
+    "raHours": 19.896142,
+    "decDegrees": 18.778389
+  },
+  {
+    "designation": "M72",
+    "name": "M72",
+    "category": "球状星团",
+    "other": "NGC 6981",
+    "raHours": 20.891086,
+    "decDegrees": -12.537056,
+    "magnitude": 8.96
+  },
+  {
+    "designation": "M73",
+    "name": "宝瓶座星群",
+    "category": "其他",
+    "other": "NGC 6994",
+    "raHours": 20.982214,
+    "decDegrees": -12.6355,
+    "magnitude": 8.9
+  },
+  {
+    "designation": "M74",
+    "name": "M74",
+    "category": "星系",
+    "other": "NGC 628",
+    "raHours": 1.611597,
+    "decDegrees": 15.783667,
+    "magnitude": 9.31
+  },
+  {
+    "designation": "M75",
+    "name": "M75",
+    "category": "球状星团",
+    "other": "NGC 6864",
+    "raHours": 20.101344,
+    "decDegrees": -21.922222,
+    "magnitude": 8.26
+  },
+  {
+    "designation": "M76",
+    "name": "小哑铃星云",
+    "category": "星云",
+    "other": "NGC 650",
+    "raHours": 1.705469,
+    "decDegrees": 51.575472,
+    "magnitude": 10.1
+  },
+  {
+    "designation": "M77",
+    "name": "M77",
+    "category": "星系",
+    "other": "NGC 1068",
+    "raHours": 2.711308,
+    "decDegrees": -0.013278,
+    "magnitude": 9.29
+  },
+  {
+    "designation": "M78",
+    "name": "M78",
+    "category": "星云",
+    "other": "NGC 2068",
+    "raHours": 5.779394,
+    "decDegrees": 0.079306,
+    "magnitude": 8.0
+  },
+  {
+    "designation": "M79",
+    "name": "M79",
+    "category": "球状星团",
+    "other": "NGC 1904",
+    "raHours": 5.402942,
+    "decDegrees": -24.524222,
+    "magnitude": 8.16
+  },
+  {
+    "designation": "M80",
+    "name": "M80",
+    "category": "球状星团",
+    "other": "NGC 6093",
+    "raHours": 16.284031,
+    "decDegrees": -22.975111,
+    "magnitude": 7.3
+  },
+  {
+    "designation": "M81",
+    "name": "波德星系",
+    "category": "星系",
+    "other": "NGC 3031",
+    "raHours": 9.925881,
+    "decDegrees": 69.065306,
+    "magnitude": 6.92
+  },
+  {
+    "designation": "M82",
+    "name": "雪茄星系",
+    "category": "星系",
+    "other": "NGC 3034",
+    "raHours": 9.931314,
+    "decDegrees": 69.679389,
+    "magnitude": 8.3
+  },
+  {
+    "designation": "M83",
+    "name": "南风车星系",
+    "category": "星系",
+    "other": "NGC 5236",
+    "raHours": 13.616931,
+    "decDegrees": -29.865417,
+    "magnitude": 7.21
+  },
+  {
+    "designation": "M84",
+    "name": "M84",
+    "category": "星系",
+    "other": "NGC 4374",
+    "raHours": 12.417706,
+    "decDegrees": 12.886972,
+    "magnitude": 9.79
+  },
+  {
+    "designation": "M85",
+    "name": "M85",
+    "category": "星系",
+    "other": "NGC 4382",
+    "raHours": 12.423364,
+    "decDegrees": 18.1915,
+    "magnitude": 9.05
+  },
+  {
+    "designation": "M86",
+    "name": "M86",
+    "category": "星系",
+    "other": "NGC 4406",
+    "raHours": 12.436594,
+    "decDegrees": 12.946222,
+    "magnitude": 8.86
+  },
+  {
+    "designation": "M87",
+    "name": "M87",
+    "category": "星系",
+    "other": "NGC 4486",
+    "raHours": 12.513728,
+    "decDegrees": 12.391111,
+    "magnitude": 9.0
+  },
+  {
+    "designation": "M88",
+    "name": "M88",
+    "category": "星系",
+    "other": "NGC 4501",
+    "raHours": 12.5331,
+    "decDegrees": 14.420389,
+    "magnitude": 10.33
+  },
+  {
+    "designation": "M89",
+    "name": "M89",
+    "category": "星系",
+    "other": "NGC 4552",
+    "raHours": 12.594392,
+    "decDegrees": 12.556333,
+    "magnitude": 10.08
+  },
+  {
+    "designation": "M90",
+    "name": "M90",
+    "category": "星系",
+    "other": "NGC 4569",
+    "raHours": 12.613831,
+    "decDegrees": 13.162944,
+    "magnitude": 9.54
+  },
+  {
+    "designation": "M91",
+    "name": "M91",
+    "category": "星系",
+    "other": "NGC 4548",
+    "raHours": 12.590681,
+    "decDegrees": 14.496333,
+    "magnitude": 10.96
+  },
+  {
+    "designation": "M92",
+    "name": "M92",
+    "category": "球状星团",
+    "other": "NGC 6341",
+    "raHours": 17.285353,
+    "decDegrees": 43.136528,
+    "magnitude": 6.52
+  },
+  {
+    "designation": "M93",
+    "name": "M93",
+    "category": "疏散星团",
+    "other": "NGC 2447",
+    "raHours": 7.741453,
+    "decDegrees": -23.853083,
+    "magnitude": 6.2
+  },
+  {
+    "designation": "M94",
+    "name": "M94",
+    "category": "星系",
+    "other": "NGC 4736",
+    "raHours": 12.848072,
+    "decDegrees": 41.120444,
+    "magnitude": 8.24
+  },
+  {
+    "designation": "M95",
+    "name": "M95",
+    "category": "星系",
+    "other": "NGC 3351",
+    "raHours": 10.732694,
+    "decDegrees": 11.703806,
+    "magnitude": 9.77
+  },
+  {
+    "designation": "M96",
+    "name": "M96",
+    "category": "星系",
+    "other": "NGC 3368",
+    "raHours": 10.779372,
+    "decDegrees": 11.819944,
+    "magnitude": 9.21
+  },
+  {
+    "designation": "M97",
+    "name": "猫头鹰星云",
+    "category": "星云",
+    "other": "NGC 3587",
+    "raHours": 11.246586,
+    "decDegrees": 55.019028,
+    "magnitude": 9.9
+  },
+  {
+    "designation": "M98",
+    "name": "M98",
+    "category": "星系",
+    "other": "NGC 4192",
+    "raHours": 12.230081,
+    "decDegrees": 14.900333,
+    "magnitude": 10.84
+  },
+  {
+    "designation": "M99",
+    "name": "M99",
+    "category": "星系",
+    "other": "NGC 4254",
+    "raHours": 12.313778,
+    "decDegrees": 14.4165,
+    "magnitude": 9.84
+  },
+  {
+    "designation": "M100",
+    "name": "M100",
+    "category": "星系",
+    "other": "NGC 4321",
+    "raHours": 12.381897,
+    "decDegrees": 15.821806,
+    "magnitude": 9.47
+  },
+  {
+    "designation": "M101",
+    "name": "风车星系",
+    "category": "星系",
+    "other": "NGC 5457",
+    "raHours": 14.053483,
+    "decDegrees": 54.348944,
+    "magnitude": 7.9
+  },
+  {
+    "designation": "M102",
+    "name": "纺锤星系",
+    "category": "星系",
+    "other": "NGC 5866",
+    "raHours": 15.108194,
+    "decDegrees": 55.763222,
+    "magnitude": 9.89
+  },
+  {
+    "designation": "M103",
+    "name": "M103",
+    "category": "疏散星团",
+    "other": "NGC 581",
+    "raHours": 1.556058,
+    "decDegrees": 60.658,
+    "magnitude": 7.4
+  },
+  {
+    "designation": "M104",
+    "name": "草帽星系",
+    "category": "星系",
+    "other": "NGC 4594",
+    "raHours": 12.666508,
+    "decDegrees": -11.623056,
+    "magnitude": 8.59
+  },
+  {
+    "designation": "M105",
+    "name": "M105",
+    "category": "星系",
+    "other": "NGC 3379",
+    "raHours": 10.797108,
+    "decDegrees": 12.581611,
+    "magnitude": 9.27
+  },
+  {
+    "designation": "M106",
+    "name": "M106",
+    "category": "星系",
+    "other": "NGC 4258",
+    "raHours": 12.315972,
+    "decDegrees": 47.303972,
+    "magnitude": 9.29
+  },
+  {
+    "designation": "M107",
+    "name": "M107",
+    "category": "球状星团",
+    "other": "NGC 6171",
+    "raHours": 16.5422,
+    "decDegrees": -13.053639
+  },
+  {
+    "designation": "M108",
+    "name": "M108",
+    "category": "星系",
+    "other": "NGC 3556",
+    "raHours": 11.191936,
+    "decDegrees": 55.674111,
+    "magnitude": 10.05
+  },
+  {
+    "designation": "M109",
+    "name": "M109",
+    "category": "星系",
+    "other": "NGC 3992",
+    "raHours": 11.959994,
+    "decDegrees": 53.374528,
+    "magnitude": 9.88
+  },
+  {
+    "designation": "M110",
+    "name": "M110",
+    "category": "星系",
+    "other": "NGC 205",
+    "raHours": 0.6728,
+    "decDegrees": 41.685306,
+    "magnitude": 8.15
+  }
+]

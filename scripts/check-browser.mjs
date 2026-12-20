@@ -95,7 +95,7 @@ try {
   await settle();
   const cluster = (await marks(chart)).find(mark => mark.key === 7 && mark.stroke === "#cfb7f6");
   await clickMark(chart, cluster);
-  assert.equal(await page.locator("#star-group").textContent(), "星团");
+  assert.match(await page.locator("#star-group").textContent(), /星团/);
   await closeChart();
   await page.locator("#clear-target").click();
   const search = page.locator("#target-search");

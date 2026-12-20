@@ -88,3 +88,10 @@ Three cluster anchors use OpenNGC, including the position and V magnitude
 of NGC 6231. Code and source revisions are documented in the README.
 The derived traditional.json is licensed under CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
+
+Messier catalogue
+Adapted from Mattia Verga's OpenNGC (NGC.csv and addendum.csv), with Chinese
+names, display classes and a candidate identification of M102 as NGC 5866.
+https://github.com/mattiaverga/OpenNGC/tree/4e2398a263de663d83f7b86be80c368c34335764
+messier.json is distributed under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/

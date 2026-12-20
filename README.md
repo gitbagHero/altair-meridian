@@ -99,3 +99,7 @@ python3 scripts/build-cities.py CN.zip cities15000.zip
 ```sh
 python3 scripts/build-traditional.py hygdata_v41.csv chinese.json chinese.md NGC.csv
 ```
+
+### 梅西耶目录
+
+用上文锁定的 OpenNGC 主表和补表执行 `python3 scripts/build-messier.py NGC.csv addendum.csv`。生成的 `src/data/messier.json` 沿用 CC BY-SA 4.0。采用 J2000 坐标、V 波段星等和简化的显示分类。未列星等时保留空值。M24、M40、M73 归入「其他」。OpenNGC 补表将 M102 视作 M101 的重复项，本项目参考 [NASA 哈勃梅西耶目录](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-102/) 单列天龙座纺锤星系，采用 NGC 5866 的位置和星等，并注明辨认有争议。
