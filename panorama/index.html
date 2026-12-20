@@ -4,11 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
     <title>全景星空 · Altair Meridian</title>
   </head>
   <body>
     <main>
       <canvas id="sky" tabindex="0" aria-label="天球全景，拖动或用方向键环视，滚轮或加减键缩放，Home 回正"></canvas>
+      <canvas id="lights" aria-hidden="true"></canvas>
+      <canvas id="overlay" aria-hidden="true"></canvas>
       <header>
         <div class="brand">
           <svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="currentColor" aria-hidden="true">
@@ -27,6 +30,7 @@
         <button id="closer" aria-label="放大" title="放大 (+)">＋</button>
         <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
         <button id="reset" aria-label="视角回正" title="视角回正 (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button>
+        <button id="names" aria-label="天体名称" aria-pressed="true" title="天体名称">名</button>
         <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
       </nav>
       <div id="notice" role="status" hidden></div>

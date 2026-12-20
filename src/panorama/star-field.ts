@@ -1,0 +1,118 @@
+import { intensity, type Mark, type Model } from "./sky-model";
+import type { Projection } from "./camera";
+
+const vertex = `#version 300 es
+layout(location=0) in vec3 direction;
+layout(location=1) in vec3 color;
+layout(location=2) in float flux;
+uniform mat3 basis;
+uniform vec2 scale;
+uniform float ratio;
+out vec3 tint;
+out float power;
+out float size;
+void main() {
+  vec3 local = direction * basis;
+  gl_Position = vec4(local.xy * scale, 0., local.z);
+  size = ceil(4. + flux * 34.);
+  gl_PointSize = size * ratio;
+  tint = color;
+  power = flux;
+}`;
+
+const fragment = `#version 300 es
+precision highp float;
+in vec3 tint;
+in float power;
+in float size;
+out vec4 pixel;
+void main() {
+  vec2 p = (gl_PointCoord - .5) * size;
+  float r = length(p);
+  float core = exp(-dot(p,p) / (0.26 + 2.1 * power * power));
+  float glow = exp(-r / (1. + 3. * power)) * .54 * power;
+  float spike = exp(-min(abs(p.x),abs(p.y))*2.5 - r*.24) * power * power;
+  float strength = core * min(1.5, .12 + 2.6*power) + glow + spike;
+  pixel = vec4(tint * strength, min(1.,strength));
+}`;
+
+function shader(gl: WebGL2RenderingContext, type: number, code: string) {
+  const obj = gl.createShader(type)!;
+  gl.shaderSource(obj, code);
+  gl.compileShader(obj);
+  if (!gl.getShaderParameter(obj, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(obj) ?? "shader");
+  return obj;
+}
+
+function pointRenderer(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram()!;
+  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, vertex));
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, fragment));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) ?? "program");
+  gl.useProgram(program);
+  const basis = gl.getUniformLocation(program, "basis");
+  const scale = gl.getUniformLocation(program, "scale");
+  const ratio = gl.getUniformLocation(program, "ratio");
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  for (const [i, count] of [3, 3, 1].entries()) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, count, gl.FLOAT, false, 28, 12 * i);
+  }
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  let previous: Model | undefined;
+  return (model: Model, p: Projection, density: number) => {
+    if (model !== previous) {
+      const data = new Float32Array(7 * model.points.length);
+      model.points.forEach(({ vector, magnitude, color }, i) => {
+        data.set(vector, i * 7);
+        const rgb = parseInt(color.slice(1), 16);
+        data[7*i+3] = (rgb >> 16) / 255;
+        data[7*i+4] = ((rgb >> 8) & 255) / 255;
+        data[7*i+5] = (rgb & 255) / 255;
+        data[7*i+6] = intensity(magnitude);
+      });
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      previous = model;
+    }
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniformMatrix3fv(basis, false, [...p.right, ...p.up, ...p.forward]);
+    gl.uniform2f(scale, 2 * p.focal / p.width, 2 * p.focal / p.height);
+    gl.uniform1f(ratio, density);
+    gl.drawArrays(gl.POINTS, 0, model.points.length);
+  };
+}
+
+export function starField(canvas: HTMLCanvasElement, redraw: () => void) {
+  let draw: ReturnType<typeof pointRenderer> | undefined;
+  function start() {
+    try {
+      const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
+      if (gl) draw = pointRenderer(gl);
+    } catch { draw = undefined; }
+    canvas.dataset.renderer = draw ? "webgl2" : "canvas";
+  }
+  start();
+  canvas.addEventListener("webglcontextlost", e => {
+    e.preventDefault();
+    draw = undefined;
+    canvas.dataset.renderer = "canvas";
+    redraw();
+  });
+  canvas.addEventListener("webglcontextrestored", () => { start(); redraw(); });
+  return (model: Model, p: Projection, density: number, ctx: CanvasRenderingContext2D, marks: Mark[]) => {
+    if (draw) return draw(model, p, density);
+    for (const { x, y, light } of marks) {
+      if (light.radius) continue;
+      const flux = intensity(light.magnitude);
+      ctx.fillStyle = light.color;
+      ctx.globalAlpha = Math.min(1, .18 + flux * 1.8);
+      ctx.beginPath();
+      ctx.arc(x, y, .4 + flux * 1.65, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+}

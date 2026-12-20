@@ -1,3 +1,7 @@
+import { skyModel, inView, type Model } from "./sky-model";
+import { starField } from "./star-field";
+import { paintDiscs } from "./discs";
+import { labels } from "./labels";
 import { bindCamera, perspective } from "./camera";
 import { fitCanvas, paintHorizon } from "./scene";
 import { compassDirection } from "../target-position";
@@ -25,6 +29,11 @@ function showNotice(text: string) {
 
 const canvas = get<HTMLCanvasElement>("sky");
 const grid = get("grid");
+const names = get("names");
+const field = get<HTMLCanvasElement>("lights");
+const overlay = get<HTMLCanvasElement>("overlay");
+const paintStars = starField(field, schedule);
+let model: Model | undefined;
 const camera = bindCamera(canvas, schedule, () => {});
 let pending = 0;
 function schedule() {
@@ -39,12 +48,24 @@ function draw() {
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   paintHorizon(ctx, p, grid.getAttribute("aria-pressed") === "true");
+  fitCanvas(overlay);
+  field.hidden = !model;
+  if (model) fitCanvas(field);
+  const top = overlay.getContext("2d")!;
+  top.setTransform(ratio, 0, 0, ratio, 0, 0);
+  top.clearRect(0, 0, p.width, p.height);
+  if (model) {
+    const marks = inView(model, p);
+    paintStars(model, p, ratio, top, marks);
+    paintDiscs(top, p, model, ratio);
+    if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks);
+  }
   const bearing = Number(view.azimuth.toFixed(1)) % 360;
   get("angles").textContent = `${compassDirection(bearing)}  ${bearing.toFixed(1)}° · 仰角 ${view.altitude.toFixed(1)}°`;
   get("field").textContent = `垂直视场 ${view.fov.toFixed(1)}°`;
 }
-grid.onclick = () => {
-  grid.setAttribute("aria-pressed", String(grid.getAttribute("aria-pressed") !== "true"));
+for (const button of [grid, names]) button.onclick = () => {
+  button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
   schedule();
 };
 new ResizeObserver(schedule).observe(canvas);
@@ -53,6 +74,7 @@ window.addEventListener("resize", schedule);
 function render() {
   schedule();
   const current = observe(site, date.value, time.value, pinned);
+  model = current && skyModel(current);
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");
   get("zone").textContent = site.timeZone;

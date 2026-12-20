@@ -18,6 +18,17 @@ try {
   await el("#planisphere").waitFor();
   assert.ok(!requests.some(src => src.includes("/panorama/")));
   const panorama = new URL("panorama/", root).href;
+  await page.addInitScript(() => {
+    const proto = CanvasRenderingContext2D.prototype;
+    const write = proto.fillText;
+    proto.fillText = function(text, x, y, ...args) {
+      if (this.canvas.id === "overlay") {
+        this.canvas.labels ??= {};
+        this.canvas.labels[text] = { x, y };
+      }
+      return write.call(this, text, x, y, ...args);
+    };
+  });
   await page.goto(panorama);
   await el("#date").fill("2026-01-15");
   assert.match(await el("#utc").innerText(), /13:00 UTC/);
@@ -53,6 +64,36 @@ try {
   await sky.press("Home");
   await settle();
   assert.match(await el("#field").innerText(), /76.0°/);
+  const overlay = el("#overlay");
+  assert.ok(await overlay.evaluate(c => c.labels?.["天狼"]));
+  await el("#names").click();
+  await el("#time").fill("12:00");
+  await settle();
+  const sunPixels = await overlay.evaluate(c => {
+    const data = c.getContext("2d").getImageData(0,0,c.width,c.height).data;
+    let pixels = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] === 255 && data[i + 2] === 191 && data[i + 3] === 255) pixels++;
+    }
+    return pixels;
+  });
+  assert.ok(sunPixels >= 10 && sunPixels <= 40, "angular solar disc " + sunPixels);
+  await el("#time").fill("21:00");
+  await el("#names").click();
+  const fallback = await browser.newPage();
+  await fallback.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(mode, ...args) {
+      return mode === "webgl2" ? null : get.call(this, mode, ...args);
+    };
+  });
+  await fallback.goto(panorama, { timeout: 60000 });
+  await fallback.waitForFunction(() => document.querySelector("#lights")?.dataset.renderer === "canvas");
+  await fallback.waitForFunction(() => {
+    const c = document.querySelector("#overlay");
+    return c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v => v);
+  });
+  await fallback.close();
   assert.deepEqual(errors, []);
   console.log("Panorama checks passed", panorama);
 } finally {
