@@ -60,10 +60,29 @@
         </div>
         <div id="lesson-card" hidden>
           <button id="back-courses">‹ 换组</button>
+          <small id="lesson-phase"></small>
           <h2 id="lesson-title"></h2>
           <p id="lesson-cue"></p>
           <strong id="lesson-goal"></strong>
-          <button id="guide">定位目标</button>
+          <div id="lesson-key">
+            <select id="lesson-culture" aria-label="参照星归属">
+              <option value="traditional">传统星官</option>
+              <option value="modern">现代星座</option>
+            </select>
+          </div>
+          <button id="guide">定位并连线</button>
+          <button id="fade">撤去星名</button>
+          <button id="test-me">开始辨认</button>
+          <button id="hint">给我提示</button>
+          <p id="hint-note"></p>
+          <p id="lesson-summary" role="status"></p>
+          <div id="field-check">
+            <small>实地反馈 · 不计入屏幕成绩</small>
+            <button data-field="seen">看见了</button>
+            <button data-field="missed">没看见</button>
+            <button data-field="blocked">被遮挡</button>
+            <small id="field-result" role="status"></small>
+          </div>
           <details id="roster"><summary>查看各星条件</summary><div id="members"></div></details>
         </div>
       </section>

@@ -45,7 +45,7 @@ export function skyModel(observation: Observation) {
   const length = Math.hypot(...towardSun);
   const lighting = towardSun.map(v => v / length) as Vector;
   const points = lights.filter(obj => obj.altitude >= 0 && !obj.radius).sort((a, b) => a.magnitude - b.magnitude);
-  return { instant, frame, lights, sun, moon, lighting, points };
+  return { site: observation.site, instant, frame, lights, sun, moon, lighting, points };
 }
 export type Model = ReturnType<typeof skyModel>;
 

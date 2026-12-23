@@ -107,17 +107,23 @@ const camera = bindCamera(canvas, action => {
   if (action === "pan") follow(false);
   schedule();
 }, (x, y) => {
-  if (frame) select(blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks, frame.p, x, y));
+  if (!frame) return;
+  const picked = blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks,frame.p,x,y);
+  if (!model || !lessons.run.answer(picked,model.lights)) select(picked);
 });
 
 const paintMap = discMap(schedule, aim => {
   follow(false);
   camera.aim(aim);
   schedule();
-}, star => select(star.target,true));
+}, star => { if (!lessons.run.active()) select(star.target,true); });
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
-const updateLessons = lessonPanel(playback.pause,schedule,star=>select(star.target,true));
+const lessons = lessonPanel(playback.pause,schedule,(aim,fov)=>{
+  select();
+  camera.aim(aim,fov);
+  schedule();
+});
 get("calibrate").onclick = () => {
   if (!model || !sky) return;
   playback.pause();
@@ -187,6 +193,7 @@ function schedule() {
 }
 function draw() {
   pending = 0;
+  lessons.update(model,sky,ground());
   const view = camera.current();
   const p = perspective(view, canvas.clientWidth, canvas.clientHeight);
   const ratio = fitCanvas(canvas);
@@ -209,13 +216,15 @@ function draw() {
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
     frame = { p, marks };
-    visible = hidden ? undefined : light && highlight(top, p, light);
-    if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
+    if (lessons.run.active()) lessons.run.draw(top,p);
+    else {
+      visible = hidden ? undefined : light && highlight(top, p, light);
+      if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
+    }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
-  paintMap(p,ground(),model,sky,light);
-  updateLessons(model,sky,ground());
+  paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
   if (selected) {
     get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :

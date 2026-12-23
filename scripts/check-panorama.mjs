@@ -405,6 +405,42 @@ try {
   await el("#guide").click();
   await settle();
   assert.match(await el("#angles").innerText(), /140.7°/);
+  await el("#roster summary").click();
+  assert.match(await el("#members").innerText(), /河鼓二 · 河鼓/);
+  await el("#lesson-culture").selectOption("modern");
+  assert.match(await el("#members").innerText(), /河鼓二 · 天鹰座/);
+  assert.match(await el("#angles").innerText(), /140.7°.*53.0°/);
+  await el("#fade").click();
+  assert.ok(await el("#lesson-goal").isHidden());
+  await el("#test-me").click();
+  await settle();
+  assert.ok(await el("#search").isDisabled());
+  assert.ok(await el("#roster").isHidden() && await el("#details").isHidden());
+  assert.doesNotMatch(await el("#lesson-card").innerText(), /°/);
+  assert.doesNotMatch(await el("#angles").innerText(), /140.7°/);
+  await el("#hint").click();
+  assert.match(await el("#hint-note").innerText(), /织女一/);
+  // Project independently known horizontal positions onto the 1024 × 720 viewport.
+  async function answerAt(az,alt) {
+    const [bearing,height] = (await el("#angles").innerText()).match(/[0-9.]+/g).map(Number);
+    const rad = Math.PI/180, focal = 360/Math.tan(38*rad);
+    const delta = (az-bearing)*rad, h = alt*rad, v = height*rad;
+    const depth = Math.sin(h)*Math.sin(v)+Math.cos(h)*Math.cos(v)*Math.cos(delta);
+    await page.mouse.click(512+focal*Math.cos(h)*Math.sin(delta)/depth,
+      360-focal*(Math.sin(h)*Math.cos(v)-Math.cos(h)*Math.sin(v)*Math.cos(delta))/depth);
+    await settle();
+  }
+  await answerAt(140.9,55.1);
+  const report = await el("#lesson-summary").innerText();
+  assert.match(report,/河鼓三.*相距.*降低.*提示 1 次/);
+  await el('[data-field="blocked"]').click();
+  assert.match(await el("#field-result").innerText(),/实地遮挡/);
+  assert.equal(await el("#lesson-summary").innerText(),report);
+  await el("#test-me").click();
+  await settle();
+  assert.equal(await el("#hint-note").textContent(),"");
+  await answerAt(140.7,53);
+  assert.match(await el("#lesson-summary").innerText(),/认对了.*河鼓二.*提示 0 次/);
   await chooseCity("Sydney");
   await el("#date").fill("2026-04-15");
   await settle();

@@ -206,7 +206,7 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #course-list span { display: block; margin-top: 4px; font-size: 12px; }
 #course-list button:first-child:enabled strong, #lessons summary { color: var(--gold); }
 #back-courses { border: none; padding: 0; margin-bottom: 12px; color: var(--muted); }
-#lesson-goal { display: block; }
+#lesson-goal:not([hidden]) { display: block; }
 #guide { margin: 12px 0; }
 #roster { border-top: var(--line); padding-top: 10px; line-height: 2; }
 #lessons summary { cursor: pointer; }
@@ -214,3 +214,9 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 main:has(#lessons:not([hidden])) nav { visibility: hidden; }
 @media (max-width:960px) { #learn { top: 70px; right: 180px; } #lessons { right: 16px; } }
 @media (max-width:620px) { #learn { top:110px; right:174px; } #lessons { top:155px; max-height:calc(100% - 310px); } }
+#lesson-phase { color: #a0cbdb; margin-left: 12px; }
+#lesson-key { margin-top: 10px; }
+#lesson-card :is(button:not(#back-courses), select) { margin: 7px 0; padding: 6px 10px; }
+#lesson-card #lesson-summary { color: var(--gold); }
+#field-check { border-block: var(--line); padding: 8px 0; }
+#field-check small { display: block; color: var(--muted); font-size: 12px; }

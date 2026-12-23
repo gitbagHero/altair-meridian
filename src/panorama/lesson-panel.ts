@@ -1,16 +1,17 @@
-import { bearing, recommend, type Lesson } from "./lessons";
-import type { Model, Light } from "./sky-model";
+import { lessonRun } from "./lesson-run";
+import { recommend, type Lesson } from "./lessons";
+import type { Model } from "./sky-model";
 import type { SkyLight } from "./daylight";
 import type { Landscape } from "./terrain";
 
 const el = (id:string)=>document.getElementById(id)!;
-export function lessonPanel(pause:()=>void, schedule:()=>void, select:(star:Light)=>void) {
+export function lessonPanel(pause:()=>void, schedule:()=>void, move:Parameters<typeof lessonRun>[0]) {
   const panel = el("lessons"), toggle = el("learn");
   const menu = el("courses"), card = el("lesson-card");
-  let current: Lesson | undefined;
+  const run = lessonRun(move,schedule);
   let last: SkyLight | undefined, landscape: Landscape | undefined;
   function menuMode() {
-    current = undefined;
+    run.cancel();
     menu.hidden = false;
     card.hidden = true;
     schedule();
@@ -29,26 +30,13 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, select:(star:Ligh
   el("exit-lessons").onclick = ()=>open(false);
   el("quality").addEventListener("click",()=>open(false));
   el("back-courses").onclick = menuMode;
-  el("guide").onclick = ()=>{ if (current) select(current.target.light); };
-
-  function start(lesson: Lesson) {
-    current = lesson;
+  function start(lesson: Lesson, model: Model) {
     menu.hidden = true;
     card.hidden = false;
-    panel.scrollTop = 0;
     el("lesson-title").textContent = lesson.route.title + (lesson.complete ? "" : " · 双星练习");
-    el("lesson-cue").textContent = lesson.cue;
-    el("lesson-goal").textContent = lesson.target.light.target.name + " · " + bearing(lesson.target.light);
-    const notes = lesson.members.map(({light,reason})=>{
-      const line = document.createElement("div");
-      line.textContent = light.target.name + " · " + (reason || bearing(light));
-      if (reason) line.className = "unavailable";
-      return line;
-    });
-    el("members").replaceChildren(...notes);
-    schedule();
+    run.start(lesson,model);
   }
-  return function update(model:Model|undefined, sky:SkyLight|undefined, scene:Landscape) {
+  function update(model:Model|undefined, sky:SkyLight|undefined, scene:Landscape) {
     if (panel.hidden || (last===sky && scene===landscape)) return;
     last = sky; landscape = scene;
     menuMode();
@@ -70,8 +58,9 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, select:(star:Ligh
       note.textContent = [course === first ? "推荐" : "",course.complete ? "完整路线" : course.usable ? "双星练习" : reasons[0],
         `${course.available.length}/${course.members.length} 颗适合练习`].filter(Boolean).join(" · ");
       button.append(title,note);
-      button.onclick = ()=>start(course);
+      button.onclick = ()=>start(course,model!);
       return button;
     }));
   };
+  return { update, run };
 }

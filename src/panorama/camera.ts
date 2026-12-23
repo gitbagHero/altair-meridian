@@ -90,6 +90,6 @@ export function bindCamera(canvas: HTMLCanvasElement, change: (action: "pan" | "
   document.querySelector("#wider")!.addEventListener("click", () => zoom(1.25));
   return {
     current: () => view,
-    aim(aim: Aim) { view = camera(aim.azimuth, aim.altitude, view.fov); },
+    aim(aim: Aim, fov = view.fov) { view = camera(aim.azimuth, aim.altitude, fov); },
   };
 }
