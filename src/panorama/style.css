@@ -116,3 +116,14 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 @media (max-width: 910px) {
   .brand div { display: none; }
 }
+#credit { font-size: 11px; white-space: nowrap; }
+#credit a { color: inherit; text-underline-offset: 2px; }
+#texture-error { color: var(--gold); }
+#environment > div { max-height: calc(100vh - 100px); overflow: auto; }
+@media (max-width: 620px) {
+  .pickers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  header { align-items: start; }
+  #details { top: 112px; }
+  #targets { left: -40px; }
+  #environment > div { left: -36px; }
+}

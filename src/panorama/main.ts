@@ -1,3 +1,4 @@
+import { loadGalaxy, type Galaxy } from "./galaxy";
 import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model";
 import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
@@ -44,14 +45,28 @@ const environment = get<HTMLDetailsElement>("environment");
 document.addEventListener("pointerdown", event => {
   if (!environment.contains(event.target as Node)) environment.open = false;
 });
+const moonlight = get<HTMLInputElement>("moonlight");
+const galaxy = get<HTMLInputElement>("galaxy");
+let map: Galaxy | undefined;
 let sky: SkyLight | undefined;
+loadGalaxy().then(texture => {
+  map = texture;
+  illuminate();
+}, () => {
+  galaxy.disabled = true;
+  galaxy.checked = false;
+  get("texture-error").hidden = false;
+});
 function illuminate() {
-  sky = model && daylight(model, { atmosphere: atmosphere.checked, twilight: twilight.checked });
+  sky = model && daylight(model, { atmosphere: atmosphere.checked, twilight: twilight.checked,
+    moonlight: moonlight.checked, galaxy: galaxy.checked ? map : undefined });
+  moonlight.disabled = !atmosphere.checked;
+  get("credit").hidden = !sky?.milkyWay;
   get("phase").textContent = sky?.phase ?? "时刻无效";
   get("sun-height").textContent = model ? "太阳高度 " + model.sun.altitude.toFixed(1) + "°" : "";
   schedule();
 }
-atmosphere.onchange = twilight.onchange = illuminate;
+atmosphere.onchange = twilight.onchange = galaxy.onchange = moonlight.onchange = illuminate;
 const grid = get("grid");
 const names = get("names");
 const field = get<HTMLCanvasElement>("lights");

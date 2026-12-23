@@ -220,7 +220,35 @@ try {
   assert.ok(await play.isDisabled());
   await el(".go-now").click();
   assert.ok(await play.isEnabled());
+  await el("#date").fill("2026-08-15");
+  await el("#time").fill("21:00");
+  await el("#credit").waitFor();
+  await sky.press("Home");
+  await settle();
+  const brightness = () => sky.evaluate(c => {
+    const rgb = c.getContext("2d").getImageData(0, 0, c.width, Math.floor(c.height / 2)).data;
+    let total = 0;
+    for (let i = 0; i < rgb.length; i += 16) total += rgb[i+2];
+    return total;
+  });
+  const withBand = await brightness();
+  if (!await el("#galaxy").isVisible()) await el("#environment summary").click();
+  await el("#galaxy").uncheck();
+  await settle();
+  assert.ok(await el("#credit").isHidden());
+  assert.ok(await brightness() < withBand);
+  await el("#galaxy").check();
+  await el("#date").fill("2026-01-03");
+  await search("月亮");
+  const moonlit = await brightness();
+  if (!await el("#moonlight").isVisible()) await el("#environment summary").click();
+  await el("#moonlight").uncheck();
+  await settle();
+  assert.ok(await brightness() < moonlit);
+  await el("#time").fill("12:00");
+  assert.ok(await el("#credit").isHidden());
   const fallback = await browser.newPage();
+  await fallback.route("**/*eso0932a*.jpg", route => route.abort());
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function(mode, ...args) {
@@ -233,6 +261,11 @@ try {
     const c = document.querySelector("#overlay");
     return c.getContext("2d").getImageData(0,0,c.width,c.height).data.some(v => v);
   });
+  await fallback.waitForFunction(() => document.querySelector("#galaxy")?.disabled);
+  await fallback.locator("#search").fill("北极星");
+  await fallback.locator("#search").press("Enter");
+  await fallback.locator("#details").waitFor();
+  assert.ok(await fallback.locator("#center").isEnabled());
   await fallback.close();
   assert.deepEqual(errors, []);
   console.log("Panorama checks passed", panorama);

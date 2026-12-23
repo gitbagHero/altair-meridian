@@ -29,7 +29,10 @@
               <span id="sun-height"></span>
               <label><input type="checkbox" id="atmosphere" checked /> 大气</label>
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
-              <small>阶段按太阳几何高度划分。大气控制日间天光和低空衰减，曙暮光控制日出日落附近的渐变与余晖。</small>
+              <label><input type="checkbox" id="galaxy" checked /> 银河</label>
+              <label><input type="checkbox" id="moonlight" checked /> 月光</label>
+              <span id="texture-error" hidden>银河加载失败，仍可观星。</span>
+              <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>
           </details>
           <select id="landscape" aria-label="示意地景" title="示意地景与实际地点无关">
@@ -66,7 +69,9 @@
       </nav>
       <div id="notice" role="status" hidden></div>
       <footer>
-        <div class="station"><strong id="site"></strong><span id="coordinates"></span><span id="zone"></span></div>
+        <div class="station"><strong id="site"></strong><span id="coordinates"></span><span id="zone"></span>
+          <span id="credit" hidden>银河 <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" title="已转换投影，调整亮度并抑制星点">CC BY 4.0</a></span>
+        </div>
         <div class="dock">
           <input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required />
           <input id="time" aria-label="当地时间" type="time" required />
