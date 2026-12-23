@@ -1,3 +1,4 @@
+import { discMap } from "./disc-map";
 import { practice } from "./practice";
 import { transmission, simulate, recognition, threshold } from "./visibility";
 import { conditions } from "./conditions";
@@ -108,6 +109,7 @@ const camera = bindCamera(canvas, action => {
   if (frame) select(blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks, frame.p, x, y));
 });
 
+const paintMap = discMap(schedule);
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
 get("calibrate").onclick = () => {
@@ -206,6 +208,7 @@ function draw() {
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
+  paintMap(p,ground(),model,sky);
   if (selected) {
     get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :

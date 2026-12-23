@@ -169,3 +169,22 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 #question { text-align: center; }
 #practice p { margin: 10px 0; }
+
+#disc {
+  position: absolute; left: 30px; bottom: 112px;
+  display: grid; justify-items: center; gap: 6px; pointer-events: none;
+}
+#disc > * { pointer-events: auto; }
+#mini { width: clamp(158px, 30vh, 250px); height: auto; position: static; cursor: default; border-radius: 50%; }
+#mini-toggle { font-size: 12px; color: #ccdef2; padding: 4px 12px; border-radius: 20px; }
+@media(max-height: 685px) {
+  #mini { width: 145px; }
+  #details { max-height: calc(100vh - 402px); }
+}
+@media(max-width: 960px) {
+  #disc { left: 16px; bottom: 125px; }
+}
+@media(max-width: 620px) {
+  #disc { bottom: 160px; }
+  #mini { width: 135px; }
+}
