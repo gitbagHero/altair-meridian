@@ -3,7 +3,8 @@ import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
 import { labels } from "./labels";
 import { bindCamera, perspective, type Projection } from "./camera";
-import { fitCanvas, paintHorizon } from "./scene";
+import { blocked, paintTerrain, sightLine, type Landscape } from "./terrain";
+import { fitCanvas, paintHorizon, paintCompass } from "./scene";
 import { describeTarget, targetById, type Target } from "../targets";
 import { resultTitle, searchTargets } from "../target-search";
 import { setupPlayback } from "../playback";
@@ -33,6 +34,9 @@ function showNotice(text: string) {
 }
 
 const canvas = get<HTMLCanvasElement>("sky");
+const landscape = get<HTMLSelectElement>("landscape");
+const ground = () => landscape.value as Landscape;
+landscape.onchange = schedule;
 const grid = get("grid");
 const names = get("names");
 const field = get<HTMLCanvasElement>("lights");
@@ -50,7 +54,7 @@ const camera = bindCamera(canvas, action => {
   if (action === "pan") follow(false);
   schedule();
 }, (x, y) => {
-  if (frame) select(hit(frame.marks, frame.p, x, y));
+  if (frame) select(blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks, frame.p, x, y));
 });
 
 function follow(on: boolean) {
@@ -124,18 +128,22 @@ function draw() {
   top.setTransform(ratio, 0, 0, ratio, 0, 0);
   top.clearRect(0, 0, p.width, p.height);
   frame = undefined;
+  const hidden = light && blocked(ground(), light);
   let visible;
   if (model) {
-    const marks = inView(model, p);
+    const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light));
     paintStars(model, p, ratio, top, marks);
     paintDiscs(top, p, model, ratio);
     frame = { p, marks };
-    visible = light && highlight(top, p, light);
+    visible = hidden ? undefined : light && highlight(top, p, light);
     if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
   }
+  paintTerrain(top, p, ground());
+  paintCompass(top, p);
   if (selected) {
     get("status").textContent = !light ? "请先校正观测时间" :
       light.altitude < 0 ? (tracking ? "地平线以下 · 升起后恢复追踪" : "地平线以下") :
+      hidden ? (tracking ? "被示意地景遮挡 · 追踪中" : "被示意地景遮挡") :
       tracking ? "追踪中 · 转动视角可停止" : visible ? "固定朝向" : "视野外 · 点击居中定位";
   }
   const bearing = Number(view.azimuth.toFixed(1)) % 360;

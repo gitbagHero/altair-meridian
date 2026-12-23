@@ -90,3 +90,9 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #details { width: 225px; padding: 11px; max-height: calc(100% - 230px); }
   nav { right: 10px; }
 }
+#landscape { color: var(--gold); }
+@media (max-width: 820px) {
+  .brand div { display: none; }
+  .pickers { flex: 1; }
+  .picker, #search, #city { width: 100%; min-width: 0; }
+}

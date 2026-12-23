@@ -52,6 +52,14 @@ export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid:
   if (horizon > height) return;
   ctx.fillStyle = "#070f1b";
   ctx.fillRect(0, horizon, width, height - horizon);
+}
+export function paintCompass(ctx: CanvasRenderingContext2D, p: Projection) {
+  const { width, height, view, project } = p;
+  const horizon = height / 2 + p.focal * Math.tan(view.altitude * radians);
+  if (horizon > height) return;
+  ctx.save();
+  ctx.shadowBlur = 3;
+  ctx.shadowColor = "#020612";
   ctx.fillStyle = "#7da4bf99";
   ctx.fillRect(0, horizon, width, 1);
   ctx.textAlign = "center";
@@ -66,5 +74,5 @@ export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid:
       ctx.fillText(major ? compassDirection(azimuth) : azimuth + "°", pt.x, horizon + 27);
     }
   }
-  ctx.textAlign = "start";
+  ctx.restore();
 }

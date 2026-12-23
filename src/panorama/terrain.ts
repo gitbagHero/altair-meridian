@@ -1,0 +1,140 @@
+import { direction, radians, type Aim, type Projection } from "./camera";
+
+export type Landscape = "none" | "hills";
+const samples = 360 * 50;
+
+function ring(fn: (az: number) => number) {
+  return Float32Array.from({ length: samples }, (_, i) => fn(i * 360 / samples));
+}
+function index(i: number) { return (i % samples + samples) % samples; }
+function height(table: Float32Array, az: number) {
+  const f = az * samples / 360;
+  const i = Math.floor(f);
+  return table[index(i)] * (1 - (f - i)) + table[index(i + 1)] * (f - i);
+}
+export function random(seed: number) {
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+
+// Periodic noise keeps the terrain continuous where east and west meet north.
+const rand = random(550);
+function noise(count: number) {
+  const values = Array.from({ length: count }, () => rand() * 2 - 1);
+  return (az: number) => {
+    const k = az / 360 * count, i = Math.floor(k);
+    const a = k - i, t = a * a * (3 - 2 * a);
+    return values[i] * (1 - t) + values[(i + 1) % count] * t;
+  };
+}
+function ridge(base: number, span: number, scale: number) {
+  const layers = Array.from({ length: 10 }, (_, i) => noise(scale * 2 ** i));
+  return ring(az => {
+    const detail = layers.reduce((s, layer, i) => s + layer(az) * .58 ** i, 0);
+    const valley = .08 + .92 * Math.min(1, (1 - Math.cos((az - 69) * radians)) * 13);
+    return Math.min(5.95, Math.max(.12, base + span * detail) * valley);
+  });
+}
+const distant = ridge(3.25, 1.84, 14);
+const near = ridge(1.74, 1.15, 24);
+const grove = ridge(.53, .43, 40);
+// Conifers in clumps of different ages, measured in angular height.
+for (let group = 0; group < 80; group++) {
+  const center = rand() * samples;
+  if (Math.abs(center / 50 - 69) < 12) continue;
+  const size = .55 + rand() ** 3 * 3.7;
+  for (let tree = 0; tree < 12; tree++) {
+    const at = index(Math.round(center + (rand() - .5) * 340));
+    const h = size * (.38 + .62 * rand());
+    const width = Math.ceil(h * (6 + 5 * rand()));
+    for (let dx = -width; dx <= width; dx++) {
+      const i = index(at + dx);
+      const crown = h * (1 - Math.abs(dx) / width) * (.7 + .3 * rand());
+      grove[i] = Math.max(grove[i], crown + .25);
+    }
+  }
+}
+const skyline = distant.map((v, i) => Math.max(v, near[i], grove[i]));
+
+export function obstruction(scene: Landscape, az: number) {
+  return scene === "none" ? 0 : height(skyline, az);
+}
+export function blocked(scene: Landscape, aim: Aim) {
+  return aim.altitude < obstruction(scene, aim.azimuth);
+}
+
+export function sightLine(p: Projection, x: number, y: number) {
+  const dx = (x - p.width / 2) / p.focal, dy = (p.height / 2 - y) / p.focal;
+  const v = p.forward.map((value, i) => value + p.right[i] * dx + p.up[i] * dy);
+  return { azimuth: Math.atan2(v[0], v[1]) / radians, altitude: Math.atan2(v[2], Math.hypot(v[0], v[1])) / radians };
+}
+
+function hill(ctx: CanvasRenderingContext2D, p: Projection, table: Float32Array, color: string) {
+  const mid = Math.round(p.view.azimuth * samples / 360);
+  const span = Math.ceil(Math.min(89.98, Math.atan2(p.width / 2, p.focal) / radians + 9) * samples / 360);
+  ctx.beginPath();
+  ctx.moveTo(-p.width, p.height * 2);
+  for (let i = mid - span; i <= mid + span; i++) {
+    const v = direction({ azimuth: i * 360 / samples, altitude: table[index(i)] });
+    const pt = p.project(v);
+    if (pt) ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.lineTo(p.width * 2, p.height * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+// A level meadow with a wandering trail, projected from an eye height of 1.6 m.
+function meadow(ctx: CanvasRenderingContext2D, p: Projection) {
+  const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
+  if (horizon >= p.height) return;
+  const fill = ctx.createLinearGradient(0, horizon, 0, horizon + .52 * p.focal);
+  fill.addColorStop(0, "#101e24");
+  fill.addColorStop(1, "#050c12");
+  ctx.fillStyle = fill;
+  ctx.fillRect(0, horizon, p.width, p.height - horizon);
+  const a = (150 - p.view.azimuth) * radians;
+  const pitch = p.view.altitude * radians;
+  const cos = Math.cos(pitch), sin = Math.sin(pitch);
+  const bend = (z: number) => 1.6 * Math.sin(z / 8) + .9 * Math.sin(z / 3.8);
+  // Project the trail from fixed metre coordinates, clipping at the near plane.
+  const road = new Path2D();
+  for (const sign of [-1, 1]) {
+    for (let step = 0; step <= 250; step++) {
+      const z = .4 + 60 * ((sign < 0 ? step : 250 - step) / 250) ** 2;
+      const x = bend(z) + sign * (.58 + .042 * Math.sin(z * 11));
+      const d = Math.max(.05, (z * Math.cos(a) - x * Math.sin(a)) * cos - 1.6 * sin);
+      road.lineTo(p.width / 2 + p.focal * (x * Math.cos(a) + z * Math.sin(a)) / d,
+        horizon + p.focal * 1.6 / (cos * d));
+    }
+  }
+  ctx.fillStyle = "#383d4266";
+  ctx.fill(road);
+  const rng = random(1701);
+  for (let row = 0; row < 170; row++) {
+    const radius = 1 / (.015 + .9 * (row / 170) ** 2);
+    ctx.beginPath();
+    for (let j = 0; j < 480; j++) {
+      const angle = (j + rng()) * Math.PI / 240;
+      const scale = rng();
+      const d = Math.cos(angle + a) * radius * cos - 1.6 * sin;
+      if (d <= 0) continue;
+      const y = horizon + p.focal * 1.6 / (cos * d);
+      const x = p.width / 2 + p.focal * Math.sin(angle + a) * radius / d;
+      if (x < -20 || x > p.width + 20 || y > p.height + 32) continue;
+      if (Math.cos(angle) > 0 && Math.abs(radius * Math.sin(angle) - bend(radius * Math.cos(angle))) < .55) continue;
+      const h = Math.min(30, .5 + p.focal * .1 * scale / d);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + h * Math.sin(angle * 1241) * .45, y - h);
+    }
+    ctx.strokeStyle = row % 3 ? "#090f1580" : "#4a615831";
+    ctx.stroke();
+  }
+}
+
+export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape) {
+  if (scene === "none" || p.view.altitude - p.view.fov / 2 > 6) return;
+  hill(ctx, p, distant, "#162b3e");
+  hill(ctx, p, near, "#0e2030");
+  hill(ctx, p, grove, "#08141e");
+  meadow(ctx, p);
+}
