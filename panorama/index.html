@@ -72,16 +72,29 @@
           </div>
           <button id="guide">定位并连线</button>
           <button id="fade">撤去星名</button>
-          <button id="test-me">开始辨认</button>
           <button id="hint">给我提示</button>
           <p id="hint-note"></p>
           <p id="lesson-summary" role="status"></p>
+          <button id="test-me">开始辨认</button>
+          <button id="alternate"></button>
+          <div id="comparison">
+            <details id="attempts">
+              <summary>本组对比</summary>
+              <table>
+                <thead><tr><th>星盘</th><th>轮次</th><th>用时</th><th>提示</th><th>误选</th></tr></thead>
+                <tbody id="attempt-rows"></tbody>
+              </table>
+              <small>用时只计答对的平均值，提示和误选为总次数。中途开关星盘的轮次除外。换组或退出即清空。</small>
+            </details>
+          </div>
           <div id="field-check">
             <small>实地反馈 · 不计入屏幕成绩</small>
             <button data-field="seen">看见了</button>
             <button data-field="missed">没看见</button>
             <button data-field="blocked">被遮挡</button>
+            <button data-field="unknown">不确定</button>
             <small id="field-result" role="status"></small>
+            <small id="field-totals"></small>
           </div>
           <details id="roster"><summary>查看各星条件</summary><div id="members"></div></details>
         </div>

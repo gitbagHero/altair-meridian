@@ -9,7 +9,7 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, move:Parameters<t
   const panel = el("lessons"), toggle = el("learn");
   const menu = el("courses"), card = el("lesson-card");
   const run = lessonRun(move,schedule);
-  let last: SkyLight | undefined, landscape: Landscape | undefined;
+  let last: Model | undefined, landscape: Landscape | undefined, conditions = "";
   function menuMode() {
     run.cancel();
     menu.hidden = false;
@@ -22,7 +22,7 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, move:Parameters<t
     if (value) {
       pause();
       if (!el("conditions").hidden) el("close-conditions").click();
-      last = undefined;
+      landscape = undefined;
     }
     menuMode();
   }
@@ -37,8 +37,11 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, move:Parameters<t
     run.start(lesson,model);
   }
   function update(model:Model|undefined, sky:SkyLight|undefined, scene:Landscape) {
-    if (panel.hidden || (last===sky && scene===landscape)) return;
-    last = sky; landscape = scene;
+    if (panel.hidden) return;
+    // Loading the Milky Way texture asynchronously does not change the lesson.
+    const key = sky ? [sky.atmosphere,sky.twilight,sky.moonlight,sky.artificial,sky.bias,sky.known].join("/") : "";
+    if (last===model && scene===landscape && conditions===key) return;
+    last = model; landscape = scene; conditions = key;
     menuMode();
     const courses = model && sky ? recommend(model,sky,scene) : [];
     const first = courses.find(c=>c.usable);

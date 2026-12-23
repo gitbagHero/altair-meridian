@@ -1,5 +1,5 @@
 import { perspective } from "./camera";
-import { estimate, groups, type Answer, type Trial } from "./calibration";
+import { discrepancies, estimate, groups, type Answer, type Trial } from "./calibration";
 import type { Model } from "./sky-model";
 import type { Landscape } from "./terrain";
 import { compassDirection } from "../target-position";
@@ -63,9 +63,19 @@ export function practice(model: Model, scene: Landscape, sky: SkyLight, stamp: s
         report.textContent = message;
         again.hidden = false;
         if (value !== undefined) {
+          const delta = value - threshold(sky,fields!.first.ray);
+          const limits = fields!.second.tests.map(star=>threshold(sky,star.vector));
+          const checks = trials.slice(6);
+          const before = discrepancies(checks,limits);
+          const after = discrepancies(checks,limits.map(limit=>limit+delta));
+          const change = (a:number,b:number)=>sky.known ? a+" → "+b : String(b);
+          const label = sky.known ? "当前 → 校准后" : "校准后";
+          const improved = before.missed+before.unexpected > after.missed+after.unexpected;
+          const advice = after.skipped===2 ? "没有有效复核，建议重测。" :
+            sky.known && !improved ? "未见改善，建议保留当前值。" : "样本有限，结果仅供参考。";
+          report.textContent += `。独立复核（${label}）预计可见却未见 ${change(before.missed,after.missed)}，预计难见却看见 ${change(before.unexpected,after.unexpected)}，跳过 ${after.skipped}。${advice}`;
           accept.hidden = false;
           accept.onclick = () => {
-            const delta = value - threshold(sky,fields!.first.ray);
             apply(delta,message);
             dialog.close();
           };

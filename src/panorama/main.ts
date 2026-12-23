@@ -116,7 +116,12 @@ const paintMap = discMap(schedule, aim => {
   follow(false);
   camera.aim(aim);
   schedule();
-}, star => { if (!lessons.run.active()) select(star.target,true); });
+}, star => {
+  if (lessons.run.active()) {
+    camera.aim(star);
+    schedule();
+  } else select(star.target,true);
+});
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
 const lessons = lessonPanel(playback.pause,schedule,(aim,fov)=>{

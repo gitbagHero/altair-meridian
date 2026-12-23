@@ -57,3 +57,15 @@ export function groups(model: Model, scene: Landscape) {
   const second = group(pool,[3.3,5.1],[...first.refs,...first.tests]);
   if (second) return {first,second};
 }
+
+// The two independent checks never enter the fitted magnitude bracket.
+export function discrepancies(checks: Trial[], limits: number[]) {
+  let missed = 0, unexpected = 0, skipped = 0;
+  for (const [i,trial] of checks.entries()) {
+    if (trial.answer !== "yes" && trial.answer !== "no") { skipped++; continue; }
+    if (trial.magnitude <= limits[i]) {
+      if (trial.answer === "no") missed++;
+    } else if (trial.answer === "yes") unexpected++;
+  }
+  return {missed,unexpected,skipped};
+}

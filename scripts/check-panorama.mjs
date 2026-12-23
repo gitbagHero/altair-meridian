@@ -355,6 +355,7 @@ try {
   assert.ok(await el("#accept").isHidden());
   await el("#again").click();
   for (const value of ["yes","yes","no","yes","no","no","yes","no"]) await answer(value);
+  assert.match(await el("#report").innerText(), /独立复核.*0 → 0.*未见改善/);
   await el("#accept").click();
   assert.match(await el("#personal").textContent(),/复核星相符/);
   assert.notEqual(await el("#limit").textContent(),originalLimit);
@@ -441,6 +442,58 @@ try {
   assert.equal(await el("#hint-note").textContent(),"");
   await answerAt(140.7,53);
   assert.match(await el("#lesson-summary").innerText(),/认对了.*河鼓二.*提示 0 次/);
+  assert.match(await el("#field-totals").innerText(),/遮挡 1/);
+  await el("#alternate").click();
+  await settle();
+  assert.ok(await el("#mini").isHidden());
+  assert.match(await el("#angles").innerText(),/158.7°/);
+  await answerAt(140.7,53);
+  await el("#attempts summary").click();
+  const rows = el("#attempt-rows tr");
+  const scores = async i => rows.nth(i).locator("td").allTextContents();
+  const expanded = await scores(0), collapsed = await scores(1);
+  assert.deepEqual(expanded,["展开","2",expanded[2],"1","1"]);
+  assert.deepEqual(collapsed,["收起","1",collapsed[2],"0","0"]);
+  assert.match(collapsed[2],/秒/);
+  await el("#test-me").click();
+  await el("#mini-toggle").click();
+  await settle();
+  await answerAt(140.7,53);
+  assert.match(await el("#lesson-summary").innerText(),/中途切换/);
+  assert.deepEqual(await scores(0),expanded);
+  assert.deepEqual(await scores(1),collapsed);
+  await el("#exit-lessons").click();
+  await el("#quality").click();
+  await el("#automatic").click();
+  // Each input path must feed course selection under both fixed landscapes.
+  for (const scene of ["hills","city"]) {
+    await landscape.selectOption(scene);
+    for (const mode of ["2025 模型","手动","已校准"]) {
+      if (mode==="手动") {
+        await el("#method").selectOption("sqm");
+        await el("#raw").fill("20.5");
+        await el("#apply-reading").click();
+      }
+      if (mode==="已校准") {
+        await el("#automatic").click();
+        await el("#calibrate").click();
+        for (const value of ["no","yes","no","no","no","no","no","no"]) await answer(value);
+        await el("#accept").click();
+      }
+      assert.ok((await el("#quality").textContent()).includes(mode));
+      await el("#close-conditions").click();
+      await el("#learn").click();
+      await settle();
+      assert.equal(await el("#course-list button").first().getAttribute("data-course"),"summer");
+      await el('[data-course="summer"]').click();
+      assert.equal(await el("#field-totals").textContent(),"");
+      await el("#quality").click();
+    }
+    await el("#undo-calibration").click();
+  }
+  await el("#close-conditions").click();
+  await el("#learn").click();
+  await el('[data-course="summer"]').click();
   await chooseCity("Sydney");
   await el("#date").fill("2026-04-15");
   await settle();

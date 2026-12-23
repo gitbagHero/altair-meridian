@@ -1,3 +1,4 @@
+import { lessonResults } from "./lesson-results";
 import type { Aim, Projection } from "./camera";
 import { bearing, separation, type Lesson } from "./lessons";
 import type { Light, Model } from "./sky-model";
@@ -10,6 +11,21 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
   let lesson: Lesson | undefined;
   let phase: Phase = "orient";
   let hints = 0, round = 0, guided = false;
+  let results = lessonResults();
+  let started = 0, map = false, switched = false;
+  const toggle = el("mini-toggle");
+  toggle.addEventListener("click",()=>{ if (phase==="quiz") switched = true; });
+  const attempts = el("attempts") as HTMLDetailsElement;
+  function compare() {
+    el("alternate").textContent = map ? "收起星盘再试" : "展开星盘再试";
+    el("attempt-rows").replaceChildren(...[true,false].map(on=>{
+      const stats = results.summary(on);
+      const row = document.createElement("tr");
+      for (const value of [on ? "展开" : "收起",stats.count,stats.time,stats.hints,stats.errors])
+        row.insertCell().textContent = String(value);
+      return row;
+    }));
+  }
   function showFigure(course:Lesson) {
     const goal = course.target.light;
     const extent = Math.max(...course.references.map(m=>separation(m.light,goal)));
@@ -34,6 +50,8 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
     el("hint").hidden = !blind;
     el("hint-note").hidden = !blind;
     el("lesson-summary").hidden = phase !== "review";
+    el("alternate").hidden = phase !== "review";
+    el("comparison").hidden = phase !== "review";
     el("field-check").hidden = phase !== "review";
     el("lesson-key").hidden = !naming;
     search.disabled = phase !== "orient";
@@ -48,19 +66,28 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
     refresh();
   };
   el("fade").onclick = () => { phase = "lines"; refresh(); };
-  el("test-me").onclick = () => {
+  el("test-me").onclick = () => { round++; begin(); };
+  el("alternate").onclick = () => {
+    // Repeat from the same initial view, even if the map was toggled during review.
+    if (map === !el("mini").hidden) toggle.click();
+    begin();
+  };
+  function begin() {
     if (!lesson) return;
     phase = "quiz";
+    map = !el("mini").hidden;
+    switched = false;
+    started = performance.now();
     hints = 0;
     el("hint-note").textContent = "";
     el("field-result").textContent = "";
     // Offset both axes so the old centre is never the answer.
     const {azimuth,altitude} = lesson.target.light;
-    const delta = 12 + (++round % 3)*3;
+    const delta = 12 + (round % 3)*3;
     move({azimuth:azimuth+delta,altitude:altitude>32 ? altitude-9 : altitude+11},76);
     refresh();
     el("sky").focus({preventScroll:true});
-  };
+  }
   el("hint").onclick = () => {
     if (!lesson) return;
     const reference = lesson.references[0].light, goal = lesson.target.light;
@@ -71,10 +98,14 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
   };
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-field]")) {
     button.onclick = () => {
+      const value = button.dataset.field as Parameters<typeof results.field>[0];
+      results.field(value);
+      el("field-totals").textContent = `本组 · 见 ${results.reports("seen")} · 未见 ${results.reports("missed")} · 遮挡 ${results.reports("blocked")} · 不定 ${results.reports("unknown")}`;
       el("field-result").textContent = "实地 · " + button.textContent + "。" + ({
         seen:"可再找旁边较暗的星。", missed:"检查薄云和附近灯光，可用现场读数重新校准。",
+        unknown:"等薄云散开或眼睛适应黑暗后再试。",
         blocked:"实地遮挡与示意地景可能不同，可移动位置或换时段。",
-      } as Record<string,string>)[button.dataset.field!];
+      })[value];
     };
   }
 
@@ -91,7 +122,11 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
       const alt = goal.altitude-star.altitude;
       result += `目标方位角${az>=0?"增加":"减小"} ${Math.abs(az).toFixed(1)}°，${alt>=0?"抬高":"降低"} ${Math.abs(alt).toFixed(1)}°。`;
     }
-    el("lesson-summary").textContent = `屏幕 · ${result} · ${guided ? "已辅助定位" : "自主定位"} · 提示 ${hints} 次`;
+    const elapsed = performance.now()-started;
+    results.record({map,switched,elapsed,correct,hints});
+    compare();
+    const mode = switched ? "中途切换星盘，不计入对比" : map ? "星盘展开" : "星盘收起";
+    el("lesson-summary").textContent = `屏幕 · ${result} · ${(elapsed/1000).toFixed(1)} 秒 · ${mode} · ${guided ? "已辅助定位" : "自主定位"} · 提示 ${hints} 次`;
     phase = "review";
     showFigure(lesson);
     refresh();
@@ -166,6 +201,9 @@ export function lessonRun(move:(aim:Aim,fov:number)=>void, schedule:()=>void) {
   return {
     start(next:Lesson, {instant,site}:Model) {
       lesson = next;
+      results = lessonResults();
+      attempts.open = false;
+      el("field-totals").textContent = "";
       guided = false;
       round = 0;
       phase = "orient";
