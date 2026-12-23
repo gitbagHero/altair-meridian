@@ -88,7 +88,7 @@ const camera = bindCamera(canvas, action => {
   if (frame) select(blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks, frame.p, x, y));
 });
 
-const quality = conditions(camera.current, illuminate, playback.pause);
+const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
 function follow(on: boolean) {
   tracking = on;
@@ -207,12 +207,13 @@ function render() {
   get("utc").textContent = current ? current.utc.slice(0, 16).replace("T", " ") + " UTC" : "";
   showNotice(current ? "" : "请检查日期和时间，该地点可能没有这个当地时刻。");
 }
-bindPicker(city, get("cities"), searchCities, describeCity, item => {
+function chooseSite(item: typeof site) {
   playback.manual();
   site = item;
   city.value = "";
   render();
-}, "没有找到城市");
+}
+bindPicker(city, get("cities"), searchCities, describeCity, chooseSite, "没有找到城市");
 date.oninput = time.oninput = render;
 render();
 if (link?.target) select(targetById.get(link.target), true);

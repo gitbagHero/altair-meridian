@@ -56,6 +56,43 @@ try {
   assert.match(await el("#utc").innerText(), /2026-01-14 16:01/);
   await el("#time").fill("21:00");
   await el("#quality").click();
+  assert.match(await el("#quality-value").textContent(), /2025.*46.77/);
+  await el("#source summary").click();
+  const locate = el("#use-location");
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = (_, fail) => fail({code:1});
+  });
+  await locate.click();
+  assert.match(await el("#location-result").textContent(), /保留原地点/);
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = success =>
+      success({coords:{latitude:40.3,longitude:116.6,accuracy:10}});
+  });
+  const atlasUrl = "https://djlorenz.github.io/astronomy/lp2025/world2025_low3.png";
+  await page.route(atlasUrl, route => route.abort());
+  await locate.click();
+  await page.waitForFunction(() => document.querySelector("#location-result").textContent.includes("失败"));
+  assert.match(await el("#quality-value").textContent(), /手动输入/);
+  assert.ok(requests.some(url=>url===atlasUrl));
+  await page.unroute(atlasUrl);
+  let release;
+  const pendingLookup = new Promise(r => { release = r; });
+  await page.route(atlasUrl, async route => {
+    await pendingLookup;
+    await route.fulfill({body:"corrupt"}).catch(() => {});
+  });
+  const requested = page.waitForRequest(atlasUrl);
+  await el("#retry").click();
+  await requested;
+  await chooseCity("北京");
+  release();
+  await page.waitForTimeout(100);
+  assert.match(await el("#quality-value").textContent(), /46.77/);
+  assert.equal(await el("#location-result").textContent(), "");
+  await el("#date").fill("2020-01-15");
+  assert.match(await el("#quality-value").textContent(), /无匹配/);
+  await el("#date").fill("2026-01-15");
+  await el("#source summary").click();
   await el("#manual summary").click();
   await el("#raw").fill("250");
   await el("#apply-reading").click();

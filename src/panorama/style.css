@@ -151,3 +151,6 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #quality, #conditions { right: 10px; top: 110px; }
   #conditions { max-height: calc(100% - 260px); }
 }
+#conditions a { color: var(--gold); }
+#quality[aria-expanded=true] { visibility: hidden; }
+#conditions { background: #091524; }

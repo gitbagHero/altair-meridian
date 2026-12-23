@@ -142,3 +142,9 @@ P08 可在「天光」中切换银河与月光。北京 2026 年 8 月 15 日 21
 银河素材为 [ESO/S. Brunier，The Milky Way panorama](https://www.eso.org/public/images/eso0932a/) 的 [1280×640 JPEG](https://cdn.eso.org/images/screen/eso0932a.jpg)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用，见 [ESO 授权说明](https://www.eso.org/public/outreach/copyright/)。原文件保存在 `src/panorama/eso0932a.jpg`，全景运行时转换投影，削弱孤立亮点，调整颜色和亮度。照片用于表现银河明暗结构，不提供定标亮度。
 
 构建后可运行 `node scripts/benchmark-panorama.mjs`。脚本在 1920×1080 的 Chrome 使用同一夏夜，各预热一秒再转向 30 秒，报告动画帧回调间隔。结果依设备而异，不代表屏幕实际显示延迟。
+
+### 全景夜空亮度
+
+点击「夜空亮度」查看来源。共 927 座目录城市，926 座可在本地匹配 [David Lorenz 2025 图集](https://djlorenz.github.io/astronomy/lp/)的[天顶人工天光比区间](https://djlorenz.github.io/astronomy/lp/colors.html)。表中只有离散分类事实，原图按作者网页用图说明使用，不随本仓库再分发。此为年度区域模型，不能代替波特尔等级或当晚实测。早于 2025 年不自动套用。
+
+「自动来源与定位」可主动授权定位。索引外坐标通过固定地址下载原图约 2.8 MB，在本机查表，图集服务不接收经纬度。定位采用设备时区。无网、拒绝定位或超出覆盖时仍可选择城市、输入 SQM、肉眼极限星等、波特尔等级或教学环境。现场值默认前后 1 小时有效，可沿用作假设。选择保存才会在本机按地点存储。详见[数据更新与计算说明](docs/naked-eye-training.md)。

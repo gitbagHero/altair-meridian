@@ -59,6 +59,16 @@
         <small id="reading-info"></small>
         <button id="automatic" hidden>恢复自动</button>
         <button id="reuse" hidden>沿用作假设</button>
+        <details id="source">
+          <summary>自动来源与定位</summary>
+          <div id="auto-result"></div>
+          <small><a href="https://djlorenz.github.io/astronomy/lp/" target="_blank" rel="noopener">David Lorenz · 2025 光污染图集 ↗</a></small>
+          <small id="source-info"></small>
+          <small>选择城市可离线匹配。定位使用设备时区，保留当地钟表时间。索引外地点将从作者网站下载同一份 2.8 MB 图集，在本机查询，不向图集网站发送坐标。</small>
+          <button id="use-location">使用我的位置</button>
+          <button id="retry" hidden>下载图集匹配</button>
+          <small id="location-result" role="status"></small>
+        </details>
         <details id="manual">
           <summary>输入当地条件</summary>
           <form id="reading">
