@@ -42,7 +42,15 @@ export function mapStars(model: Model, sky: SkyLight, scene: Landscape) {
     light.magnitude <= 4.5 && !blocked(scene,light) && transmission(sky,light) >= .5);
 }
 
-export function discMap(schedule: () => void) {
+export function discAim(x:number,y:number,previousAzimuth=0): Aim {
+  const r = Math.hypot(x-center,y-center);
+  return {
+    azimuth:r < .001 ? previousAzimuth : (Math.atan2(center-x,center-y)/radians+360)%360,
+    altitude: Math.max(0,90 * (1-r/radius)),
+  };
+}
+
+export function discMap(schedule: () => void, turn:(aim:Aim)=>void, choose:(star:Light)=>void) {
   const map = document.querySelector<HTMLCanvasElement>("#mini")!;
   const toggle = document.querySelector<HTMLButtonElement>("#mini-toggle")!;
   const ctx = map.getContext("2d")!;
@@ -59,8 +67,56 @@ export function discMap(schedule: () => void) {
     else { ctx.strokeStyle = color; ctx.stroke(); }
   }
   let stars: Light[] = [], previous: SkyLight | undefined, ground: Landscape | undefined;
-  return function paint(p:Projection, scene:Landscape, model?: Model, sky?: SkyLight) {
+  let bearing: Aim = {azimuth:0,altitude:90};
+  let drag: {id:number; start:{x:number;y:number}; moved:boolean} | undefined;
+  function xy(e:PointerEvent) {
+    const box = map.getBoundingClientRect();
+    return { x:250*(e.clientX-box.left)/box.width, y:250*(e.clientY-box.top)/box.height };
+  }
+  map.onpointerdown = e => {
+    if (!e.isPrimary || e.button!==0) return;
+    map.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId,start:xy(e),moved:false};
+  };
+  map.onpointermove = e => {
+    if (!drag || drag.id!==e.pointerId) return;
+    const {x,y} = xy(e);
+    if (!drag.moved && Math.hypot(x-drag.start.x,y-drag.start.y)<4) return;
+    drag.moved = true;
+    turn(discAim(x,y,bearing.azimuth));
+  };
+  map.onpointercancel = map.onlostpointercapture = () => { drag = undefined; };
+  map.onpointerup = e => {
+    if (!drag || drag.id!==e.pointerId) return;
+    const moved = drag.moved;
+    drag = undefined;
+    if (moved) return;
+    const {x,y} = xy(e);
+    const aim = discAim(x,y,bearing.azimuth);
+    let nearest: Light | undefined;
+    let distance = 5;
+    if (ground && !blocked(ground,aim)) for (const star of stars) {
+      const pt = discPoint(star);
+      const d = Math.hypot(pt.x-x,pt.y-y);
+      if (d < distance) { nearest = star; distance = d; }
+    }
+    if (nearest) choose(nearest);
+    else turn(aim);
+  };
+  map.onkeydown = event => {
+    const {azimuth,altitude} = bearing;
+    switch(event.key) {
+      case "ArrowLeft": turn({azimuth:azimuth-5,altitude}); break;
+      case "ArrowRight": turn({azimuth:azimuth+5,altitude}); break;
+      case "ArrowUp": turn({azimuth,altitude:altitude+5}); break;
+      case "ArrowDown": turn({azimuth,altitude:altitude-5}); break;
+      default: return;
+    }
+    event.preventDefault();
+  };
+  return function paint(p:Projection, scene:Landscape, model?: Model, sky?: SkyLight, selected?: Light) {
     if (map.hidden) return;
+    bearing = p.view;
     if (sky !== previous || ground !== scene) {
       stars = model && sky ? mapStars(model, sky, scene) : [];
       previous = sky;
@@ -95,6 +151,10 @@ export function discMap(schedule: () => void) {
       const pt = discPoint(star);
       const size = star.radius ? 3.5 : Math.max(.55, Math.min(2.6, 1.9 - .33 * star.magnitude));
       circle(pt.x,pt.y,size,star.color,true);
+    }
+    if (selected && stars.includes(selected)) {
+      const chosen = discPoint(selected);
+      circle(chosen.x,chosen.y,6,"#ffce80");
     }
     ctx.restore();
     circle(center,center,radius,"#829ab8aa");
