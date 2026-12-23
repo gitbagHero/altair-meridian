@@ -1,7 +1,8 @@
+import { transmission } from "./visibility";
 import { expect, it } from "vitest";
 import { type Vector } from "./camera";
 import { step } from "./clock";
-import { daylight, skyPixel, transmission, type SkyLight } from "./daylight";
+import { daylight, skyPixel, type SkyLight } from "./daylight";
 import { observe, beijing } from "./observer";
 import { skyModel } from "./sky-model";
 

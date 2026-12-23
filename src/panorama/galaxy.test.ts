@@ -1,7 +1,8 @@
+import { transmission } from "./visibility";
 import { expect, it } from "vitest";
 import { direction, dot, type Vector } from "./camera";
 import { galacticBasis, sampleGalaxy, textureX } from "./galaxy";
-import { daylight, moonHaze, transmission } from "./daylight";
+import { daylight, moonHaze } from "./daylight";
 import { beijing, observe } from "./observer";
 import { skyModel } from "./sky-model";
 import { horizontalPosition } from "../sky";

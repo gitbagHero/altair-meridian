@@ -1,6 +1,6 @@
 import { galacticBasis, sampleGalaxy, type Galaxy } from "./galaxy";
 import { dot, radians, type Vector } from "./camera";
-import type { Light, Model } from "./sky-model";
+import type { Model } from "./sky-model";
 
 export type Options = { atmosphere: boolean; twilight: boolean; moonlight?: boolean; galaxy?: Galaxy };
 export function smooth(low: number, high: number, x: number) {
@@ -24,21 +24,15 @@ export function daylight({ sun, moon, lighting, frame }: Model, options: Options
   const ground = Math.min(1, day + dusk * .4 + moonPower * .12);
   const milkyWay = options.galaxy ? (1 - smooth(-10, 0, h)) * (1 - smooth(0, .63, day + dusk)) : 0;
   const basis = milkyWay ? galacticBasis(frame) : undefined;
-  const limit = 8 - day * 16 - dusk * 9;
+  const solar = 10 ** (6.4*day + 3.9*dusk) - 1;
   const phase = h >= 0 ? "日间" : h > -6 ? "民用曙暮光" : h > -12 ? "航海曙暮光" : h > -18 ? "天文曙暮光" : "夜间";
-  return { day, dusk, ground, limit, phase, sun: sun.vector, moon: moon.vector, moonPower, milkyWay, basis, ...options };
+  return { day, dusk, ground, solar, artificial: 0, bias: 0, known: false, phase, sun: sun.vector, moon: moon.vector, moonPower, milkyWay, basis, ...options };
 }
 export type SkyLight = ReturnType<typeof daylight>;
 
 export function moonHaze(sky: SkyLight, ray: Vector) {
   const distance = Math.max(0, 1 - dot(ray, sky.moon));
   return sky.moonPower * (.2 + .6 / (1 + distance * 9) + 1.4 / (1 + distance * 380));
-}
-
-export function transmission(sky: SkyLight, light: Light) {
-  if (light.radius) return 1;
-  const loss = sky.atmosphere ? .65 * (1 - smooth(0, 23, light.altitude)) : 0;
-  return smooth(-.8, .8, sky.limit - loss - light.magnitude - 4.6 * moonHaze(sky, light.vector));
 }
 
 // Sample a view ray, with the broad sunset lobe and the narrower solar aureole
@@ -53,11 +47,13 @@ export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, 
   const halo = (day * .8 + dusk * smooth(-.06, .01, sun[2])) / (1 + sep * 410);
   const night = atmosphere ? horizon : 0;
   const moon = moonHaze(sky, ray);
+  const excess = Math.max(0, sky.artificial);
+  const glowLevel = Math.log10(1 + excess) * (1 - day) * (1 - dusk) * (.7 + .65*horizon);
   const band = sky.basis && sky.galaxy && up > 0
-    ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon)
+    ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)
     : 0;
-  pixels[i]   = 2 + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo;
-  pixels[i+1] = 5 + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo;
-  pixels[i+2] = 13 + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo;
+  pixels[i]   = 2 + 25*glowLevel + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo;
+  pixels[i+1] = 5 + 21*glowLevel + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo;
+  pixels[i+2] = 13 + 16*glowLevel + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo;
   pixels[i+3] = 255;
 }

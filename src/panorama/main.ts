@@ -1,3 +1,4 @@
+import { transmission, simulate, recognition, threshold } from "./visibility";
 import { conditions } from "./conditions";
 import { loadGalaxy, type Galaxy } from "./galaxy";
 import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model";
@@ -10,7 +11,7 @@ import { fitCanvas, paintHorizon, paintCompass } from "./scene";
 import { describeTarget, targetById, type Target } from "../targets";
 import { resultTitle, searchTargets } from "../target-search";
 import { panoramaClock } from "./clock";
-import { daylight, transmission, type SkyLight } from "./daylight";
+import { daylight, type SkyLight } from "./daylight";
 import { highlight, hit, locate } from "./selection";
 import { compassDirection, targetFacts } from "../target-position";
 import "./style.css";
@@ -61,6 +62,13 @@ loadGalaxy().then(texture => {
 function illuminate() {
   sky = model && daylight(model, { atmosphere: atmosphere.checked, twilight: twilight.checked,
     moonlight: moonlight.checked, galaxy: galaxy.checked ? map : undefined });
+  if (sky) {
+    sky = simulate(sky,site,quality.baseline().ratio,quality.active(),quality.assumed());
+    const limit = threshold(sky,[0,0,1]);
+    const demo = !sky.atmosphere || !sky.twilight || !sky.moonlight;
+    get("limit").textContent = demo ? "演示画面 · 部分自然光效已关闭" : !sky.known ? "条件未知 · 以假设暗夜演示" :
+      limit < -1.5 ? "日间天光过亮" : "估计天顶极限约 " + limit.toFixed(1) + " 等" + (limit > 6.5 ? " · 暗星表至约 6.5 等" : "");
+  } else get("limit").textContent = "";
   moonlight.disabled = !atmosphere.checked;
   get("credit").hidden = !sky?.milkyWay;
   get("phase").textContent = sky?.phase ?? "时刻无效";
@@ -177,10 +185,11 @@ function draw() {
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
   if (selected) {
+    get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :
       light.altitude < 0 ? (tracking ? "地平线以下 · 升起后恢复追踪" : "地平线以下") :
       hidden ? (tracking ? "被示意地景遮挡 · 追踪中" : "被示意地景遮挡") :
-      dim ? "天光过亮 · 仅标位置" :
+      dim ? "仅标目录位置" :
       tracking ? "追踪中 · 转动视角可停止" : visible ? "固定朝向" : "视野外 · 点击居中定位";
   }
   const bearing = Number(view.azimuth.toFixed(1)) % 360;

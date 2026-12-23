@@ -154,3 +154,4 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #conditions a { color: var(--gold); }
 #quality[aria-expanded=true] { visibility: hidden; }
 #conditions { background: #091524; }
+#visibility { font-size: 13px; color: var(--muted); margin-top: 5px; }

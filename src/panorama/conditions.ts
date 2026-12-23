@@ -159,7 +159,7 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     catch { message.textContent = "已取消覆盖，本机存储不可用"; }
   };
   return {
-    active, baseline,
+    active, baseline, assumed: () => assume,
     update(next: Site, instant?: Date) {
       const changed = !site || keyOf(site) !== keyOf(next);
       site = next; now = instant;

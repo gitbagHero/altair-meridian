@@ -1,4 +1,5 @@
-import { transmission, type SkyLight } from "./daylight";
+import { transmission } from "./visibility";
+import { type SkyLight } from "./daylight";
 import { intensity, type Mark, type Model } from "./sky-model";
 import type { Projection } from "./camera";
 
