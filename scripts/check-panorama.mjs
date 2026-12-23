@@ -18,6 +18,19 @@ try {
   await el("#planisphere").waitFor();
   assert.ok(!requests.some(src => src.includes("/panorama/")));
   const panorama = new URL("panorama/", root).href;
+  await el("#date").fill("2026-08-15");
+  await el("#time").fill("21:15");
+  await el("#target-search").fill("牛郎星");
+  await el("#target-search").press("Enter");
+  const [opened] = await Promise.all([page.waitForEvent("popup"), el(".panorama-preview").click()]);
+  await opened.locator("#sky").waitFor({timeout:60000});
+  assert.equal(opened.url(), panorama);
+  assert.ok(await opened.evaluate(() => !window.opener));
+  await opened.close();
+  assert.equal(await el("#date").inputValue(), "2026-08-15");
+  assert.equal(await el("#time").inputValue(), "21:15");
+  assert.equal(await el("#star-name").innerText(), "河鼓二");
+  assert.ok(!requests.some(src => src.includes("/panorama/")));
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
     const write = proto.fillText;

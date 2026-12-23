@@ -718,3 +718,20 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 #tools-dialog { width: min(34rem, 84vw); }
 #tools-dialog #export-message { color: var(--star-name-gold); }
 #tools-dialog form { position: sticky; top: 0; }
+
+.panorama-preview {
+  float: right;
+  margin: .4rem .6rem 0 0;
+  padding: .35rem .7rem;
+  border: 1px solid #9e8865;
+  border-radius: .35rem;
+  background: #202937;
+  color: var(--star-name-gold);
+  font-size: .85rem;
+  line-height: normal;
+  text-decoration: none;
+}
+.panorama-preview:hover, .panorama-preview:focus-visible { background: #35445a; }
+@media (max-width: 38rem) {
+  .panorama-preview + h1 { clear: both; padding-top: .6rem; }
+}

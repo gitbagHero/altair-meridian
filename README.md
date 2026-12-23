@@ -123,7 +123,7 @@ python3 scripts/build-traditional.py hygdata_v41.csv chinese.json chinese.md NGC
 
 ## 三维全景独立预览
 
-运行 `npm run dev` 后访问开发网址下的 `panorama/`。此页面单独构建，沿用二维的城市、UTC 时刻和天体目录。可将 v0.6.0 观测链接的 `#sky=…` 片段附到全景网址，仅读取，不改写原星图。运行 `npm run build` 后用 `npm run test:panorama` 验证。见[三维全景开发计划](docs/panorama-proposal.md)。
+首页右上角的「全景星空 · 预览」在新标签页打开，原星图保持不变，当前暂不传递观测条件。开发时运行 `npm run dev` 后访问开发网址下的 `panorama/`。此页面单独构建，沿用二维的城市、UTC 时刻和天体目录。可将 v0.6.0 观测链接的 `#sky=…` 片段附到全景网址，仅读取，不改写原星图。运行 `npm run build` 后用 `npm run test:panorama` 验证。见[三维全景开发计划](docs/panorama-proposal.md)。
 
 前两阶段（P01–P08）可在[独立预览页](https://gitbaghero.github.io/altair-meridian/panorama/)体验。默认北京当地当天 21:00。拖动或用方向键环视，滚轮或加减键缩放，Home 回正。用右侧按钮切换天体名称和地平网格。点选天体查看方位、高度、星等与星座，也可按中文名、英文名或编号搜索。可见目标搜索后居中，地平线以下的目标只提示位置。点击空白处或按 Esc 取消选择。
 
