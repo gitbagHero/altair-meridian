@@ -155,3 +155,17 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #quality[aria-expanded=true] { visibility: hidden; }
 #conditions { background: #091524; }
 #visibility { font-size: 13px; color: var(--muted); margin-top: 5px; }
+.comparison { display: flex; gap: 6px; flex-wrap: wrap; }
+#practice {
+  width: min(400px,94vw); max-height: 94vh; overflow: auto; border: 1px solid #64302e;
+  border-radius: 16px; padding: 18px 22px; background: #100506; color: #d88478; font-size: 14px;
+}
+#practice::backdrop { background: #050001fa; }
+#practice h2, #practice strong { color: #ec9181; }
+#practice button { border-color: #703932; background: #260e0e; margin-top: 6px; }
+#practice button:hover { color: #f19788; background: #401714; }
+#practice form { float: right; }
+#finder { display: block; position: static; width: min(100%,40vh); height: auto; margin: 8px auto; cursor: default; }
+#answers { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+#question { text-align: center; }
+#practice p { margin: 10px 0; }

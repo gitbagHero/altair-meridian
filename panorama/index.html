@@ -60,6 +60,12 @@
         <small id="reading-info"></small>
         <button id="automatic" hidden>恢复自动</button>
         <button id="reuse" hidden>沿用作假设</button>
+        <div class="comparison">
+          <button id="darker" aria-pressed="false">较暗天空</button>
+          <button id="calibrate">按我看到的星校准</button>
+        </div>
+        <small id="personal" role="status"></small>
+        <button id="undo-calibration" hidden>撤销校准</button>
         <details id="source">
           <summary>自动来源与定位</summary>
           <div id="auto-result"></div>
@@ -94,6 +100,24 @@
         </details>
         <small id="quality-message" role="status"></small>
       </section>
+      <dialog id="practice" aria-labelledby="practice-title">
+        <form method="dialog"><button aria-label="退出校准">×</button></form>
+        <h2 id="practice-title">按我看到的星校准</h2>
+        <small id="practice-when"></small>
+        <div id="exercise">
+          <p>先适应黑暗，对照实际天空找到图中两颗参照星，再判断圆环处的星。请根据实地所见回答。</p>
+          <strong id="bearing"></strong>
+          <canvas id="finder" width="640" height="640" aria-label="红光参照星图，上方朝向天顶"></canvas>
+          <div id="question"></div>
+          <div id="answers">
+            <button data-answer="yes">看见</button><button data-answer="no">没看见</button>
+            <button data-answer="unknown">不确定</button><button data-answer="blocked">有遮挡</button>
+          </div>
+        </div>
+        <p id="report" role="status"></p>
+        <button id="accept">应用本次校准</button>
+        <button id="again">重新测量</button>
+      </dialog>
       <aside id="details" hidden aria-labelledby="target-name">
         <button id="dismiss" aria-label="取消选择" title="取消选择 (Esc)">×</button>
         <h2 id="target-name"></h2>

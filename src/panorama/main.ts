@@ -1,3 +1,4 @@
+import { practice } from "./practice";
 import { transmission, simulate, recognition, threshold } from "./visibility";
 import { conditions } from "./conditions";
 import { loadGalaxy, type Galaxy } from "./galaxy";
@@ -62,10 +63,21 @@ loadGalaxy().then(texture => {
 function illuminate() {
   sky = model && daylight(model, { atmosphere: atmosphere.checked, twilight: twilight.checked,
     moonlight: moonlight.checked, galaxy: galaxy.checked ? map : undefined });
+  const demo = !sky?.atmosphere || !sky?.twilight || !sky?.moonlight;
+  const comparing = quality.compare();
+  get<HTMLButtonElement>("calibrate").disabled = demo || comparing;
+  get<HTMLButtonElement>("darker").disabled = !sky || (!sky.atmosphere && !comparing);
   if (sky) {
-    sky = simulate(sky,site,quality.baseline().ratio,quality.active(),quality.assumed());
+    const ratio = quality.baseline().ratio;
+    const manual = quality.active();
+    sky = comparing ? simulate(sky,site,manual ? .05 : Math.min(.05,ratio ?? .05))
+      : simulate(sky,site,ratio,manual,quality.assumed());
+    const offset = quality.calibrated();
+    if (offset !== undefined && !demo && !(comparing && manual)) {
+      sky.bias += offset;
+      sky.known = true;
+    }
     const limit = threshold(sky,[0,0,1]);
-    const demo = !sky.atmosphere || !sky.twilight || !sky.moonlight;
     get("limit").textContent = demo ? "演示画面 · 部分自然光效已关闭" : !sky.known ? "条件未知 · 以假设暗夜演示" :
       limit < -1.5 ? "日间天光过亮" : "估计天顶极限约 " + limit.toFixed(1) + " 等" + (limit > 6.5 ? " · 暗星表至约 6.5 等" : "");
   } else get("limit").textContent = "";
@@ -97,6 +109,16 @@ const camera = bindCamera(canvas, action => {
 });
 
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
+
+get("calibrate").onclick = () => {
+  if (!model || !sky) return;
+  playback.pause();
+  const start = model;
+  const offset = quality.calibrated() ?? 0;
+  practice(model,ground(),sky,site.name + " · " + date.value + " " + time.value, (change,label) => {
+    if (model === start) quality.setOffset(offset+change,label);
+  });
+};
 
 function follow(on: boolean) {
   tracking = on;
@@ -206,6 +228,7 @@ window.addEventListener("resize", schedule);
 function render() {
   schedule();
   const current = observe(site, date.value, time.value, playback.sync());
+  get<HTMLDialogElement>("practice").close();
   model = current && skyModel(current);
   quality.update(site, model?.instant);
   illuminate();

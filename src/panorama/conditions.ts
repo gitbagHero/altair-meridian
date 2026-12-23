@@ -19,6 +19,14 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
   let site: Site, now: Date | undefined;
   let manual: Reading | undefined;
   let assume = false;
+  let comparing = false;
+  let personal: { timestamp: number; offset: number; label: string } | undefined;
+  const compare = get<HTMLButtonElement>("darker");
+  const undo = get("undo-calibration");
+  function reset() { personal = undefined; comparing = false; }
+  const calibrated = () => personal && now && Math.abs(+now-personal.timestamp) <= 3600000 ? personal.offset : undefined;
+  compare.onclick = () => { comparing = !comparing; show(); refresh(); };
+  undo.onclick = () => { reset(); show(); refresh(); };
   let level: number | undefined;
   let fetching: AbortController | undefined;
   let revision = 0;
@@ -38,7 +46,7 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     try {
       const result = await matchRemote(site,task.signal);
       if (fetching !== task || task.signal.aborted) return;
-      level = result;
+      level = result; reset();
       locationMessage.textContent = result === undefined ? "当前网格缺测" :
         "已匹配 · 获取于 " + new Date().toISOString().slice(0,16).replace("T"," ") + " UTC";
     } catch {
@@ -78,11 +86,19 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     const current = active();
     const auto = baseline();
     const ready = auto.ratio !== undefined;
+    const hypothetical = !!current || !ready;
+    compare.textContent = comparing ? "返回当前条件" : hypothetical ? "假设暗夜" : "较暗天空";
+    compare.setAttribute("aria-pressed",String(comparing));
+    undo.hidden = !personal;
+    get("personal").textContent = personal ? personal.label + (calibrated() === undefined ? " · 已超时停用" : " · 前后 1 小时有效") : "";
     button.textContent = "夜空亮度 · " + (current ? assume ? "假设" : "手动" : ready ? "2025 模型" : "待输入");
+    if (comparing) button.textContent = hypothetical ? "夜空亮度 · 假设暗夜" : "夜空亮度 · 较暗";
+    else if (calibrated() !== undefined) button.textContent = "夜空亮度 · 已校准";
     get("auto-result").textContent = auto.label;
     retry.hidden = !searchable() || !!fetching;
     get("quality-site").textContent = site.name + " · " + site.timeZone;
     get("quality-value").textContent = current ? describe(current) : auto.label + (ready ? "" : " · 可手动输入");
+    if (comparing) get("quality-value").textContent = hypothetical ? "假设暗夜 · 暂停本地覆盖" : "较暗天空 · 仅降低人工天光";
     const expired = manual && now && !validAt(manual,site,now);
     get("reuse").hidden = !expired || assume;
     get("automatic").hidden = !manual;
@@ -117,9 +133,11 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
   button.onclick = () => open(!!panel.hidden);
   get("close-conditions").onclick = () => open(false);
   document.addEventListener("keydown", e => {
+    if (get<HTMLDialogElement>("practice").open) { e.stopPropagation(); return; }
     if (e.key === "Escape" && !panel.hidden) { e.stopPropagation(); open(false); button.focus(); }
   });
   function apply(value?: Reading) {
+    reset();
     panel.scrollTop = 0;
     manual = value;
     assume = false;
@@ -142,7 +160,7 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
       }
     } catch (error) { message.textContent = (error as Error).message; message.scrollIntoView({block:"nearest"}); }
   };
-  get("reuse").onclick = () => { assume = true; show(); refresh(); };
+  get("reuse").onclick = () => { reset(); assume = true; show(); refresh(); };
   get("automatic").onclick = () => apply();
   get("restore-reading").onclick = () => {
     try {
@@ -159,11 +177,19 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     catch { message.textContent = "已取消覆盖，本机存储不可用"; }
   };
   return {
+    compare: () => comparing,
+    calibrated,
+    setOffset(offset:number, label:string) {
+      if (!now) return;
+      personal = {timestamp:+now, offset, label:wallTime(now,site.timeZone).slice(11,16) + " 校准 " + label};
+      show(); refresh();
+    },
     active, baseline, assumed: () => assume,
     update(next: Site, instant?: Date) {
       const changed = !site || keyOf(site) !== keyOf(next);
       site = next; now = instant;
       if (changed) {
+        reset();
         revision++;
         fetching?.abort(); fetching = undefined;
         level = indexed(site);
