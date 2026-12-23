@@ -1,3 +1,4 @@
+import { blend } from "./daylight";
 import { radians, type Projection, type Vector } from "./camera";
 
 const eye = 1.6;
@@ -45,7 +46,7 @@ export function roofAngle(azimuth: number) {
   return high;
 }
 
-export function paintResidences(ctx: CanvasRenderingContext2D, p: Projection) {
+export function paintResidences(ctx: CanvasRenderingContext2D, p: Projection, sun: number) {
   const half = Math.atan2(p.width / 2, p.focal) / radians;
   for (const wall of walls) {
     const { bearing, vertex, side, roof, floors } = wall;
@@ -58,24 +59,28 @@ export function paintResidences(ctx: CanvasRenderingContext2D, p: Projection) {
       ctx.fillStyle = color;
       ctx.fill();
     }
-    quad(0, 0, 1, roof, side ? "#101925" : floors === 5 ? "#222c3a" : "#192636");
+    const front = floors === 5 ? blend([34,44,58], [192,178,153], sun) : blend([25,38,54], [171,171,167], sun);
+    quad(0, 0, 1, roof, side ? blend([16,25,37], [114,118,119], sun) : front);
     quad(0, roof - .45, 1, roof, "#354052");
     quad(0, roof - .72, 1, roof - .45, "#0b1420");
+    const shadow = blend([18,28,42], [116,120,124], sun);
+    const rail = blend([48,57,69], [178,180,174], sun);
+    const glass = blend([10,19,32], [58,77,91], sun);
     const columns = side ? 2 : Math.round(wall.width / 3.25);
     for (let j = 0; j < columns; j++) {
       const x = j / columns;
       const balcony = j % 4 === 1 && !side;
-      if (balcony) quad(x, 0, x + 1/columns, roof - .7, "#121c2a");
+      if (balcony) quad(x, 0, x + 1/columns, roof - .7, shadow);
       for (let floor = 0; floor < floors; floor++) {
         const y = floor * 2.92 + .73;
         const u = x + .22 / columns, v = x + .78 / columns;
         const key = Math.sin(31 * bearing + 5.7 * j + 41 * floor) * 12341;
         const light = key - Math.floor(key);
-        const pane = light > .94 ? "#dbac6d" : light > .82 ? "#89684d" : light < .05 ? "#5a778a" : "#0a1320";
+        const pane = light > .94 ? blend([219,172,109], [76,99,114], sun) : light > .82 ? blend([137,104,77], [68,90,110], sun) : light < .05 ? "#5a778a" : glass;
         quad(u, y, v, y + 1.63, pane);
         if (light > .8 || p.view.fov < 35) quad(u+.24/columns, y, u+.29/columns, y+1.64, "#1a2431");
         if (balcony) {
-          quad(x, y-.5, x+1/columns, y+.22, "#303945");
+          quad(x, y-.5, x+1/columns, y+.22, rail);
           quad(x, y-.7, x+1/columns, y-.5, "#080f18");
         }
       }

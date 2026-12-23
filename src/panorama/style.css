@@ -96,3 +96,23 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   .pickers { flex: 1; }
   .picker, #search, #city { width: 100%; min-width: 0; }
 }
+
+#environment { position: relative; }
+#environment summary {
+  border: var(--line); background: var(--panel); padding: 8px 13px;
+  border-radius: 9px; cursor: pointer; white-space: nowrap;
+}
+#environment[open] summary { color: var(--gold); }
+#environment > div {
+  display: grid; gap: 8px; position: absolute; z-index: 2; left: 0; top: calc(100% + 7px);
+  padding: 17px; width: 264px; border: var(--line); border-radius: 13px; background: #091524f7;
+}
+#environment strong { color: var(--gold); font-size: 16px; }
+#environment span, #environment small { color: var(--muted); }
+#environment label { cursor: pointer; padding: 3px 0; }
+#environment input { accent-color: var(--gold); margin: 0 6px 0 0; }
+.brand, .station, #clock { text-shadow: 0 1px 5px #050c16; }
+#speed { width: 144px; }
+@media (max-width: 910px) {
+  .brand div { display: none; }
+}

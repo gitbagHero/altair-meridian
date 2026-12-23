@@ -1,3 +1,4 @@
+import { transmission, type SkyLight } from "./daylight";
 import { intensity, type Mark, type Model } from "./sky-model";
 import type { Projection } from "./camera";
 
@@ -27,6 +28,7 @@ in float power;
 in float size;
 out vec4 pixel;
 void main() {
+  if (power <= 0.) discard;
   vec2 p = (gl_PointCoord - .5) * size;
   float r = length(p);
   float core = exp(-dot(p,p) / (0.26 + 2.1 * power * power));
@@ -61,9 +63,9 @@ function pointRenderer(gl: WebGL2RenderingContext) {
   }
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
-  let previous: Model | undefined;
-  return (model: Model, p: Projection, density: number) => {
-    if (model !== previous) {
+  let previous: SkyLight | undefined;
+  return (model: Model, p: Projection, density: number, sky: SkyLight) => {
+    if (sky !== previous) {
       const data = new Float32Array(7 * model.points.length);
       model.points.forEach(({ vector, magnitude, color }, i) => {
         data.set(vector, i * 7);
@@ -71,10 +73,11 @@ function pointRenderer(gl: WebGL2RenderingContext) {
         data[7*i+3] = (rgb >> 16) / 255;
         data[7*i+4] = ((rgb >> 8) & 255) / 255;
         data[7*i+5] = (rgb & 255) / 255;
-        data[7*i+6] = intensity(magnitude);
+        const visibility = transmission(sky, model.points[i]);
+        data[7*i+6] = visibility < .015 ? 0 : intensity(magnitude) * visibility;
       });
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-      previous = model;
+      previous = sky;
     }
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -102,13 +105,13 @@ export function starField(canvas: HTMLCanvasElement, redraw: () => void) {
     redraw();
   });
   canvas.addEventListener("webglcontextrestored", () => { start(); redraw(); });
-  return (model: Model, p: Projection, density: number, ctx: CanvasRenderingContext2D, marks: Mark[]) => {
-    if (draw) return draw(model, p, density);
+  return (model: Model, p: Projection, density: number, ctx: CanvasRenderingContext2D, marks: Mark[], sky: SkyLight) => {
+    if (draw) return draw(model, p, density, sky);
     for (const { x, y, light } of marks) {
       if (light.radius) continue;
       const flux = intensity(light.magnitude);
       ctx.fillStyle = light.color;
-      ctx.globalAlpha = Math.min(1, .18 + flux * 1.8);
+      ctx.globalAlpha = Math.min(1, .18 + flux * 1.8) * transmission(sky, light);
       ctx.beginPath();
       ctx.arc(x, y, .4 + flux * 1.65, 0, 2 * Math.PI);
       ctx.fill();

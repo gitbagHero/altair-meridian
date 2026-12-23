@@ -1,3 +1,4 @@
+import type { SkyLight } from "./daylight";
 import { dot, radians, type Projection, type Vector } from "./camera";
 import type { Light, Model } from "./sky-model";
 
@@ -13,7 +14,7 @@ export function discSample(ray: Vector, center: Vector, radius: number, light?: 
   return Math.max(0, Math.min(1, cosine));
 }
 
-function disc(ctx: CanvasRenderingContext2D, p: Projection, obj: Light, density: number, light?: Vector) {
+function disc(ctx: CanvasRenderingContext2D, p: Projection, obj: Light, density: number, light?: Vector, ambient = 0) {
   const radius = obj.radius!;
   if (obj.altitude < -radius / radians) return;
   const pos = p.project(obj.vector);
@@ -46,7 +47,7 @@ function disc(ctx: CanvasRenderingContext2D, p: Projection, obj: Light, density:
       pixels.data[offset] = brightness;
       pixels.data[offset+1] = brightness * .97;
       pixels.data[offset+2] = light ? brightness * .89 + 10 : 191;
-      pixels.data[offset+3] = 255;
+      pixels.data[offset+3] = 255 * (1 - ambient * (1 - Math.sqrt(value)));
     }
   }
   // Composite the silhouette without erasing the sky around it (or the other disc).
@@ -56,7 +57,12 @@ function disc(ctx: CanvasRenderingContext2D, p: Projection, obj: Light, density:
   tile.getContext("2d")!.putImageData(pixels, 0, 0);
   ctx.drawImage(tile, x0 / density, y0 / density, w / density, h / density);
 }
-export function paintDiscs(ctx: CanvasRenderingContext2D, p: Projection, model: Model, density: number) {
+export function paintDiscs(ctx: CanvasRenderingContext2D, p: Projection, model: Model, density: number, sky: SkyLight) {
   disc(ctx, p, model.sun, density);
-  disc(ctx, p, model.moon, density, model.lighting);
+  ctx.save();
+  if (sky.day > 0) {
+    ctx.globalAlpha = 1 - sky.day * .48;
+  }
+  disc(ctx, p, model.moon, density, model.lighting, sky.day);
+  ctx.restore();
 }

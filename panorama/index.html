@@ -22,6 +22,16 @@
           <div>Altair Meridian<small>全景星空 · 预览</small></div>
         </div>
         <div class="pickers">
+          <details id="environment">
+            <summary>天光</summary>
+            <div>
+              <strong id="phase"></strong>
+              <span id="sun-height"></span>
+              <label><input type="checkbox" id="atmosphere" checked /> 大气</label>
+              <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
+              <small>阶段按太阳几何高度划分。大气控制日间天光和低空衰减，曙暮光控制日出日落附近的渐变与余晖。</small>
+            </div>
+          </details>
           <select id="landscape" aria-label="示意地景" title="示意地景与实际地点无关">
             <option value="hills">低丘旷野</option>
             <option value="city">住宅街区</option>
@@ -66,6 +76,9 @@
             <option value="1">1 分钟/秒</option>
             <option value="10" selected>10 分钟/秒</option>
             <option value="60">1 小时/秒</option>
+            <option value="-1">倒放 1 分钟/秒</option>
+            <option value="-10">倒放 10 分钟/秒</option>
+            <option value="-60">倒放 1 小时/秒</option>
           </select>
           <span id="playback-date" role="timer"></span>
         </div>

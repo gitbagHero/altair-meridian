@@ -7,7 +7,8 @@ import { blocked, paintTerrain, sightLine, type Landscape } from "./terrain";
 import { fitCanvas, paintHorizon, paintCompass } from "./scene";
 import { describeTarget, targetById, type Target } from "../targets";
 import { resultTitle, searchTargets } from "../target-search";
-import { setupPlayback } from "../playback";
+import { panoramaClock } from "./clock";
+import { daylight, transmission, type SkyLight } from "./daylight";
 import { highlight, hit, locate } from "./selection";
 import { compassDirection, targetFacts } from "../target-position";
 import "./style.css";
@@ -25,7 +26,7 @@ const link = fromLink(window.location.hash);
 let site = link?.observation.site ?? beijing;
 date.value = link?.observation.date ?? dateAt(new Date(), site.timeZone);
 time.value = link?.observation.time ?? "21:00";
-const playback = setupPlayback(date, time, () => site.timeZone, render);
+const playback = panoramaClock(date, time, () => site.timeZone, render);
 if (link) playback.restore(new Date(link.observation.utc));
 
 function showNotice(text: string) {
@@ -37,6 +38,20 @@ const canvas = get<HTMLCanvasElement>("sky");
 const landscape = get<HTMLSelectElement>("landscape");
 const ground = () => landscape.value as Landscape;
 landscape.onchange = schedule;
+const atmosphere = get<HTMLInputElement>("atmosphere");
+const twilight = get<HTMLInputElement>("twilight");
+const environment = get<HTMLDetailsElement>("environment");
+document.addEventListener("pointerdown", event => {
+  if (!environment.contains(event.target as Node)) environment.open = false;
+});
+let sky: SkyLight | undefined;
+function illuminate() {
+  sky = model && daylight(model, { atmosphere: atmosphere.checked, twilight: twilight.checked });
+  get("phase").textContent = sky?.phase ?? "时刻无效";
+  get("sun-height").textContent = model ? "太阳高度 " + model.sun.altitude.toFixed(1) + "°" : "";
+  schedule();
+}
+atmosphere.onchange = twilight.onchange = illuminate;
 const grid = get("grid");
 const names = get("names");
 const field = get<HTMLCanvasElement>("lights");
@@ -105,6 +120,7 @@ get("dismiss").onclick = () => select();
 center.onclick = aim;
 track.onclick = () => { follow(!tracking); schedule(); };
 window.addEventListener("keydown", event => {
+  if (event.key === "Escape" && environment.open) { environment.open = false; return; }
   if (event.key === "Escape" && !event.isComposing && !(event.target instanceof HTMLInputElement)) select();
 });
 
@@ -120,7 +136,7 @@ function draw() {
   const ratio = fitCanvas(canvas);
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  paintHorizon(ctx, p, grid.getAttribute("aria-pressed") === "true");
+  paintHorizon(ctx, p, grid.getAttribute("aria-pressed") === "true", sky);
   fitCanvas(overlay);
   field.hidden = !model;
   if (model) fitCanvas(field);
@@ -130,20 +146,23 @@ function draw() {
   frame = undefined;
   const hidden = light && blocked(ground(), light);
   let visible;
-  if (model) {
-    const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light));
-    paintStars(model, p, ratio, top, marks);
-    paintDiscs(top, p, model, ratio);
+  const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
+  const illumination = sky;
+  if (model && illumination) {
+    const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light) && transmission(illumination, mark.light) >= .015);
+    paintStars(model, p, ratio, top, marks, illumination);
+    paintDiscs(top, p, model, ratio, illumination);
     frame = { p, marks };
     visible = hidden ? undefined : light && highlight(top, p, light);
     if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
   }
-  paintTerrain(top, p, ground());
+  paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
   if (selected) {
     get("status").textContent = !light ? "请先校正观测时间" :
       light.altitude < 0 ? (tracking ? "地平线以下 · 升起后恢复追踪" : "地平线以下") :
       hidden ? (tracking ? "被示意地景遮挡 · 追踪中" : "被示意地景遮挡") :
+      dim ? "天光过亮 · 仅标位置" :
       tracking ? "追踪中 · 转动视角可停止" : visible ? "固定朝向" : "视野外 · 点击居中定位";
   }
   const bearing = Number(view.azimuth.toFixed(1)) % 360;
@@ -161,6 +180,7 @@ function render() {
   schedule();
   const current = observe(site, date.value, time.value, playback.sync());
   model = current && skyModel(current);
+  illuminate();
   updateDetails();
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");

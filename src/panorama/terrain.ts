@@ -1,3 +1,4 @@
+import { blend } from "./daylight";
 import { paintResidences, roofAngle } from "./residences";
 import { direction, radians, type Aim, type Projection } from "./camera";
 
@@ -94,12 +95,12 @@ function hill(ctx: CanvasRenderingContext2D, p: Projection, table: Float32Array,
 }
 
 // A level meadow with a wandering trail, projected from an eye height of 1.6 m.
-function meadow(ctx: CanvasRenderingContext2D, p: Projection) {
+function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
   if (horizon >= p.height) return;
   const fill = ctx.createLinearGradient(0, horizon, 0, horizon + .52 * p.focal);
-  fill.addColorStop(0, "#101e24");
-  fill.addColorStop(1, "#050c12");
+  fill.addColorStop(0, blend([16,30,36], [107,128,75], light));
+  fill.addColorStop(1, blend([5,12,18], [62,86,42], light));
   ctx.fillStyle = fill;
   ctx.fillRect(0, horizon, p.width, p.height - horizon);
   const a = (150 - p.view.azimuth) * radians;
@@ -117,13 +118,14 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection) {
         horizon + p.focal * 1.6 / (cos * d));
     }
   }
-  ctx.fillStyle = "#383d4266";
+  ctx.fillStyle = blend([28,37,43], [181,162,117], light);
   ctx.fill(road);
   const rng = random(1701);
   for (let row = 0; row < 170; row++) {
-    const radius = 1 / (.015 + .9 * (row / 170) ** 2);
+
     ctx.beginPath();
     for (let j = 0; j < 480; j++) {
+      const radius = 1 / (.015 + .9 * ((row + 1.6 * rng()) / 170) ** 2);
       const angle = (j + rng()) * Math.PI / 240;
       const scale = rng();
       const d = Math.cos(angle + a) * radius * cos - 1.6 * sin;
@@ -136,21 +138,23 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection) {
       ctx.moveTo(x, y);
       ctx.lineTo(x + h * Math.sin(angle * 1241) * .45, y - h);
     }
-    ctx.strokeStyle = row % 3 ? "#090f1580" : "#4a615831";
+    ctx.strokeStyle = row % 3 ? "#0b171a38" : blend([74,97,88], [222,224,143], light);
+    ctx.globalAlpha = row % 3 ? 1 : .23;
     ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 }
 
-export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape) {
+export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape, light: number) {
   if (scene === "none" || sightLine(p, 0, p.height).altitude > (scene === "city" ? 15 : 6)) return;
   if (scene === "city") {
-    hill(ctx, p, street, "#132337");
+    hill(ctx, p, street, blend([19,35,55], [96,123,137], light));
     const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
     if (horizon < p.height) {
       const floor = ctx.createLinearGradient(0, horizon, 0, horizon + p.focal * .45);
-      floor.addColorStop(0, "#243244");
-      floor.addColorStop(.24, "#17212e");
-      floor.addColorStop(1, "#080f1a");
+      floor.addColorStop(0, blend([36,50,68], [153,159,163], light));
+      floor.addColorStop(.24, blend([23,33,46], [140,145,147], light));
+      floor.addColorStop(1, blend([8,15,26], [109,117,125], light));
       ctx.fillStyle = floor;
       ctx.fillRect(0, horizon, p.width, p.height - horizon);
       // Paving joints on the horizontal plaza.
@@ -170,17 +174,17 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
       ctx.strokeStyle = "#02081350";
       ctx.stroke();
     }
-    paintResidences(ctx, p);
+    paintResidences(ctx, p, light);
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, p.width, horizon + p.focal * .033);
     ctx.clip();
-    hill(ctx, p, hedge, "#09151b");
+    hill(ctx, p, hedge, blend([9,21,27], [48,79,57], light));
     ctx.restore();
     return;
   }
-  hill(ctx, p, distant, "#162b3e");
-  hill(ctx, p, near, "#0e2030");
-  hill(ctx, p, grove, "#08141e");
-  meadow(ctx, p);
+  hill(ctx, p, distant, blend([22,43,62], [107,136,150], light));
+  hill(ctx, p, near, blend([14,32,48], [77,108,109], light));
+  hill(ctx, p, grove, blend([8,20,30], [44,74,63], light));
+  meadow(ctx, p, light);
 }

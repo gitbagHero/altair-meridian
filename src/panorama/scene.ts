@@ -1,3 +1,5 @@
+import { paintSky } from "./background";
+import type { SkyLight } from "./daylight";
 import { direction, radians, type Projection } from "./camera";
 import { compassDirection } from "../target-position";
 
@@ -11,15 +13,11 @@ export function fitCanvas(canvas: HTMLCanvasElement) {
   return ratio;
 }
 
-export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid: boolean) {
+export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid: boolean, light?: SkyLight) {
   const { width, height, view, project } = p;
   const horizon = height / 2 + p.focal * Math.tan(view.altitude * radians);
-  const sky = ctx.createLinearGradient(0, 0, 0, Math.min(height * 2, horizon));
-  sky.addColorStop(0, "#030814");
-  sky.addColorStop(.7, "#0b192e");
-  sky.addColorStop(1, "#19344d");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, width, Math.min(horizon, height));
+  if (light) paintSky(ctx, p, light);
+  else ctx.clearRect(0, 0, width, height);
   if (grid) {
     ctx.save();
     ctx.beginPath();
