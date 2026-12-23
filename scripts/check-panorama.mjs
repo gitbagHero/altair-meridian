@@ -388,8 +388,28 @@ try {
   await el("#moonlight").uncheck();
   await settle();
   assert.ok(await brightness() < moonlit);
+  await el("#moonlight").check();
+  await el("#environment summary").click();
   await el("#time").fill("12:00");
   assert.ok(await el("#credit").isHidden());
+  await el("#learn").click();
+  await settle();
+  assert.equal(await el("#course-list button:enabled").count(),0);
+  await el("#time").fill("21:00");
+  await el("#date").fill("2026-08-15");
+  await settle();
+  assert.equal(await el("#course-list button").first().getAttribute("data-course"),"summer");
+  assert.ok(await el('[data-course="cross"]').isDisabled());
+  await el('[data-course="summer"]').click();
+  assert.match(await el("#lesson-goal").innerText(), /河鼓二/);
+  await el("#guide").click();
+  await settle();
+  assert.match(await el("#angles").innerText(), /140.7°/);
+  await chooseCity("Sydney");
+  await el("#date").fill("2026-04-15");
+  await settle();
+  assert.equal(await el("#course-list button").first().getAttribute("data-course"),"cross");
+  await el("#exit-lessons").click();
   const fallback = await browser.newPage();
   await fallback.route("**/*eso0932a*.jpg", route => route.abort());
   await fallback.addInitScript(() => {

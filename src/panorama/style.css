@@ -188,3 +188,29 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #disc { bottom: 160px; }
   #mini { width: 135px; }
 }
+
+#learn { position: absolute; right: 194px; top: 84px; color: var(--gold); font-size: 13px; }
+#learn[aria-expanded=true], main:has(#conditions:not([hidden])) #learn { visibility: hidden; }
+#lessons {
+  position: absolute; right: 26px; top: 137px; z-index: 1;
+  background: #091524f7; border-radius: 16px; border: var(--line);
+  width: min(305px,90vw); max-height: calc(100% - 243px); overflow: auto;
+  padding: 17px; font-size: 13px; font-variant-numeric: tabular-nums;
+}
+#exit-lessons { float: right; margin: -9px; background: none; border: none; font-size: 19px; }
+#lessons p, #course-list span { color: var(--muted); }
+#lessons h2 { font-size: 18px; }
+#course-list { display: grid; gap: 8px; }
+#course-list button { text-align: left; background: #101f32; }
+#course-list button:hover:enabled { border-color: var(--gold); }
+#course-list span { display: block; margin-top: 4px; font-size: 12px; }
+#course-list button:first-child:enabled strong, #lessons summary { color: var(--gold); }
+#back-courses { border: none; padding: 0; margin-bottom: 12px; color: var(--muted); }
+#lesson-goal { display: block; }
+#guide { margin: 12px 0; }
+#roster { border-top: var(--line); padding-top: 10px; line-height: 2; }
+#lessons summary { cursor: pointer; }
+#members .unavailable { color: #96a3b3; }
+main:has(#lessons:not([hidden])) nav { visibility: hidden; }
+@media (max-width:960px) { #learn { top: 70px; right: 180px; } #lessons { right: 16px; } }
+@media (max-width:620px) { #learn { top:110px; right:174px; } #lessons { top:155px; max-height:calc(100% - 310px); } }

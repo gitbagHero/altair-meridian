@@ -1,3 +1,4 @@
+import { lessonPanel } from "./lesson-panel";
 import { discMap } from "./disc-map";
 import { practice } from "./practice";
 import { transmission, simulate, recognition, threshold } from "./visibility";
@@ -116,6 +117,7 @@ const paintMap = discMap(schedule, aim => {
 }, star => select(star.target,true));
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
+const updateLessons = lessonPanel(playback.pause,schedule,star=>select(star.target,true));
 get("calibrate").onclick = () => {
   if (!model || !sky) return;
   playback.pause();
@@ -213,6 +215,7 @@ function draw() {
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
   paintMap(p,ground(),model,sky,light);
+  updateLessons(model,sky,ground());
   if (selected) {
     get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :

@@ -50,6 +50,23 @@
           </div>
         </div>
       </header>
+      <button id="learn" aria-controls="lessons" aria-expanded="false">裸眼寻星</button>
+      <section id="lessons" aria-label="裸眼寻星" hidden>
+        <button id="exit-lessons" aria-label="退出寻星">×</button>
+        <div id="courses">
+          <h2>裸眼寻星</h2>
+          <p id="recommend"></p>
+          <div id="course-list"></div>
+        </div>
+        <div id="lesson-card" hidden>
+          <button id="back-courses">‹ 换组</button>
+          <h2 id="lesson-title"></h2>
+          <p id="lesson-cue"></p>
+          <strong id="lesson-goal"></strong>
+          <button id="guide">定位目标</button>
+          <details id="roster"><summary>查看各星条件</summary><div id="members"></div></details>
+        </div>
+      </section>
       <button id="quality" aria-controls="conditions" aria-expanded="false">夜空亮度 · 自动</button>
       <section id="conditions" aria-label="夜空亮度" hidden>
         <button id="close-conditions" aria-label="收起夜空亮度">×</button>
