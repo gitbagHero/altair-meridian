@@ -1,6 +1,7 @@
+import { paintResidences, roofAngle } from "./residences";
 import { direction, radians, type Aim, type Projection } from "./camera";
 
-export type Landscape = "none" | "hills";
+export type Landscape = "none" | "hills" | "city";
 const samples = 360 * 50;
 
 function ring(fn: (az: number) => number) {
@@ -53,9 +54,18 @@ for (let group = 0; group < 80; group++) {
     }
   }
 }
+const street = ring(az => .34 + .18 * Math.cos(az * radians * 33) + rand() * .12);
+const hedge = ring(az => {
+  const offset = (az + 30) % 90;
+  const tree = [7, 10, 15, 23, 25, 44, 52, 53, 72, 79, 83]
+    .reduce((h, at) => Math.max(h, Math.max(0, 1 - ((offset - at) / 1.8) ** 2) ** .45 * (1.7 + Math.sin(at))), 0);
+  return Math.min(1, Math.max(0, Math.min(offset - 4, 86 - offset))) *
+    (.16 + .24 * rand() + tree * (.82 + .18 * rand()));
+});
 const skyline = distant.map((v, i) => Math.max(v, near[i], grove[i]));
 
 export function obstruction(scene: Landscape, az: number) {
+  if (scene === "city") return Math.max(roofAngle(az), height(street, az), height(hedge, az));
   return scene === "none" ? 0 : height(skyline, az);
 }
 export function blocked(scene: Landscape, aim: Aim) {
@@ -132,7 +142,43 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection) {
 }
 
 export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape) {
-  if (scene === "none" || p.view.altitude - p.view.fov / 2 > 6) return;
+  if (scene === "none" || sightLine(p, 0, p.height).altitude > (scene === "city" ? 15 : 6)) return;
+  if (scene === "city") {
+    hill(ctx, p, street, "#132337");
+    const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
+    if (horizon < p.height) {
+      const floor = ctx.createLinearGradient(0, horizon, 0, horizon + p.focal * .45);
+      floor.addColorStop(0, "#243244");
+      floor.addColorStop(.24, "#17212e");
+      floor.addColorStop(1, "#080f1a");
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, horizon, p.width, p.height - horizon);
+      // Paving joints on the horizontal plaza.
+      ctx.beginPath();
+      for (let line = -30; line <= 30; line++) {
+        for (const axis of [0,1]) {
+          let started = false;
+          for (let i = -30; i <= 30; i++) {
+            const pt = p.project(axis ? [line*2, i*2, -1.6] : [i*2, line*2, -1.6]);
+            if (!pt) { started = false; continue; }
+            if (!started) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+            started = true;
+          }
+        }
+      }
+      ctx.strokeStyle = "#02081350";
+      ctx.stroke();
+    }
+    paintResidences(ctx, p);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, p.width, horizon + p.focal * .033);
+    ctx.clip();
+    hill(ctx, p, hedge, "#09151b");
+    ctx.restore();
+    return;
+  }
   hill(ctx, p, distant, "#162b3e");
   hill(ctx, p, near, "#0e2030");
   hill(ctx, p, grove, "#08141e");

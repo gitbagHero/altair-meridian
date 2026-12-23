@@ -22,3 +22,18 @@ it("uses the same line for projection, click and target obstruction", () => {
   }
   expect(blocked("none", {azimuth: 30, altitude: -.01})).toBe(true);
 });
+
+it("bounds the entire residential skyline and leaves streets and narrow gaps open", () => {
+  const heights = Array.from({length: 36000}, (_, i) => obstruction("city", i / 100));
+  expect(Math.max(...heights)).toBeLessThan(15);
+  expect(Math.max(...heights)).toBeGreaterThan(13);
+  expect(heights.filter(v => v >= 7).length).toBeGreaterThan(23000);
+  for (const az of [60, 150, 240, 330]) {
+    expect(obstruction("city", az)).toBeLessThan(1);
+    expect(obstruction("city", az + 69.75)).toBeLessThan(3);
+    expect(obstruction("city", az + 68.99)).toBeGreaterThan(7);
+    expect(obstruction("city", az + 70.51)).toBeGreaterThan(7);
+  }
+  expect(obstruction("city", 360)).toBe(heights[0]);
+  expect(obstruction("city", -1)).toBe(heights.at(-100));
+});
