@@ -127,3 +127,27 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #targets { left: -40px; }
   #environment > div { left: -36px; }
 }
+
+#quality, #conditions { position: absolute; top: 84px; right: 30px; }
+#quality { color: var(--gold); font-size: 13px; }
+#conditions {
+  z-index: 2; width: min(334px, 94vw); max-height: calc(100% - 192px); overflow-y: auto;
+  border-radius: 16px; background: #091524f7; border: var(--line); padding: 16px 18px;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+#conditions strong, #conditions small { display: block; margin: 5px 0; overflow-wrap: anywhere; }
+#conditions small { font-size: 12px; color: var(--muted); }
+#conditions button { padding: 6px 9px; margin: 4px 0; }
+#conditions #close-conditions { margin: -7px; float: right; font-size: 20px; border: none; }
+#conditions summary { padding: 10px 0; cursor: pointer; color: var(--gold); }
+#conditions details { margin-top: 9px; border-top: var(--line); }
+#conditions :is(select,input:not([type=checkbox])) { width: 100%; margin: 4px 0 9px; padding: 7px; }
+#conditions #apply-reading { width: 100%; color: #091524; background: var(--gold); margin: 10px 0; }
+#conditions #quality-message { color: var(--gold); }
+@media (max-width: 960px) {
+  #quality, #conditions { right: 16px; top: 70px; }
+}
+@media (max-width: 620px) {
+  #quality, #conditions { right: 10px; top: 110px; }
+  #conditions { max-height: calc(100% - 260px); }
+}

@@ -1,3 +1,4 @@
+import { conditions } from "./conditions";
 import { loadGalaxy, type Galaxy } from "./galaxy";
 import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model";
 import { starField } from "./star-field";
@@ -86,6 +87,8 @@ const camera = bindCamera(canvas, action => {
 }, (x, y) => {
   if (frame) select(blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks, frame.p, x, y));
 });
+
+const quality = conditions(camera.current, illuminate, playback.pause);
 
 function follow(on: boolean) {
   tracking = on;
@@ -195,6 +198,7 @@ function render() {
   schedule();
   const current = observe(site, date.value, time.value, playback.sync());
   model = current && skyModel(current);
+  quality.update(site, model?.instant);
   illuminate();
   updateDetails();
   get("site").textContent = site.name;

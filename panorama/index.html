@@ -50,6 +50,39 @@
           </div>
         </div>
       </header>
+      <button id="quality" aria-controls="conditions" aria-expanded="false">夜空亮度 · 自动</button>
+      <section id="conditions" aria-label="夜空亮度" hidden>
+        <button id="close-conditions" aria-label="收起夜空亮度">×</button>
+        <h2>夜空亮度</h2>
+        <small id="quality-site"></small>
+        <strong id="quality-value"></strong>
+        <small id="reading-info"></small>
+        <button id="automatic" hidden>恢复自动</button>
+        <button id="reuse" hidden>沿用作假设</button>
+        <details id="manual">
+          <summary>输入当地条件</summary>
+          <form id="reading">
+            <select id="method" aria-label="输入类型">
+              <option value="sqm">天空亮度计 SQM / SQM-L</option>
+              <option value="nelm">肉眼极限星等 NELM</option>
+              <option value="bortle">波特尔等级</option>
+              <option value="preset">教学预设</option>
+            </select>
+            <label id="numbers"><span id="units"></span><input id="raw" maxlength="110" autocomplete="off" /></label>
+            <label id="preset-row">示例环境<select id="preset"><option value="1">城区</option><option value="2">郊区</option><option value="3">暗夜</option></select></label>
+            <div id="measurement">
+              <label>测量当地时间 · 前后 1 小时有效<input id="measured" type="datetime-local" /></label>
+              <label>测量方向<select id="direction"><option value="zenith">天顶</option><option value="view">当前视野中心</option></select></label>
+              <input id="notes" aria-label="测量备注" placeholder="月光、云量、附近灯光（选填）" maxlength="80" />
+            </div>
+            <label><input type="checkbox" id="remember" /> 保存在本机，按地点手动恢复</label>
+            <button id="apply-reading">应用条件</button>
+          </form>
+          <button id="restore-reading">读取本机记录</button>
+          <button id="forget">清除记录</button>
+        </details>
+        <small id="quality-message" role="status"></small>
+      </section>
       <aside id="details" hidden aria-labelledby="target-name">
         <button id="dismiss" aria-label="取消选择" title="取消选择 (Esc)">×</button>
         <h2 id="target-name"></h2>

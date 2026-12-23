@@ -73,5 +73,5 @@ export function panoramaClock(date: HTMLInputElement, time: HTMLInputElement, zo
     control.addEventListener("input", manual, true);
     control.addEventListener("focus", pause);
   }
-  return { manual, sync, restore };
+  return { manual, sync, restore, pause };
 }
