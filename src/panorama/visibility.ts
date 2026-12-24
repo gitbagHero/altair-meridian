@@ -1,6 +1,6 @@
 import type { Site } from "../favorites";
 import { direction, type Vector } from "./camera";
-import { daylight, moonHaze, smooth, type SkyLight } from "./daylight";
+import { artificialAt, daylight, moonHaze, smooth, type SkyLight } from "./daylight";
 import type { Reading } from "./reading";
 import { skyModel, type Light } from "./sky-model";
 import { observe } from "./observer";
@@ -13,7 +13,7 @@ export const sqmOf = (radiance: number) => 22 - 2.5 * Math.log10(Math.max(.01, r
 export const nakedLimit = (sqm: number) => 7.93 - 5 * Math.log10(1 + 10 ** (4.316 - sqm / 5));
 
 export function total(sky: SkyLight, ray: Vector) {
-  return Math.max(.01, 1 + sky.artificial + sky.solar + 26 * moonHaze(sky, ray));
+  return Math.max(.01, 1 + artificialAt(sky,ray) + sky.solar + 26 * moonHaze(sky, ray));
 }
 export function threshold(sky: SkyLight, ray: Vector) {
   const loss = sky.atmosphere ? .85 * (1 - smooth(0, .55, ray[2])) : 0;

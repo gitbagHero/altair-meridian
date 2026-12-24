@@ -1,3 +1,4 @@
+import { glowPanel } from "./glow";
 import { localScene } from "./local-scene";
 import { splitView } from "./split";
 import { connectChart } from "./return";
@@ -82,10 +83,13 @@ function illuminate() {
       sky.bias += offset;
       sky.known = true;
     }
+    const unknown=!sky.known;
+    directional.update(sky,site,model!.instant,demo || comparing);
+    quality.setDirectional(!!sky.glow,!!sky.glow && unknown);
     const limit = threshold(sky,[0,0,1]);
     get("limit").textContent = demo ? "演示画面 · 部分自然光效已关闭" : !sky.known ? "条件未知 · 以假设暗夜演示" :
       limit < -1.5 ? "日间天光过亮" : "估计天顶极限约 " + limit.toFixed(1) + " 等" + (limit > 6.5 ? " · 暗星表至约 6.5 等" : "");
-  } else get("limit").textContent = "";
+  } else { quality.setDirectional(false,false); directional.invalid(); get("limit").textContent = ""; }
   moonlight.disabled = !atmosphere.checked;
   get("credit").hidden = !sky?.milkyWay;
   get("phase").textContent = sky?.phase ?? "时刻无效";
@@ -129,6 +133,7 @@ const paintMap = discMap(schedule,steer,star => {
 });
 const quality = conditions(camera.current, illuminate, playback.pause, chooseSite);
 
+const directional = glowPanel(illuminate,steer);
 const lessons = lessonPanel(playback.pause,schedule,(aim,fov)=>{
   select();
   camera.aim(aim,fov);

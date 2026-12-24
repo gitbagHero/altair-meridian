@@ -160,6 +160,24 @@
         </div>
         <small id="personal" role="status"></small>
         <button id="undo-calibration" hidden>撤销校准</button>
+        <details id="directions">
+          <summary>分方向光污染</summary>
+          <small>先设置实测地点和时刻。在相同仰角测至少两个方向的 SQM 总亮度（mag/arcsec²）。空缺方向按相邻读数估算。</small>
+          <label>测量仰角（10°–45°）<input id="glow-alt" type="number" min="10" max="45" value="20"></label>
+          <div class="readings">
+            <label>北 · 0°<input type="number" step=".01" id="glow-0" placeholder="例如 18.2"></label>
+            <label>东 · 90°<input type="number" step=".01" id="glow-1"></label>
+            <label>南 · 180°<input type="number" step=".01" id="glow-2" placeholder="例如 21.3"></label>
+            <label>西 · 270°<input type="number" step=".01" id="glow-3"></label>
+          </div>
+          <button id="apply-glow">应用方向读数</button>
+          <button id="clear-glow" hidden>清除</button>
+          <small id="glow-error" role="alert"></small>
+          <div id="glow-results" hidden>
+            <small id="glow-state"></small>
+            <div class="readings" id="limits"></div>
+          </div>
+        </details>
         <details id="source">
           <summary>自动来源与定位</summary>
           <div id="auto-result"></div>

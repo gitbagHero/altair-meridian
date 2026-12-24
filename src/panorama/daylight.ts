@@ -2,7 +2,8 @@ import { galacticBasis, sampleGalaxy, type Galaxy } from "./galaxy";
 import { dot, radians, type Vector } from "./camera";
 import type { Model } from "./sky-model";
 
-export type Options = { atmosphere: boolean; twilight: boolean; moonlight?: boolean; galaxy?: Galaxy };
+export type Glow = {up:number; levels:number[]};
+export type Options = { glow?:Glow; atmosphere: boolean; twilight: boolean; moonlight?: boolean; galaxy?: Galaxy };
 export function smooth(low: number, high: number, x: number) {
   const t = Math.min(1, Math.max(0, (x - low) / (high - low)));
   return t*t*(3 - 2*t);
@@ -35,6 +36,17 @@ export function moonHaze(sky: SkyLight, ray: Vector) {
   return sky.moonPower * (.2 + .6 / (1 + distance * 9) + 1.4 / (1 + distance * 380));
 }
 
+// Interpolate cardinal measurements in linear brightness. The directional
+// component fades smoothly above the measurement ring and vanishes at zenith.
+export function artificialAt(sky:SkyLight,[east,north,up]:Vector) {
+  if (!sky.glow) return sky.artificial;
+  const {levels,up:level} = sky.glow;
+  const horizontal = east*east+north*north;
+  if (horizontal<1e-10) return sky.artificial;
+  const local = (levels[east>0?1:3]*east*east+levels[north>0?0:2]*north*north)/horizontal;
+  return local+(sky.artificial-local)*smooth(level,1,up);
+}
+
 // Sample a view ray, with the broad sunset lobe and the narrower solar aureole
 // both centred on the topocentric direction of the Sun.
 export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, i: number) {
@@ -47,7 +59,7 @@ export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, 
   const halo = (day * .8 + dusk * smooth(-.06, .01, sun[2])) / (1 + sep * 410);
   const night = atmosphere ? horizon : 0;
   const moon = moonHaze(sky, ray);
-  const excess = Math.max(0, sky.artificial);
+  const excess = Math.max(0, artificialAt(sky,ray));
   const glowLevel = Math.log10(1 + excess) * (1 - day) * (1 - dusk) * (.7 + .65*horizon);
   const band = sky.basis && sky.galaxy && up > 0
     ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)

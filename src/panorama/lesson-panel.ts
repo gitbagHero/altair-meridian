@@ -39,7 +39,7 @@ export function lessonPanel(pause:()=>void, schedule:()=>void, move:Parameters<t
   function update(model:Model|undefined, sky:SkyLight|undefined, scene:Landscape) {
     if (panel.hidden) return;
     // Loading the Milky Way texture asynchronously does not change the lesson.
-    const key = sky ? [sky.atmosphere,sky.twilight,sky.moonlight,sky.artificial,sky.bias,sky.known].join("/") : "";
+    const key = sky ? [sky.atmosphere,sky.twilight,sky.moonlight,sky.artificial,sky.bias,sky.known,sky.glow?.levels,sky.glow?.up].join("/") : "";
     if (last===model && scene===landscape && conditions===key) return;
     last = model; landscape = scene; conditions = key;
     menuMode();

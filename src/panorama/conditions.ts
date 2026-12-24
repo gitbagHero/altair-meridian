@@ -19,7 +19,7 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
   let site: Site, now: Date | undefined;
   let manual: Reading | undefined;
   let assume = false;
-  let comparing = false;
+  let comparing = false, directional = false, estimated = false;
   let personal: { timestamp: number; offset: number; label: string } | undefined;
   const compare = get<HTMLButtonElement>("darker");
   const undo = get("undo-calibration");
@@ -99,6 +99,10 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     get("quality-site").textContent = site.name + " · " + site.timeZone;
     get("quality-value").textContent = current ? describe(current) : auto.label + (ready ? "" : " · 可手动输入");
     if (comparing) get("quality-value").textContent = hypothetical ? "假设暗夜 · 暂停本地覆盖" : "较暗天空 · 仅降低人工天光";
+    if (directional && !comparing) {
+      button.textContent="夜空亮度 · 分方向";
+      if (estimated) get("quality-value").textContent="天顶缺测 · 用各方向均值估算";
+    }
     const expired = manual && now && !validAt(manual,site,now);
     get("reuse").hidden = !expired || assume;
     get("automatic").hidden = !manual;
@@ -178,6 +182,11 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
   };
   return {
     compare: () => comparing,
+    setDirectional(on:boolean,average:boolean) {
+      if (on===directional && average===estimated) return;
+      directional=on; estimated=average;
+      show();
+    },
     calibrated,
     setOffset(offset:number, label:string) {
       if (!now) return;
