@@ -274,9 +274,9 @@ function draw() {
   const illumination = sky;
   if (model && illumination) {
     const showGuides = get("lessons").hidden;
-    if (showGuides && constellationLines.getAttribute("aria-pressed") === "true")
-      drawConstellationLines(ctx,p,model);
     const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light) && transmission(illumination, mark.light) >= .015);
+    if (showGuides && constellationLines.getAttribute("aria-pressed") === "true")
+      drawConstellationLines(ctx,p,model,marks,illumination,ratio);
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
     frame = { p, marks };

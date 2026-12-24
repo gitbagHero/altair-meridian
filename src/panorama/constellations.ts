@@ -1,7 +1,9 @@
 import sky from "../data/sky.json";
 import { dot, type Projection, type Vector } from "./camera";
 import type { Label } from "./labels";
-import type { Light, Mark, Model } from "./sky-model";
+import { intensity, type Light, type Mark, type Model } from "./sky-model";
+import type { SkyLight } from "./daylight";
+import { transmission } from "./visibility";
 import { blocked, sightLine, type Landscape } from "./terrain";
 
 // Resolve catalogue HIP identifiers once per observing instant, independently of
@@ -42,11 +44,44 @@ export function segment(p: Projection, a: Vector, b: Vector) {
   return {from:point(start),to:point(end)};
 }
 
-export function drawConstellationLines(ctx: CanvasRenderingContext2D, p: Projection, model: Model) {
+// The same brightness curve as the option B preview. Radii are in CSS pixels.
+export function starGap(power: number) {
+  return {
+    radius: 8 * Math.min(1.55,.8 + power*.9),
+    opacity: Math.max(0,Math.min(1,(power-.075)/.08)),
+  };
+}
+
+function feather() {
+  const stamp = document.createElement("canvas");
+  stamp.width = stamp.height = 96;
+  const ctx = stamp.getContext("2d")!;
+  const gradient = ctx.createRadialGradient(48,48,48*.65/1.35,48,48,48);
+  gradient.addColorStop(0,"#000");
+  gradient.addColorStop(1,"transparent");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,96,96);
+  return stamp;
+}
+
+let layer: HTMLCanvasElement | undefined, stamp: HTMLCanvasElement | undefined;
+export function drawConstellationLines(background: CanvasRenderingContext2D, p: Projection, model: Model,
+    marks: Mark[], sky: SkyLight, ratio: number) {
   const stars = members(model);
+  // Erase only the guides, never the sky, illustration, or the actual stars.
+  const canvas = layer ??= document.createElement("canvas");
+  const mask = stamp ??= feather();
+  const {width,height} = background.canvas;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const ctx = canvas.getContext("2d")!;
   ctx.save();
-  ctx.strokeStyle = "rgba(134, 196, 242, .58)";
-  ctx.lineWidth = 1.15;
+  ctx.clearRect(0,0,width,height);
+  ctx.scale(ratio,ratio);
+  ctx.strokeStyle = "rgba(134, 196, 242, .44)";
+  ctx.lineWidth = .9;
   ctx.beginPath();
   for (const group of groups) for (const [a,b] of group.paths) {
     const line = segment(p,stars.get(a)!.vector,stars.get(b)!.vector);
@@ -55,7 +90,20 @@ export function drawConstellationLines(ctx: CanvasRenderingContext2D, p: Project
     ctx.lineTo(line.to.x,line.to.y);
   }
   ctx.stroke();
+  ctx.globalCompositeOperation = "destination-out";
+  for (const {x,y,light} of marks) {
+    if (light.target.kind !== "star") continue;
+    const {radius,opacity} = starGap(intensity(light.magnitude)*transmission(sky,light));
+    if (!opacity) continue;
+    const size = radius*1.35;
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(mask,x-size,y-size,2*size,2*size);
+  }
   ctx.restore();
+  background.save();
+  background.resetTransform();
+  background.drawImage(canvas,0,0);
+  background.restore();
 }
 
 export function constellationCenters(p: Projection, model: Model, scene: Landscape) {

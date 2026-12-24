@@ -1,7 +1,7 @@
 import { expect,it } from "vitest";
 import sky from "../data/sky.json";
 import { camera, direction, home, perspective } from "./camera";
-import { constellationCenters, segment } from "./constellations";
+import { constellationCenters, segment, starGap } from "./constellations";
 import { beijing,observe } from "./observer";
 import { skyModel } from "./sky-model";
 import { searchCities } from "../cities";
@@ -43,4 +43,11 @@ it("anchors labels to unobstructed members in both hemispheres",()=>{
   const cross=south.lights.find(l=>l.target.id==="star:60718")!;
   const view=perspective(camera(cross.azimuth,cross.altitude,45),1024,720);
   expect(constellationCenters(view,south,"hills").map(c=>c.name)).toContain("南十字座");
+});
+
+it("uses option B with an 8 px base, feathered faint stars and a bounded bright halo",()=>{
+  expect(starGap(.2/.9)).toEqual({radius:8,opacity:1});
+  expect(starGap(.04).opacity).toBe(0);
+  expect(starGap(.115).opacity).toBeCloseTo(.5);
+  expect(starGap(1.2)).toEqual({radius:12.4,opacity:1});
 });

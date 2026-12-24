@@ -113,7 +113,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P26a.*2026-12-24/);
+  assert.match(await el("#credits").textContent(), /P26b.*2026-12-25/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -226,6 +226,31 @@ try {
   await settle();
   const withLines = await background();
   assert.ok(withLines !== noLines);
+  // The line layer changes the neighbourhood but leaves Sirius itself unaltered.
+  const linePixels = await sky.evaluate(async (c,before)=>{
+    const old = new Image();
+    old.src = before;
+    await old.decode();
+    const copy = document.createElement("canvas");
+    copy.width = c.width; copy.height = c.height;
+    const original = copy.getContext("2d");
+    original.drawImage(old,0,0);
+    const mark = document.querySelector("#overlay").labels["天狼"];
+    const x = Math.round(mark.x-9), y = Math.round(mark.y+7);
+    const pixels = ctx=>ctx.getImageData(x-28,y-28,57,57).data;
+    const a = pixels(original), b = pixels(c.getContext("2d"));
+    let center=0,outer=0;
+    for(let i=0;i<a.length;i+=4) {
+      const r=Math.hypot(i/4%57-28,Math.floor(i/4/57)-28);
+      if(Math.abs(a[i+2]-b[i+2])>2) {
+        if (r<6) center++;
+        if (r>17) outer++;
+      }
+    }
+    return {center,outer};
+  },noLines);
+  assert.equal(linePixels.center,0);
+  assert.ok(linePixels.outer>0);
   assert.deepEqual(await drawnNames(),[]);
   await namesButton.click();
   await settle();
