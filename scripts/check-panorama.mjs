@@ -95,6 +95,11 @@ try {
   assert.ok(!requests.some(src=>src.includes("/panorama/")));
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
+    const clear = proto.clearRect;
+    proto.clearRect = function(...args) {
+      if (this.canvas.id === "overlay") this.canvas.labels = {};
+      return clear.apply(this,args);
+    };
     const write = proto.fillText;
     proto.fillText = function(text, x, y, ...args) {
       if (this.canvas.id === "overlay") {
@@ -108,7 +113,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P26.*2026-12-24/);
+  assert.match(await el("#credits").textContent(), /P26a.*2026-12-24/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -210,7 +215,31 @@ try {
   assert.match(await el("#field").innerText(), /76.0°/);
   const overlay = el("#overlay");
   assert.ok(await overlay.evaluate(c => c.labels?.["天狼"]));
+  const linesButton = el("#constellation-lines"), namesButton = el("#constellation-names");
+  const drawnNames = () => overlay.evaluate(c=>Object.keys(c.labels).filter(name=>name.endsWith("座")));
+  const background = () => sky.evaluate(c=>c.toDataURL());
+  const noLines = await background();
+  assert.equal(await linesButton.getAttribute("aria-pressed"),"false");
+  assert.equal(await namesButton.getAttribute("aria-pressed"),"false");
+  assert.deepEqual(await drawnNames(),[]);
+  await linesButton.click();
+  await settle();
+  const withLines = await background();
+  assert.ok(withLines !== noLines);
+  assert.deepEqual(await drawnNames(),[]);
+  await namesButton.click();
+  await settle();
+  assert.ok((await drawnNames()).includes("猎户座"));
+  assert.ok(await background() === withLines);
+  await linesButton.click();
   await el("#names").click();
+  await settle();
+  assert.ok(await background() === noLines);
+  assert.ok((await drawnNames()).includes("猎户座"));
+  assert.ok(await overlay.evaluate(c=>!c.labels["天狼"]));
+  await namesButton.click();
+  await settle();
+  assert.deepEqual(await drawnNames(),[]);
   await el("#time").fill("12:00");
   await settle();
   const sunPixels = await overlay.evaluate(c => {
@@ -584,6 +613,8 @@ try {
   await el("#environment summary").click();
   await el("#time").fill("12:00");
   assert.ok(await el("#credit").isHidden());
+  await linesButton.click();
+  await namesButton.click();
   await el("#learn").click();
   await settle();
   assert.equal(await el("#course-list button:enabled").count(),0);
@@ -606,6 +637,7 @@ try {
   assert.ok(await el("#lesson-goal").isHidden());
   await el("#test-me").click();
   await settle();
+  assert.deepEqual(await drawnNames(),[]);
   assert.ok(await el("#search").isDisabled());
   assert.ok(await el("#roster").isHidden() && await el("#details").isHidden());
   assert.doesNotMatch(await el("#lesson-card").innerText(), /°/);
@@ -654,6 +686,12 @@ try {
   assert.deepEqual(await scores(0),expanded);
   assert.deepEqual(await scores(1),collapsed);
   await el("#exit-lessons").click();
+  await settle();
+  assert.equal(await linesButton.getAttribute("aria-pressed"),"true");
+  assert.equal(await namesButton.getAttribute("aria-pressed"),"true");
+  assert.ok((await drawnNames()).length);
+  await linesButton.click();
+  await namesButton.click();
   await el("#quality").click();
   await el("#automatic").click();
   // Each input path must feed course selection under both fixed landscapes.

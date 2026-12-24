@@ -55,7 +55,7 @@
             <ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-34 22 22)"/>
             <path fill="currentColor" stroke="none" d="M22 1l2 18 10 3-10 2-2 18-2-18-10-2 10-3z"/>
           </svg>
-          <div>Altair Meridian<small>全景星空 · P26</small></div>
+          <div>Altair Meridian<small>全景星空 · P26a</small></div>
         </div>
         <div class="chart-links">
           <a id="back-chart" href="../">打开星图</a>
@@ -71,7 +71,7 @@
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
               <label><input type="checkbox" id="galaxy" checked /> 银河</label>
               <label><input type="checkbox" id="moonlight" checked /> 月光</label>
-              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P26 · 2026-12-24 · 数据与署名 ↗</a>
+              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P26a · 2026-12-24 · 数据与署名 ↗</a>
               <span id="texture-error" hidden>银河加载失败，仍可观星。</span>
               <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>
@@ -327,6 +327,10 @@
         <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
         <button id="reset" aria-label="视角回正" title="视角回正 (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button>
         <button id="names" aria-label="天体名称" aria-pressed="true" title="天体名称">名</button>
+        <button id="constellation-lines" class="sky-layer" aria-pressed="false" title="星座连线 · 显示目录星形，不改变星点可见度">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 6-10 6 12 6-10"/><g fill="currentColor"><circle cx="3" cy="16" r="1.4"/><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="18" r="1.4"/><circle cx="21" cy="8" r="1.4"/></g></svg>星座连线</button>
+        <button id="constellation-names" class="sky-layer" aria-pressed="false" title="星座名称 · 中文标注">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6V3h4m10 0h4v3M3 18v3h4m10 0h4v-3M7 10V7h10v3m-5-3v10m-3 0h6"/></svg>星座名称</button>
         <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
       </nav>
       <div id="notice" role="status" hidden></div>

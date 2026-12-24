@@ -13,6 +13,7 @@ import { loadGalaxy, type Galaxy } from "./galaxy";
 import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model";
 import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
+import { drawConstellationLines, drawConstellationNames } from "./constellations";
 import { labels } from "./labels";
 import { bindCamera, perspective, type Projection } from "./camera";
 import { blocked, paintTerrain, sightLine } from "./terrain";
@@ -101,6 +102,8 @@ function illuminate() {
 atmosphere.onchange = twilight.onchange = galaxy.onchange = moonlight.onchange = illuminate;
 const grid = get("grid");
 const names = get("names");
+const constellationLines = get("constellation-lines");
+const constellationNames = get("constellation-names");
 const field = get<HTMLCanvasElement>("lights");
 const overlay = get<HTMLCanvasElement>("overlay");
 const paintStars = starField(field, schedule);
@@ -270,6 +273,9 @@ function draw() {
   const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
   const illumination = sky;
   if (model && illumination) {
+    const showGuides = get("lessons").hidden;
+    if (showGuides && constellationLines.getAttribute("aria-pressed") === "true")
+      drawConstellationLines(ctx,p,model);
     const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light) && transmission(illumination, mark.light) >= .015);
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
@@ -277,7 +283,10 @@ function draw() {
     if (lessons.run.active()) lessons.run.draw(top,p);
     else {
       visible = hidden ? undefined : light && highlight(top, p, light);
-      if (names.getAttribute("aria-pressed") === "true") labels(top, p, marks, selected?.id, visible);
+      const occupied = names.getAttribute("aria-pressed") === "true"
+        ? labels(top,p,marks,selected?.id,visible) : visible ? [visible] : [];
+      if (showGuides && constellationNames.getAttribute("aria-pressed") === "true")
+        drawConstellationNames(top,p,model,ground(),marks,occupied);
     }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
@@ -299,7 +308,7 @@ function draw() {
   const boot = document.getElementById("boot");
   if (boot && getComputedStyle(canvas).position === "absolute") boot.remove();
 }
-for (const button of [grid, names]) button.onclick = () => {
+for (const button of [grid, names, constellationLines, constellationNames]) button.onclick = () => {
   button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
   schedule();
 };

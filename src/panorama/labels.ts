@@ -1,7 +1,7 @@
 import type { Projection } from "./camera";
 import type { Mark } from "./sky-model";
 
-type Label = { x: number; y: number; w: number };
+export type Label = { x: number; y: number; w: number };
 
 export function labels(ctx: CanvasRenderingContext2D, p: Projection, marks: Mark[], selected?: string, reserved?: Label) {
   const occupied: Label[] = reserved ? [reserved] : [];
@@ -25,4 +25,5 @@ export function labels(ctx: CanvasRenderingContext2D, p: Projection, marks: Mark
     ctx.fillText(target.name, left, mid);
   }
   ctx.restore();
+  return occupied;
 }
