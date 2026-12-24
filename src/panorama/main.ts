@@ -1,3 +1,4 @@
+import { illustrationLayer } from "./artwork";
 import { equipment } from "./equipment";
 import { previewNight } from "./night";
 import { glowPanel } from "./glow";
@@ -104,6 +105,9 @@ const grid = get("grid");
 const names = get("names");
 const constellationLines = get("constellation-lines");
 const constellationNames = get("constellation-names");
+const lineLayer = get<HTMLCanvasElement>("figure-lines");
+const constellationArt = get("constellation-art");
+const paintIllustrations = illustrationLayer(get("artwork"),get("art-error"));
 const field = get<HTMLCanvasElement>("lights");
 const overlay = get<HTMLCanvasElement>("overlay");
 const paintStars = starField(field, schedule);
@@ -272,11 +276,15 @@ function draw() {
   let visible;
   const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
   const illumination = sky;
+  const showGuides = get("lessons").hidden;
+  lineLayer.hidden = !model || !showGuides || constellationLines.getAttribute("aria-pressed") !== "true";
+  paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined);
   if (model && illumination) {
-    const showGuides = get("lessons").hidden;
     const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light) && transmission(illumination, mark.light) >= .015);
-    if (showGuides && constellationLines.getAttribute("aria-pressed") === "true")
-      drawConstellationLines(ctx,p,model,marks,illumination,ratio);
+    if (!lineLayer.hidden) {
+      fitCanvas(lineLayer);
+      drawConstellationLines(lineLayer,p,model,marks,illumination,ratio);
+    }
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
     frame = { p, marks };
@@ -308,7 +316,7 @@ function draw() {
   const boot = document.getElementById("boot");
   if (boot && getComputedStyle(canvas).position === "absolute") boot.remove();
 }
-for (const button of [grid, names, constellationLines, constellationNames]) button.onclick = () => {
+for (const button of [grid, names, constellationLines, constellationNames, constellationArt]) button.onclick = () => {
   button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
   schedule();
 };

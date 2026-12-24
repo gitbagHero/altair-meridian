@@ -46,6 +46,8 @@
     </section>
     <main>
       <canvas id="sky" tabindex="0" aria-label="天球全景，拖动或用方向键环视，滚轮或加减键缩放，Home 回正"></canvas>
+      <div id="artwork" hidden aria-hidden="true"></div>
+      <canvas id="figure-lines" hidden aria-hidden="true"></canvas>
       <canvas id="lights" aria-hidden="true"></canvas>
       <canvas id="overlay" aria-hidden="true"></canvas>
       <header>
@@ -55,7 +57,7 @@
             <ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-34 22 22)"/>
             <path fill="currentColor" stroke="none" d="M22 1l2 18 10 3-10 2-2 18-2-18-10-2 10-3z"/>
           </svg>
-          <div>Altair Meridian<small>全景星空 · P26b</small></div>
+          <div>Altair Meridian<small>全景星空 · P26c</small></div>
         </div>
         <div class="chart-links">
           <a id="back-chart" href="../">打开星图</a>
@@ -71,7 +73,9 @@
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
               <label><input type="checkbox" id="galaxy" checked /> 银河</label>
               <label><input type="checkbox" id="moonlight" checked /> 月光</label>
-              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P26b · 2026-12-25 · 数据与署名 ↗</a>
+              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P26c · 2026-12-25 · 数据与署名 ↗</a>
+              <small>星座意象图由 Johan Meuris / Stellarium Project 绘制，Altair Meridian 作半透明投影。<a href="https://github.com/Stellarium/stellarium/tree/daace2add6a1bf886e8ee1934f51e9c69f818d18/skycultures/modern/illustrations" target="_blank" rel="noopener">原图</a> · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License 1.3</a></small>
+              <span id="art-error" hidden>部分星座插图未加载，可关闭意象图后重新开启。</span>
               <span id="texture-error" hidden>银河加载失败，仍可观星。</span>
               <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>
@@ -331,6 +335,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 6-10 6 12 6-10"/><g fill="currentColor"><circle cx="3" cy="16" r="1.4"/><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="18" r="1.4"/><circle cx="21" cy="8" r="1.4"/></g></svg>星座连线</button>
         <button id="constellation-names" class="sky-layer" aria-pressed="false" title="星座名称 · 中文标注">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6V3h4m10 0h4v3M3 18v3h4m10 0h4v-3M7 10V7h10v3m-5-3v10m-3 0h6"/></svg>星座名称</button>
+        <button id="constellation-art" aria-label="星座意象图" class="sky-layer" aria-pressed="false" title="星座意象图 · 显示半透明插图" aria-controls="artwork">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19C6 17 3 11 2 4Q8 6 12 13Q16 6 22 4C21 11 18 17 12 19ZM5 10l5 5m9-5-5 5M12 13v9"/><circle cx="12" cy="5" r="2"/></svg>意象图</button>
         <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
       </nav>
       <div id="notice" role="status" hidden></div>

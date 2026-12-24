@@ -54,15 +54,31 @@ nav {
 nav button { display: grid; place-items: center; border: 0; width: 58px; height: 40px; font-size: 21px; padding: 0; }
 nav .sky-layer { font-size: 12px; height: 54px; gap: 2px; align-content: center; }
 nav .sky-layer[aria-pressed=true] { box-shadow: inset 3px 0 var(--gold); }
-@media (max-height: 560px) {
+@media (max-height: 620px) {
   nav button { height: 32px; }
   nav .sky-layer { height: 34px; }
   nav .sky-layer svg { display: none; }
 }
+@media (max-width: 755px) and (min-height: 620px) {
+  nav { top: calc(50% - 50px); max-height: calc(100% - 412px); overflow-y: auto; }
+}
+@media (max-width: 755px) and (max-height: 790px) {
+  nav .sky-layer { height: 36px; }
+  nav .sky-layer svg { display: none; }
+}
+@media (max-height: 535px) and (min-width: 621px) {
+  nav { grid-template-columns: repeat(2,58px); top: 48%; }
+}
 nav button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 #angles { color: #dbe9ff; font-size: 14px; }
 
-#overlay, #lights { pointer-events: none; }
+#overlay, #lights, #figure-lines, #artwork { pointer-events: none; }
+#artwork {
+  position: absolute; inset: 0; overflow: hidden; background: black;
+  mix-blend-mode: screen; opacity: .36;
+}
+#artwork img { position: absolute; top: 0; left: 0; transform-origin: 0 0; mix-blend-mode: screen; }
+#environment a { color: var(--muted); text-underline-offset: 2px; }
 #names { font-size: 16px; }
 
 .pickers { display: flex; gap: 10px; }
@@ -253,7 +269,7 @@ main:has(#lessons:not([hidden])) nav { visibility: hidden; }
 @media (max-width:959px), (max-height:579px) { #split { display: none; } }
 main:has(#lessons:not([hidden])) #split, .split #disc { display: none; }
 .split main { --panel-width: 42%; }
-.split :is(#sky,#overlay,#lights) { left: var(--panel-width); width: calc(100% - var(--panel-width)); }
+.split :is(#sky,#overlay,#lights,#figure-lines,#artwork) { left: var(--panel-width); width: calc(100% - var(--panel-width)); }
 #split-panel:not([hidden]) {
   position: absolute; inset: 0 auto 0 0; width: var(--panel-width); border-right: var(--line);
   background: linear-gradient(#091421,#111d2d); padding: 93px 16px 120px; display: flex;

@@ -10,7 +10,7 @@ import { blocked, sightLine, type Landscape } from "./terrain";
 // the magnitude cut used for rendering stars. Turning on a guide never adds stars.
 const groups = sky.constellations.map(({name,paths}) => ({name,paths,members:[...new Set(paths.flat())]}));
 const cache = new WeakMap<Model, Map<number,Light>>();
-function members(model: Model) {
+export function members(model: Model) {
   let map = cache.get(model);
   if (!map) {
     map = new Map();
@@ -64,18 +64,13 @@ function feather() {
   return stamp;
 }
 
-let layer: HTMLCanvasElement | undefined, stamp: HTMLCanvasElement | undefined;
-export function drawConstellationLines(background: CanvasRenderingContext2D, p: Projection, model: Model,
+let stamp: HTMLCanvasElement | undefined;
+export function drawConstellationLines(canvas: HTMLCanvasElement, p: Projection, model: Model,
     marks: Mark[], sky: SkyLight, ratio: number) {
   const stars = members(model);
   // Erase only the guides, never the sky, illustration, or the actual stars.
-  const canvas = layer ??= document.createElement("canvas");
   const mask = stamp ??= feather();
-  const {width,height} = background.canvas;
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
-  }
+  const {width,height} = canvas;
   const ctx = canvas.getContext("2d")!;
   ctx.save();
   ctx.clearRect(0,0,width,height);
@@ -100,10 +95,6 @@ export function drawConstellationLines(background: CanvasRenderingContext2D, p: 
     ctx.drawImage(mask,x-size,y-size,2*size,2*size);
   }
   ctx.restore();
-  background.save();
-  background.resetTransform();
-  background.drawImage(canvas,0,0);
-  background.restore();
 }
 
 export function constellationCenters(p: Projection, model: Model, scene: Landscape) {

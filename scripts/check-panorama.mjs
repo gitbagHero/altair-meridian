@@ -113,7 +113,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P26b.*2026-12-25/);
+  assert.match(await el("#credits").textContent(), /P26c.*2026-12-25/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -207,6 +207,18 @@ try {
   assert.ok(!/76.0°/.test(await el("#field").innerText()));
   await el("#grid").click();
   assert.equal(await el("#grid").getAttribute("aria-pressed"), "true");
+  await page.setViewportSize({width:844,height:390});
+  await settle();
+  for (const id of ["quality","constellation-art","grid"]) {
+    assert.ok(await el("#"+id).evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    }),id+" is obscured in landscape mode");
+  }
+  await page.setViewportSize({width:390,height:844});
+  await settle();
+  assert.ok(await page.evaluate(()=>document.querySelector("nav").getBoundingClientRect().bottom <
+    document.querySelector("#observing").getBoundingClientRect().top));
   await page.setViewportSize({ width: 1024, height: 720 });
   await settle();
   assert.equal(await sky.evaluate(c => c.width), 1024);
@@ -217,7 +229,29 @@ try {
   assert.ok(await overlay.evaluate(c => c.labels?.["天狼"]));
   const linesButton = el("#constellation-lines"), namesButton = el("#constellation-names");
   const drawnNames = () => overlay.evaluate(c=>Object.keys(c.labels).filter(name=>name.endsWith("座")));
-  const background = () => sky.evaluate(c=>c.toDataURL());
+  const lineLayer = el("#figure-lines");
+  const background = () => lineLayer.evaluate(c=>c.hidden ? null : c.toDataURL());
+  const artButton = el("#constellation-art");
+  const artwork = el("#artwork");
+  assert.ok(await artwork.isHidden());
+  assert.equal(await artButton.getAttribute("aria-pressed"),"false");
+  assert.ok(!requests.some(url=>url.endsWith(".png") && url.includes("/panorama/")));
+  await artButton.click();
+  const orion = el('#artwork img[src*="orion"]');
+  await orion.waitFor();
+  await orion.evaluate(img=>img.decode());
+  const matrix = () => orion.evaluate(img=>img.style.transform);
+  const firstMatrix = await matrix();
+  assert.match(firstMatrix,/matrix3d/);
+  assert.ok(await lineLayer.isHidden());
+  assert.deepEqual(await drawnNames(),[]);
+  await sky.press("+");
+  await settle();
+  assert.notEqual(await matrix(),firstMatrix);
+  await sky.press("Home");
+  await settle();
+  assert.equal(await matrix(),firstMatrix);
+  assert.ok(await artwork.evaluate(el=>el.childElementCount > 0 && el.childElementCount < 85));
   const noLines = await background();
   assert.equal(await linesButton.getAttribute("aria-pressed"),"false");
   assert.equal(await namesButton.getAttribute("aria-pressed"),"false");
@@ -227,34 +261,32 @@ try {
   const withLines = await background();
   assert.ok(withLines !== noLines);
   // The line layer changes the neighbourhood but leaves Sirius itself unaltered.
-  const linePixels = await sky.evaluate(async (c,before)=>{
-    const old = new Image();
-    old.src = before;
-    await old.decode();
-    const copy = document.createElement("canvas");
-    copy.width = c.width; copy.height = c.height;
-    const original = copy.getContext("2d");
-    original.drawImage(old,0,0);
+  const linePixels = await lineLayer.evaluate(c=>{
     const mark = document.querySelector("#overlay").labels["天狼"];
     const x = Math.round(mark.x-9), y = Math.round(mark.y+7);
     const pixels = ctx=>ctx.getImageData(x-28,y-28,57,57).data;
-    const a = pixels(original), b = pixels(c.getContext("2d"));
+    const a = pixels(c.getContext("2d"));
     let center=0,outer=0;
     for(let i=0;i<a.length;i+=4) {
       const r=Math.hypot(i/4%57-28,Math.floor(i/4/57)-28);
-      if(Math.abs(a[i+2]-b[i+2])>2) {
+      if(a[i+3]>2) {
         if (r<6) center++;
         if (r>17) outer++;
       }
     }
     return {center,outer};
-  },noLines);
+  });
   assert.equal(linePixels.center,0);
   assert.ok(linePixels.outer>0);
   assert.deepEqual(await drawnNames(),[]);
   await namesButton.click();
   await settle();
   assert.ok((await drawnNames()).includes("猎户座"));
+  assert.ok(await background() === withLines);
+  await artButton.click();
+  await settle();
+  assert.ok(await artwork.isHidden());
+  assert.equal(await el("#artwork img").count(),0);
   assert.ok(await background() === withLines);
   await linesButton.click();
   await el("#names").click();
@@ -640,6 +672,7 @@ try {
   assert.ok(await el("#credit").isHidden());
   await linesButton.click();
   await namesButton.click();
+  await artButton.click();
   await el("#learn").click();
   await settle();
   assert.equal(await el("#course-list button:enabled").count(),0);
@@ -663,6 +696,7 @@ try {
   await el("#test-me").click();
   await settle();
   assert.deepEqual(await drawnNames(),[]);
+  assert.ok(await artwork.isHidden() && await lineLayer.isHidden());
   assert.ok(await el("#search").isDisabled());
   assert.ok(await el("#roster").isHidden() && await el("#details").isHidden());
   assert.doesNotMatch(await el("#lesson-card").innerText(), /°/);
@@ -715,6 +749,8 @@ try {
   assert.equal(await linesButton.getAttribute("aria-pressed"),"true");
   assert.equal(await namesButton.getAttribute("aria-pressed"),"true");
   assert.ok((await drawnNames()).length);
+  assert.ok(await artwork.isVisible());
+  await artButton.click();
   await linesButton.click();
   await namesButton.click();
   await el("#quality").click();
@@ -826,6 +862,7 @@ try {
   assert.match(await el("#utc").textContent(),/2026-08-15 13:00/);
   assert.ok(await overlay.evaluate(c=>c.labels["视场 2°"]));
   const fallback = await browser.newPage();
+  await fallback.route("**/*.png", route => route.abort());
   await fallback.route("**/*eso0932a*.jpg", route => route.abort());
   await fallback.addInitScript(() => {
     const get = HTMLCanvasElement.prototype.getContext;
@@ -847,6 +884,11 @@ try {
   await fallback.locator("#details").waitFor();
   assert.ok(await fallback.locator("#center").isEnabled());
   await cpu.detach();
+  await fallback.locator("#constellation-art").click();
+  await fallback.waitForFunction(()=>!document.querySelector("#art-error").hidden);
+  await fallback.locator("#constellation-art").click();
+  await fallback.locator("#constellation-lines").click();
+  await fallback.locator("#figure-lines").waitFor();
   await fallback.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error("blocked");};});
   await fallback.locator("#kit").click();
   await fallback.locator("#log-save").click();
