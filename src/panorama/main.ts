@@ -1,3 +1,4 @@
+import { splitView } from "./split";
 import { connectChart } from "./return";
 import { lessonPanel } from "./lesson-panel";
 import { discMap } from "./disc-map";
@@ -113,11 +114,13 @@ const camera = bindCamera(canvas, action => {
   if (!model || !lessons.run.answer(picked,model.lights)) select(picked);
 });
 
-const paintMap = discMap(schedule, aim => {
+function steer(aim:Parameters<typeof camera.aim>[0]) {
   follow(false);
   camera.aim(aim);
   schedule();
-}, star => {
+}
+const paintSplit = splitView(schedule,steer,target=>select(target,true));
+const paintMap = discMap(schedule,steer,star => {
   if (lessons.run.active()) {
     camera.aim(star);
     schedule();
@@ -230,7 +233,8 @@ function draw() {
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
-  paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
+  if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
+  else paintSplit(p,model,selected?.id);
   if (selected) {
     get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :

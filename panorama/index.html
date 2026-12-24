@@ -221,8 +221,23 @@
       </aside>
       <div id="disc">
         <canvas id="mini" tabindex="0" title="点星定位，拖动或方向键转向" width="500" height="500" aria-label="全天小星盘，北上东左，蓝色为视场，金圈为中心，点星定位或拖动转向"></canvas>
-        <button id="mini-toggle" aria-controls="mini" aria-expanded="true">收起小星盘</button>
+        <div class="disc-actions"><button id="mini-toggle" aria-controls="mini" aria-expanded="true">收起小星盘</button>
+          <button id="split" aria-expanded="false" aria-controls="split-panel">双图分屏</button>
+        </div>
       </div>
+      <section id="split-panel" hidden aria-label="同步二维星图">
+        <div id="split-tools">
+          <select id="chart-mode" aria-label="分屏星图模式"><option value="modern">现代星座</option><option value="traditional">传统星官</option><option value="compare">中西对照</option></select>
+          <button id="map-labels" aria-pressed="true" title="切换星图标注">标注</button>
+          <button id="present">全屏演示</button>
+          <button id="join">退出分屏</button>
+        </div>
+        <div id="split-map"><canvas id="copy" aria-hidden="true"></canvas>
+          <canvas id="cone" aria-label="同步星图，点星定位、拖动转向"></canvas>
+        </div>
+        <strong id="copy-stamp"></strong>
+        <small>蓝框为全景视场 · 金圈为中心 · 星图含肉眼难见的天体</small>
+      </section>
       <nav aria-label="视角控制">
         <button id="closer" aria-label="放大" title="放大 (+)">＋</button>
         <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
