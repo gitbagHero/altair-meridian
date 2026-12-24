@@ -4,6 +4,11 @@ export function connectChart(start:(visit:ChartVisit)=>void, current:()=>ChartVi
   const back = document.querySelector<HTMLAnchorElement>("#back-chart")!;
   const carry = document.querySelector<HTMLButtonElement>("#carry")!;
   const id = /^#visit=([0-9a-f]{32})$/.exec(location.hash)?.[1];
+  if (location.hash === "#standalone") {
+    history.replaceState(null,"",location.pathname + location.search);
+    notice("浏览器不支持标签页联动，当前为独立全景。");
+    return;
+  }
   if (!id || !("BroadcastChannel" in window)) return;
   const channel = new BroadcastChannel("altair-" + id);
   history.replaceState(null,"",location.pathname + location.search);

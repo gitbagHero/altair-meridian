@@ -242,6 +242,8 @@ function draw() {
   const bearing = Number(view.azimuth.toFixed(1)) % 360;
   get("angles").textContent = `${compassDirection(bearing)}  ${bearing.toFixed(1)}° · 仰角 ${view.altitude.toFixed(1)}°`;
   get("field").textContent = `垂直视场 ${view.fov.toFixed(1)}°`;
+  const boot = document.getElementById("boot");
+  if (boot && getComputedStyle(canvas).position === "absolute") boot.remove();
 }
 for (const button of [grid, names]) button.onclick = () => {
   button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));

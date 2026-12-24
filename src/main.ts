@@ -554,7 +554,7 @@ function restore(shot: Snapshot) {
   render();
 }
 
-for (const link of entrances) {
+if (import.meta.env.MODE !== "chart-only") for (const link of entrances) {
   link.onclick = event => {
     const instant = playback.sync();
     if (!instant) { event.preventDefault(); return; }
@@ -564,8 +564,7 @@ for (const link of entrances) {
       nativeFullscreen = false;
       void document.exitFullscreen().catch(()=>{ nativeFullscreen = document.fullscreenElement === expanded; });
     }
-    if (!("BroadcastChannel" in window)) return;
-    const visit = offerVisit({site:location,date:date.value,time:time.value,utc:instant.toISOString(),target:selection}, next=>{
+    const visit = !("BroadcastChannel" in window) ? "#standalone" : offerVisit({site:location,date:date.value,time:time.value,utc:instant.toISOString(),target:selection}, next=>{
       selectTarget(next.target);
       date.value = next.date;
       time.value = next.time;

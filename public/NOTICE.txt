@@ -99,3 +99,23 @@ https://creativecommons.org/licenses/by-sa/4.0/
 Additional stars and B-V colour indices from David Nash's HYG v4.1.
 faint.json is distributed under CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/
+
+Panorama P20 | 2026-12-24
+
+Milky Way panorama (eso0932a) by ESO/S. Brunier, CC BY 4.0.
+The 1280 x 640 screen image is reprojected at runtime. Colour and luminance
+are adjusted and stellar peaks suppressed to avoid duplicate point sources.
+https://www.eso.org/public/images/eso0932a/
+https://www.eso.org/public/outreach/copyright/
+https://creativecommons.org/licenses/by/4.0/
+
+Night sky brightness estimates use David Lorenz's 2025 Light Pollution Atlas
+(published 2026-08-02, city classes sampled 2026-12-23). The original raster
+is not redistributed. These are annual model classes, not live readings.
+https://djlorenz.github.io/astronomy/lp/
+https://djlorenz.github.io/astronomy/lp/colors.html
+Approximate naked-eye limiting magnitude conversion based on Unihedron:
+https://unihedron.com/projects/darksky/NELM2BCalc.html
+
+Both illustrative landscapes and the teaching overlays are generated in code.
+The shared stellar and city catalogues and Astronomy Engine are credited above.

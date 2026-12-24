@@ -3,11 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
+    <meta name="description" content="按地点和时刻环视星空，用小星盘定位，在不同夜空亮度下练习裸眼寻星。" />
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 10; background: #060d19; color: #dbe9ff;
+        padding: 30vh 1rem 0; text-align: center; font: 16px/1.6 system-ui; }
+      #boot a, #boot button { color: #f3dbad; margin: .5em; font: inherit; cursor: pointer; }
+      #boot button { background: none; border: 1px solid #465262; border-radius: .5em; padding: .35em .8em; }
+      #boot + main { visibility: hidden; }
+    </style>
+    <script>
+      let bootFailed = false;
+      function loadProblem() {
+        bootFailed = true;
+        const status = document.getElementById("boot-message");
+        if (status) {
+          delete status.dataset.waiting;
+          status.textContent = "全景暂时无法启动。请检查网络或刷新页面。";
+        }
+      }
+      window.addEventListener("error", loadProblem, true);
+      setTimeout(() => {
+        const status = document.getElementById("boot-message");
+        if (status && status.dataset.waiting) status.textContent = "加载时间较长，可以继续等待或返回二维星图。";
+      }, 12000);
+    </script>
     <link rel="icon" href="data:," />
     <title>全景星空 · Altair Meridian</title>
   </head>
   <body>
+    <section id="boot">
+      <strong>Altair Meridian</strong>
+      <p id="boot-message" data-waiting="true" role="status">正在载入全景星空…</p>
+      <noscript>全景星空需要启用 JavaScript。</noscript>
+      <button id="boot-return" hidden>返回原星图</button>
+      <a href="../">打开二维星图</a>
+      <script>
+        if (bootFailed) loadProblem();
+        const back = document.getElementById("boot-return");
+        back.hidden = !location.hash.startsWith("#visit=");
+        back.onclick = () => window.close();
+      </script>
+    </section>
     <main>
       <canvas id="sky" tabindex="0" aria-label="天球全景，拖动或用方向键环视，滚轮或加减键缩放，Home 回正"></canvas>
       <canvas id="lights" aria-hidden="true"></canvas>
@@ -19,7 +55,7 @@
             <ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-34 22 22)"/>
             <path fill="currentColor" stroke="none" d="M22 1l2 18 10 3-10 2-2 18-2-18-10-2 10-3z"/>
           </svg>
-          <div>Altair Meridian<small>全景星空 · 预览</small></div>
+          <div>Altair Meridian<small>全景星空 · P20</small></div>
         </div>
         <div class="chart-links">
           <a id="back-chart" href="../">打开星图</a>
@@ -35,6 +71,7 @@
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
               <label><input type="checkbox" id="galaxy" checked /> 银河</label>
               <label><input type="checkbox" id="moonlight" checked /> 月光</label>
+              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P20 · 2026-12-24 · 数据与署名 ↗</a>
               <span id="texture-error" hidden>银河加载失败，仍可观星。</span>
               <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>

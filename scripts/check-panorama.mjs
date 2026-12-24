@@ -76,6 +76,23 @@ try {
   assert.equal(await el("#culture").inputValue(),"compare");
   assert.equal(await el("#sky-zoom").textContent(),"125%");
   assert.ok(!requests.some(src=>src.includes("/panorama/")));
+  // Hold the new tab's scripts in flight, then fail them. The chart remains usable.
+  let releaseScript;
+  const delayed = new Promise(resolve=>{ releaseScript = resolve; });
+  const broken = async route=>{ await delayed; await route.abort(); };
+  const scripts = "**/panorama/assets/*.js";
+  await page.context().route(scripts, broken);
+  const [stalled] = await Promise.all([page.waitForEvent("popup"),el(full).click()]);
+  await stalled.locator("#boot-return").waitFor({timeout:30000});
+  assert.ok(await el("#expanded-chart").isVisible());
+  await el("#expanded-chart").press("+");
+  await page.waitForFunction(()=>parseInt(document.querySelector("#sky-zoom").value)>125);
+  releaseScript();
+  await stalled.waitForFunction(()=>document.querySelector("#boot-message")?.textContent.includes("无法启动"));
+  await returnToChart(stalled,"#boot-return");
+  await page.context().unroute(scripts,broken);
+  assert.equal(await el("#star-name").innerText(),"天狼");
+  assert.ok(!requests.some(src=>src.includes("/panorama/")));
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
     const write = proto.fillText;
@@ -88,6 +105,12 @@ try {
     };
   });
   await page.goto(panorama);
+  await el("#sky").waitFor();
+  assert.equal(await el("#boot").count(),0);
+  assert.ok(await el("#carry").isHidden());
+  assert.match(await el("#credits").textContent(), /P20.*2026-12-24/);
+  const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
+  assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
   assert.match(await el("#utc").innerText(), /13:00 UTC/);
   async function chooseCity(name) {
@@ -552,6 +575,8 @@ try {
       return mode === "webgl2" ? null : get.call(this, mode, ...args);
     };
   });
+  const cpu = await fallback.context().newCDPSession(fallback);
+  await cpu.send("Emulation.setCPUThrottlingRate",{rate:4});
   await fallback.goto(panorama, { timeout: 60000 });
   await fallback.waitForFunction(() => document.querySelector("#lights")?.dataset.renderer === "canvas");
   await fallback.waitForFunction(() => {
@@ -563,6 +588,9 @@ try {
   await fallback.locator("#search").press("Enter");
   await fallback.locator("#details").waitFor();
   assert.ok(await fallback.locator("#center").isEnabled());
+  await cpu.detach();
+  await fallback.locator("#back-chart").click();
+  await fallback.locator("#planisphere").waitFor();
   await fallback.close();
   assert.deepEqual(errors, []);
   console.log("Panorama checks passed", panorama);
