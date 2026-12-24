@@ -1,3 +1,4 @@
+import { equipment } from "./equipment";
 import { previewNight } from "./night";
 import { glowPanel } from "./glow";
 import { localScene } from "./local-scene";
@@ -112,7 +113,7 @@ let light: Light | undefined;
 let tracking = false;
 let frame: { p: Projection; marks: Mark[] } | undefined;
 const camera = bindCamera(canvas, action => {
-  if (action === "pan") follow(false);
+  if (action === "pan") { kit.stop(); follow(false); }
   schedule();
 }, (x, y) => {
   if (!frame) return;
@@ -121,6 +122,7 @@ const camera = bindCamera(canvas, action => {
 });
 
 function steer(aim:Parameters<typeof camera.aim>[0]) {
+  kit.stop();
   follow(false);
   camera.aim(aim);
   schedule();
@@ -150,6 +152,27 @@ get("calibrate").onclick = () => {
   });
 };
 
+const kit = equipment(() => model && sky ? {
+  visit:{site,date:date.value,time:time.value,utc:model.instant.toISOString(),target:selected?.id},
+  model,sky,light,scene:ground(),view:camera.current(),
+} : undefined, playback.pause, schedule, (aim,fov)=>{
+  follow(false);
+  camera.aim(aim,fov);
+  schedule();
+}, ({visit,view})=>{
+  scenes.update(visit.site);
+  site = visit.site;
+  city.value = "";
+  playback.restore(new Date(visit.utc));
+  follow(false);
+  render();
+  select(visit.target ? targetById.get(visit.target) : undefined);
+  camera.aim(view,view.fov);
+});
+landscape.addEventListener("change",kit.stop);
+get("quality").addEventListener("click",kit.stop);
+environment.addEventListener("change",kit.stop);
+
 get("preview-night").onclick=()=>{
   if (!model) return;
   playback.pause();
@@ -174,6 +197,7 @@ function follow(on: boolean) {
 }
 
 function aim() {
+  kit.stop();
   if (light && light.altitude >= 0) camera.aim(light);
   schedule();
 }
@@ -197,6 +221,7 @@ function updateDetails() {
 
 function select(target?: Target, centerOnTarget = false) {
   follow(false);
+  kit.stop();
   selected = target;
   get("target-name").textContent = target?.name ?? "";
   get("aliases").textContent = target ? describeTarget(target).aliases : "";
@@ -257,6 +282,7 @@ function draw() {
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
   paintCompass(top, p);
+  kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
   else paintSplit(p,model,selected?.id);
   if (selected) {
@@ -281,6 +307,7 @@ new ResizeObserver(schedule).observe(canvas);
 window.addEventListener("resize", schedule);
 
 function render() {
+  kit.stop();
   schedule();
   const current = observe(site, date.value, time.value, playback.sync());
   get<HTMLDialogElement>("practice").close();

@@ -288,5 +288,30 @@ main:has(:is(#conditions,#lessons):not([hidden])) #observing { display: none; }
 #overnight .tool-row { justify-content:center; margin-top: 8px; }
 main:has(#overnight[open]) :is(footer,#disc,nav,#observing,#learn,#quality) { visibility:hidden; }
 @media(max-width:960px) { #observing { right: 268px; top:70px; } }
-@media(max-width:720px) { #observing { top: auto; right: 12px; bottom: 164px; flex-direction: column; } }
 main:has(#overnight[open]) #credit { visibility: visible; position: fixed; right: 24px; top: 128px; }
+#kit-dialog { width: min(710px,94vw); }
+#kit-dialog h2:nth-of-type(2) { margin-top: 22px; padding-top: 18px; border-top: var(--line); }
+#kit-dialog p { margin: 10px 0; }
+#kit-dialog small { color: var(--muted); }
+#diameter { width: 86px; }
+#log-note { flex: 1; min-width: 150px; border: var(--line); background: var(--panel); color: inherit;
+  padding: 8px 12px; font: inherit; border-radius: 9px; resize: vertical; }
+#log-status, #kit-dialog #hop-info { color: var(--gold); }
+#log-list details { border-top: var(--line); margin-top: 12px; padding-top: 12px; overflow-wrap: anywhere; }
+#log-list summary { cursor: pointer; }
+#log-list p { white-space: pre-wrap; }
+#log-list button { margin-right: 8px; }
+#hop-bar:not([hidden]) {
+  position: absolute; bottom: 106px; left: 50%; transform: translateX(-50%); z-index: 2;
+  background: var(--panel); border: var(--line); border-radius: 14px; color: var(--gold);
+  padding: 8px 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+#hop-bar button { padding: 5px 10px; }
+#hop-title { margin-right: 6px; }
+.split #hop-bar { left: 71%; }
+@media (max-width:960px) { #hop-bar:not([hidden]) { bottom: 144px; flex-wrap: wrap; width: 248px; justify-content: center; } }
+main:has(#hop-bar:not([hidden])) #details { visibility: hidden; }
+@media (max-width: 755px) {
+  #observing { top: auto; right: 12px; bottom: 164px; flex-direction: column; }
+  main:has(#hop-bar:not([hidden])) :is(#observing,#disc) { visibility: hidden; }
+}

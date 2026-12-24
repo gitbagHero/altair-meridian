@@ -55,7 +55,7 @@
             <ellipse cx="22" cy="22" rx="21" ry="7" transform="rotate(-34 22 22)"/>
             <path fill="currentColor" stroke="none" d="M22 1l2 18 10 3-10 2-2 18-2-18-10-2 10-3z"/>
           </svg>
-          <div>Altair Meridian<small>全景星空 · P20</small></div>
+          <div>Altair Meridian<small>全景星空 · P26</small></div>
         </div>
         <div class="chart-links">
           <a id="back-chart" href="../">打开星图</a>
@@ -71,7 +71,7 @@
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
               <label><input type="checkbox" id="galaxy" checked /> 银河</label>
               <label><input type="checkbox" id="moonlight" checked /> 月光</label>
-              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P20 · 2026-12-24 · 数据与署名 ↗</a>
+              <a id="credits" href="../NOTICE.txt" target="_blank" rel="noopener">全景 P26 · 2026-12-24 · 数据与署名 ↗</a>
               <span id="texture-error" hidden>银河加载失败，仍可观星。</span>
               <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>
@@ -95,7 +95,36 @@
           </div>
         </div>
       </header>
-      <div id="observing"><button id="preview-night" title="预演选中天体，未选择时预演月亮">整夜预演</button></div>
+      <div id="observing"><button id="preview-night" title="预演选中天体，未选择时预演月亮">整夜预演</button><button id="kit">视场与日志</button></div>
+      <section id="hop-bar" hidden aria-label="参照星寻星">
+        <span id="hop-title" aria-live="polite"></span>
+        <button id="hop-back">上一步</button><button id="hop-next">下一步</button><button id="hop-end">结束</button>
+      </section>
+      <dialog class="workspace" id="kit-dialog" aria-labelledby="kit-title">
+        <form method="dialog"><button>关闭</button></form>
+        <h2 id="kit-title">设备视场</h2>
+        <p id="kit-target"></p>
+        <div class="tool-row">
+          <label>实际视场 <input id="diameter" type="number" min="0.5" max="30" step="any" required> °</label>
+          <button id="field-show">显示视场圈</button><button id="field-hide">关闭视场圈</button>
+          <button id="hop-start" class="confirm">从参照星出发</button>
+        </div>
+        <p id="hop-info"></p>
+        <small>视场圈仅表示角度，不模拟设备增光。切勿用光学设备直视太阳。</small>
+        <h2>观测日志</h2>
+        <div class="tool-row">
+          <select id="outcome" aria-label="观测结果"></select>
+          <textarea id="log-note" rows="2" maxlength="240" placeholder="记录云量、设备或辨认线索…" aria-label="观测笔记"></textarea>
+          <button id="log-save" class="confirm">记录当前视野</button>
+        </div>
+        <p>仅在本机保存，最多 50 条。记录与导出文件包含精确坐标，不含照片。重放恢复地点、时刻、目标、朝向和已应用的视场圈。地景与亮度按当前设置计算。</p>
+        <div class="tool-row">
+          <button id="log-export">导出 JSON</button><button id="log-import">导入 JSON</button>
+          <input hidden type="file" id="log-file" accept=".json,application/json">
+          <span id="log-status" role="status"></span>
+        </div>
+        <div id="log-list"></div>
+      </dialog>
       <dialog class="workspace" id="overnight" aria-labelledby="night-title">
         <div class="night-row"><strong id="night-title"></strong><span id="night-value"></span><span id="night-info"></span></div>
         <canvas id="night-plot" width="1440" height="126" aria-label="金色曲线为目标高度，棕色为地景，底色表示天光"></canvas>
