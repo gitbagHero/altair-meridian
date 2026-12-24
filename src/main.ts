@@ -1,3 +1,4 @@
+import { offerVisit } from "./chart-visit";
 import { bindExport } from "./export";
 import { parseSnapshot, restoreLayers, settingsOf, type Snapshot } from "./snapshot";
 import { bindFavorites, type Site, readSite } from "./favorites";
@@ -110,6 +111,7 @@ function observationKey() {
 }
 let nativeFullscreen = false;
 let fullscreenRequest = false;
+const entrances = document.querySelectorAll<HTMLAnchorElement>(".open-panorama");
 const playback = setupPlayback(date, time, () => location.timeZone, render);
 const updateNightTimeline = setupNightTimeline(date, time, render, todayAtLocation, playback.manual);
 const viewport = setupSkyViewport(expandedCanvas, document.querySelector<HTMLOutputElement>("#sky-zoom")!, render, point => {
@@ -164,6 +166,7 @@ function render() {
   }
   const instant = playback.sync();
   deepButton.disabled = browse.disabled = !instant;
+  for (const link of entrances) link.setAttribute("aria-disabled",String(!instant));
   for (const button of eventButtons) button.disabled = !instant;
   if (!instant) {
     activeStatus.textContent = "请选择有效的当地日期和时间。";
@@ -398,22 +401,22 @@ document.addEventListener("keydown", event => {
   closeExpanded();
 });
 
-function changeLocation(site: typeof location) {
+function changeLocation(site: typeof location, keepView = false) {
   playback.manual();
   location = site;
   locationName.textContent = site.name;
   focusKey = "";
-  if (!expanded.hidden && !tracking) viewport.reset();
+  if (!expanded.hidden && !tracking && !keepView) viewport.reset();
   render();
 }
 
-function applySite(city: Site) {
+function applySite(city: Site, keepView = false) {
   locationRequest++;
   locate.disabled = false;
   locationStatus.textContent = "";
   timeZoneControl.hidden = true;
   citySearch.value = city.name;
-  changeLocation(city);
+  changeLocation(city,keepView);
 }
 
 function chooseCity(city: City) {
@@ -549,6 +552,30 @@ function restore(shot: Snapshot) {
     viewport.restore(shot.view);
   }
   render();
+}
+
+for (const link of entrances) {
+  link.onclick = event => {
+    const instant = playback.sync();
+    if (!instant) { event.preventDefault(); return; }
+    playback.pause();
+    if (document.fullscreenElement === expanded) {
+      // Let the browser leave native fullscreen without closing the expanded chart.
+      nativeFullscreen = false;
+      void document.exitFullscreen().catch(()=>{ nativeFullscreen = document.fullscreenElement === expanded; });
+    }
+    if (!("BroadcastChannel" in window)) return;
+    const visit = offerVisit({site:location,date:date.value,time:time.value,utc:instant.toISOString(),target:selection}, next=>{
+      selectTarget(next.target);
+      date.value = next.date;
+      time.value = next.time;
+      applySite(next.site,true);
+      playback.restore(new Date(next.utc));
+      render();
+    });
+    link.hash = visit;
+    setTimeout(()=>{ link.hash = ""; },0);
+  };
 }
 
 bindExport(toolsDialog, capture, restore);

@@ -1,3 +1,4 @@
+import { connectChart } from "./return";
 import { lessonPanel } from "./lesson-panel";
 import { discMap } from "./disc-map";
 import { practice } from "./practice";
@@ -254,6 +255,7 @@ function render() {
   const current = observe(site, date.value, time.value, playback.sync());
   get<HTMLDialogElement>("practice").close();
   model = current && skyModel(current);
+  get<HTMLButtonElement>("carry").disabled = !model;
   quality.update(site, model?.instant);
   illuminate();
   updateDetails();
@@ -274,3 +276,14 @@ date.oninput = time.oninput = render;
 render();
 if (link?.target) select(targetById.get(link.target), true);
 if (window.location.hash.startsWith("#sky=") && !link) showNotice("观测链接无效，已使用默认观测条件。");
+
+connectChart(visit=>{
+  site = visit.site;
+  playback.restore(new Date(visit.utc));
+  render();
+  select(visit.target ? targetById.get(visit.target) : undefined, true);
+},()=>{
+  if (!model) return;
+  playback.pause();
+  return {site, date:date.value, time:time.value, utc:model.instant.toISOString(),target:selected?.id};
+},showNotice);
