@@ -2,7 +2,11 @@ import { blend } from "./daylight";
 import { paintResidences, roofAngle } from "./residences";
 import { direction, radians, type Aim, type Projection } from "./camera";
 
-export type Landscape = "none" | "hills" | "city";
+export type Profile = {
+  angles:Float32Array; layer:HTMLCanvasElement;
+  photo:{image:ImageData; north:number; horizon:number; trace:Float32Array};
+};
+export type Landscape = "none" | "hills" | "city" | Profile;
 const samples = 360 * 50;
 
 function ring(fn: (az: number) => number) {
@@ -10,9 +14,10 @@ function ring(fn: (az: number) => number) {
 }
 function index(i: number) { return (i % samples + samples) % samples; }
 function height(table: Float32Array, az: number) {
-  const f = az * samples / 360;
+  const f = az * table.length / 360;
   const i = Math.floor(f);
-  return table[index(i)] * (1 - (f - i)) + table[index(i + 1)] * (f - i);
+  const at = (i%table.length+table.length)%table.length;
+  return table[at]*(1-(f-i))+table[(at+1)%table.length]*(f-i);
 }
 export function random(seed: number) {
   return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -66,6 +71,7 @@ const hedge = ring(az => {
 const skyline = distant.map((v, i) => Math.max(v, near[i], grove[i]));
 
 export function obstruction(scene: Landscape, az: number) {
+  if (typeof scene==="object") return height(scene.angles,az);
   if (scene === "city") return Math.max(roofAngle(az), height(street, az), height(hedge, az));
   return scene === "none" ? 0 : height(skyline, az);
 }
@@ -146,6 +152,7 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
 }
 
 export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape, light: number) {
+  if (typeof scene==="object") return rasterTerrain(ctx,p,scene,light);
   if (scene === "none" || sightLine(p, 0, p.height).altitude > (scene === "city" ? 15 : 6)) return;
   if (scene === "city") {
     hill(ctx, p, street, blend([19,35,55], [96,123,137], light));
@@ -187,4 +194,35 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
   hill(ctx, p, near, blend([14,32,48], [77,108,109], light));
   hill(ctx, p, grove, blend([8,20,30], [44,74,63], light));
   meadow(ctx, p, light);
+}
+
+// Inverse perspective sampling keeps an equirectangular panorama fixed to the horizon.
+function rasterTerrain(ctx:CanvasRenderingContext2D,p:Projection,scene:Profile,light:number) {
+  const {photo} = scene;
+  const w = Math.min(1120,Math.ceil(p.width)), h = Math.ceil(w*p.height/p.width);
+  const layer = scene.layer;
+  if (layer.width!==w || layer.height!==h) { layer.width=w; layer.height=h; }
+  const buffer = layer.getContext("2d")!;
+  const pixels = buffer.createImageData(w,h);
+  const gain = .19+.81*light;
+  for (let j=0;j<h;j++) {
+    const dy = (.5-(j+.5)/h)*p.height/p.focal;
+    const up = p.forward[2]+dy*p.up[2];
+    const east = p.forward[0]+dy*p.up[0], north = p.forward[1]+dy*p.up[1];
+    for (let i=0;i<w;i++) {
+      const dx = ((i+.5)/w-.5)*p.width/p.focal;
+      const x=east+dx*p.right[0], y=north+dx*p.right[1];
+      const az=Math.atan2(x,y)/radians;
+      const alt=Math.atan2(up,Math.sqrt(x*x+y*y))/radians;
+      if (alt>obstruction(scene,az)) continue;
+      const k=(j*w+i)*4;
+      const u=Math.floor(((az+photo.north+360)%360)/360*photo.image.width);
+      const v=Math.min(photo.image.height-1,Math.max(0,Math.floor((photo.horizon-alt/180)*photo.image.height)));
+      const source=(v*photo.image.width+u)*4;
+      for (let c=0;c<3;c++) pixels.data[k+c]=photo.image.data[source+c]*gain;
+      pixels.data[k+3]=255;
+    }
+  }
+  buffer.putImageData(pixels,0,0);
+  ctx.drawImage(layer,0,0,p.width,p.height);
 }

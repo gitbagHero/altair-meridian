@@ -80,6 +80,8 @@
             <option value="hills">低丘旷野</option>
             <option value="city">住宅街区</option>
             <option value="none">关闭地景</option>
+            <option id="photo-option" value="photo" hidden>我的地景</option>
+            <option value="edit">导入 / 校准照片…</option>
           </select>
           <div class="picker">
             <input id="search" type="search" role="combobox" aria-label="搜索天体" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="搜索星名或编号" />
@@ -190,6 +192,21 @@
         </details>
         <small id="quality-message" role="status"></small>
       </section>
+      <dialog id="photo-editor" class="workspace" aria-labelledby="photo-title">
+        <form method="dialog"><button aria-label="关闭地景编辑">×</button></form>
+        <h2 id="photo-title">我的地景</h2>
+        <p id="photo-status" role="status"></p>
+        <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="全景照片" />
+        <div id="photo-controls" hidden>
+          <canvas id="trace" width="960" height="480" aria-label="地景遮挡轮廓预览"></canvas>
+          <div class="tool-row">
+            <label>正北位置 <input type="range" min="0" max="359.5" step=".5" id="north"><output id="north-value"></output></label>
+            <label>水平线 <input type="range" min="30" max="70" step=".5" id="level"><output id="level-value"></output></label>
+            <button id="clear-trace">轮廓归平</button>
+          </div>
+        </div>
+        <div class="tool-row"><button id="use-photo" class="confirm" disabled>应用地景</button><button id="forget-photo">移除照片</button></div>
+      </dialog>
       <dialog id="practice" aria-labelledby="practice-title">
         <form method="dialog"><button aria-label="退出校准">×</button></form>
         <h2 id="practice-title">按我看到的星校准</h2>

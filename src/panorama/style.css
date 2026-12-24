@@ -261,3 +261,12 @@ main:has(#lessons:not([hidden])) #split, .split #disc { display: none; }
 .split #details #aliases { display:none; }
 .split #notice { z-index: 2; }
 @media(max-width:1100px) { #split-tools :is(button,select) { padding: 6px 8px; } }
+#landscape { width: 108px; }
+.workspace { width: min(880px,94vw); max-height: 94vh; padding: 22px; border: var(--line); border-radius: 18px; color: #dbe9ff; background: #0b1929; font-size: 14px; }
+.workspace::backdrop { background: #020919c9; }
+.workspace form[method=dialog] { float: right; }
+.workspace p { color: var(--muted); }
+.workspace .confirm { background: #f4d4a1; color: #081527; }
+.tool-row { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.tool-row input { vertical-align: middle; accent-color: var(--gold); }
+#trace { position: static; display: block; width: min(100%,96vh); height: auto; margin: 14px auto; cursor: crosshair; }

@@ -1,3 +1,4 @@
+import { localScene } from "./local-scene";
 import { splitView } from "./split";
 import { connectChart } from "./return";
 import { lessonPanel } from "./lesson-panel";
@@ -11,7 +12,7 @@ import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
 import { labels } from "./labels";
 import { bindCamera, perspective, type Projection } from "./camera";
-import { blocked, paintTerrain, sightLine, type Landscape } from "./terrain";
+import { blocked, paintTerrain, sightLine } from "./terrain";
 import { fitCanvas, paintHorizon, paintCompass } from "./scene";
 import { describeTarget, targetById, type Target } from "../targets";
 import { resultTitle, searchTargets } from "../target-search";
@@ -44,8 +45,7 @@ function showNotice(text: string) {
 
 const canvas = get<HTMLCanvasElement>("sky");
 const landscape = get<HTMLSelectElement>("landscape");
-const ground = () => landscape.value as Landscape;
-landscape.onchange = schedule;
+const ground = localScene(landscape,schedule,playback.pause);
 const atmosphere = get<HTMLInputElement>("atmosphere");
 const twilight = get<HTMLInputElement>("twilight");
 const environment = get<HTMLDetailsElement>("environment");

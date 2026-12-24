@@ -32,6 +32,7 @@ function outline(scene: Landscape) {
       path.lineTo(pt.x,pt.y);
     }
     path.closePath();
+    silhouettes.clear();
     silhouettes.set(scene,path);
   }
   return path;
