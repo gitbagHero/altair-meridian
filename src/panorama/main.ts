@@ -1,3 +1,4 @@
+import { previewNight } from "./night";
 import { glowPanel } from "./glow";
 import { localScene } from "./local-scene";
 import { splitView } from "./split";
@@ -149,6 +150,22 @@ get("calibrate").onclick = () => {
   });
 };
 
+get("preview-night").onclick=()=>{
+  if (!model) return;
+  playback.pause();
+  const wasTracking=tracking;
+  follow(false);
+  const ok=previewNight(site,model.instant,selected ?? model.moon.target,ground(),instant=>{
+    playback.restore(instant);
+    render();
+    return sky?.phase ?? "";
+  },keep=>{ if (!keep && wasTracking) follow(true); });
+  if (!ok) {
+    follow(wasTracking);
+    showNotice("此地缺少对应的当地时刻，请调整日期后再试。");
+  }
+};
+
 function follow(on: boolean) {
   tracking = on;
   track.setAttribute("aria-pressed", String(on));
@@ -197,6 +214,7 @@ get("dismiss").onclick = () => select();
 center.onclick = aim;
 track.onclick = () => { follow(!tracking); schedule(); };
 window.addEventListener("keydown", event => {
+  if (document.querySelector("dialog[open]")) return;
   if (event.key === "Escape" && environment.open) { environment.open = false; return; }
   if (event.key === "Escape" && !event.isComposing && !(event.target instanceof HTMLInputElement)) select();
 });
@@ -267,7 +285,7 @@ function render() {
   const current = observe(site, date.value, time.value, playback.sync());
   get<HTMLDialogElement>("practice").close();
   model = current && skyModel(current);
-  get<HTMLButtonElement>("carry").disabled = !model;
+  get<HTMLButtonElement>("preview-night").disabled = get<HTMLButtonElement>("carry").disabled = !model;
   quality.update(site, model?.instant);
   illuminate();
   updateDetails();

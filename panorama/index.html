@@ -95,6 +95,14 @@
           </div>
         </div>
       </header>
+      <div id="observing"><button id="preview-night" title="预演选中天体，未选择时预演月亮">整夜预演</button></div>
+      <dialog class="workspace" id="overnight" aria-labelledby="night-title">
+        <div class="night-row"><strong id="night-title"></strong><span id="night-value"></span><span id="night-info"></span></div>
+        <canvas id="night-plot" width="1440" height="126" aria-label="金色曲线为目标高度，棕色为地景，底色表示天光"></canvas>
+        <input id="night-time" aria-label="预演当地时刻" type="range" min="0" step="1">
+        <div class="night-row"><span id="night-start"></span><span>金线为目标高度 · 棕色为地景 · 底色为天光</span><span id="night-end"></span></div>
+        <div class="tool-row"><button id="night-run">播放</button><button id="night-restore">还原时刻</button><button id="night-keep" class="confirm">停在此刻</button></div>
+      </dialog>
       <button id="learn" aria-controls="lessons" aria-expanded="false">裸眼寻星</button>
       <section id="lessons" aria-label="裸眼寻星" hidden>
         <button id="exit-lessons" aria-label="退出寻星">×</button>
