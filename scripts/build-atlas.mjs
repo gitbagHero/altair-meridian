@@ -5,6 +5,7 @@ const file = await readFile(process.argv[2]);
 const bytes = await parseAtlas(Uint8Array.from(file).buffer);
 const sites = JSON.parse(await readFile("src/data/cities.json","utf8"));
 const samples = [
+  {name:"博尔德样点",latitude:40.015,longitude:-105.27},
   {name:"北京市中心",latitude:39.9042,longitude:116.4074},
   {name:"北京郊区怀柔",latitude:40.316,longitude:116.631},
   {name:"远洋样点",latitude:0,longitude:-140},

@@ -45,7 +45,8 @@ function showNotice(text: string) {
 
 const canvas = get<HTMLCanvasElement>("sky");
 const landscape = get<HTMLSelectElement>("landscape");
-const ground = localScene(landscape,schedule,playback.pause);
+const scenes = localScene(landscape,schedule,playback.pause,()=>site,chooseSite);
+const ground = scenes.current;
 const atmosphere = get<HTMLInputElement>("atmosphere");
 const twilight = get<HTMLInputElement>("twilight");
 const environment = get<HTMLDetailsElement>("environment");
@@ -272,6 +273,7 @@ function render() {
   showNotice(current ? "" : "请检查日期和时间，该地点可能没有这个当地时刻。");
 }
 function chooseSite(item: typeof site) {
+  scenes.update(item);
   playback.manual();
   site = item;
   city.value = "";

@@ -1,3 +1,4 @@
+import sample from "./boulder.json";
 import { blend } from "./daylight";
 import { paintResidences, roofAngle } from "./residences";
 import { direction, radians, type Aim, type Projection } from "./camera";
@@ -6,7 +7,8 @@ export type Profile = {
   angles:Float32Array; layer:HTMLCanvasElement;
   photo:{image:ImageData; north:number; horizon:number; trace:Float32Array};
 };
-export type Landscape = "none" | "hills" | "city" | Profile;
+export type Landscape = "none" | "hills" | "city" | "boulder" | Profile;
+export const boulder = {name:"博尔德样点",latitude:sample.latitude,longitude:sample.longitude,timeZone:"America/Denver"};
 const samples = 360 * 50;
 
 function ring(fn: (az: number) => number) {
@@ -70,7 +72,11 @@ const hedge = ring(az => {
 });
 const skyline = distant.map((v, i) => Math.max(v, near[i], grove[i]));
 
+const profile=Float32Array.from(sample.angles);
+const mountains=ring(az=>height(profile,az));
+
 export function obstruction(scene: Landscape, az: number) {
+  if (scene==="boulder") return height(mountains,az);
   if (typeof scene==="object") return height(scene.angles,az);
   if (scene === "city") return Math.max(roofAngle(az), height(street, az), height(hedge, az));
   return scene === "none" ? 0 : height(skyline, az);
@@ -152,6 +158,13 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
 }
 
 export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape, light: number) {
+  if (scene==="boulder") {
+    if (sightLine(p,0,p.height).altitude<=11) {
+      hill(ctx,p,mountains,blend([17,33,48],[86,111,136],light));
+      meadow(ctx,p,light);
+    }
+    return;
+  }
   if (typeof scene==="object") return rasterTerrain(ctx,p,scene,light);
   if (scene === "none" || sightLine(p, 0, p.height).altitude > (scene === "city" ? 15 : 6)) return;
   if (scene === "city") {

@@ -1,11 +1,12 @@
-import type { Landscape, Profile } from "./terrain";
+import type { Site } from "../favorites";
+import { boulder, type Landscape, type Profile } from "./terrain";
 
 export function photoProfile(rows: Float32Array, north:number, horizon:number) {
   const shift = Math.round(north/360*rows.length);
   return rows.map((_,i)=>Math.max(0,Math.min(89,(horizon-rows[(i+shift)%rows.length])*180)));
 }
 
-export function localScene(select:HTMLSelectElement,schedule:()=>void,pause:()=>void) {
+export function localScene(select:HTMLSelectElement,schedule:()=>void,pause:()=>void,site:()=>Site,change:(s:Site)=>void) {
   const get = <T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
   const dialog=get<HTMLDialogElement>("photo-editor"), file=get<HTMLInputElement>("photo-file");
   const editor=get<HTMLCanvasElement>("trace"), ctx=editor.getContext("2d")!;
@@ -111,9 +112,34 @@ export function localScene(select:HTMLSelectElement,schedule:()=>void,pause:()=>
     generation++; source=undefined; file.value="";
     editor.width=editor.width;
   };
+  const sample=get<HTMLDialogElement>("terrain-sample");
+  let original:Site|undefined;
+  get("use-sample").onclick=()=>{
+    original ??= site();
+    choose("boulder");
+    get("leave-sample").hidden=false;
+    change(boulder);
+    sample.close();
+  };
+  function leave(restore:boolean) {
+    const old=original;
+    original=undefined;
+    get("leave-sample").hidden=true;
+    if (previous==="boulder") choose("hills");
+    if (old && restore) change(old);
+  }
   select.onchange=()=>{
+    if (select.value==="boulder") {
+      select.value=previous;
+      pause(); sample.showModal();
+      return;
+    }
+    if (select.value==="leave") { leave(true); return; }
     if (select.value==="edit") { select.value=previous; edit(); }
     else choose(select.value);
   };
-  return ()=> (select.value==="photo" ? saved! : select.value) as Landscape;
+  return {
+    current:()=> (select.value==="photo" ? saved! : select.value) as Landscape,
+    update(next:Site) { if (original && next!==boulder) leave(false); },
+  };
 }

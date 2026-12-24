@@ -37,3 +37,11 @@ it("bounds the entire residential skyline and leaves streets and narrow gaps ope
   expect(obstruction("city", 360)).toBe(heights[0]);
   expect(obstruction("city", -1)).toBe(heights.at(-100));
 });
+
+it("keeps the Boulder southwest ridge in the visibility mask and the east open",()=>{
+  expect(obstruction("boulder",217)).toBeCloseTo(10.1);
+  expect(obstruction("boulder",90)).toBeCloseTo(0);
+  expect(obstruction("boulder",-90)).toBeCloseTo(3.51);
+  expect(blocked("boulder",{azimuth:217,altitude:9})).toBe(true);
+  expect(blocked("boulder",{azimuth:217,altitude:11})).toBe(false);
+});

@@ -81,6 +81,8 @@
             <option value="city">住宅街区</option>
             <option value="none">关闭地景</option>
             <option id="photo-option" value="photo" hidden>我的地景</option>
+            <option value="boulder">博尔德山景</option>
+            <option id="leave-sample" value="leave" hidden>返回原地点</option>
             <option value="edit">导入 / 校准照片…</option>
           </select>
           <div class="picker">
@@ -192,6 +194,16 @@
         </details>
         <small id="quality-message" role="status"></small>
       </section>
+      <dialog id="terrain-sample" class="workspace" aria-labelledby="sample-title">
+        <form method="dialog"><button aria-label="取消切换样点">×</button></form>
+        <h2 id="sample-title">博尔德 · 落基山麓</h2>
+        <p>美国科罗拉多州 · 40.015°N，105.270°W · 海拔约 1628 米</p>
+        <p>试着面向西南 217°，山脊最高约 10.1°。东面较开阔。只计算 0.5–10 公里的地形，忽略近处房屋、树木与更远的山峰。地面草地为示意。</p>
+        <p>高程网格约 117 米。与低一级分辨率对比，95% 方向的差异在 0.41° 以内，最大约 4.48°。这只反映采样差异。</p>
+        <p>切换会保留当地钟表时间，重置原地点临时亮度和校准。可从地景菜单返回原地点。</p>
+        <p><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Mapzen Terrain Tiles · USGS · 2026-12-24 取样</a></p>
+        <button class="confirm" id="use-sample">切换到博尔德样点</button>
+      </dialog>
       <dialog id="photo-editor" class="workspace" aria-labelledby="photo-title">
         <form method="dialog"><button aria-label="关闭地景编辑">×</button></form>
         <h2 id="photo-title">我的地景</h2>

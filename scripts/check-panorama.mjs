@@ -638,6 +638,22 @@ try {
   await settle();
   assert.equal(await el("#course-list button").first().getAttribute("data-course"),"cross");
   await el("#exit-lessons").click();
+  const localTime = await el("#time").inputValue();
+  await landscape.selectOption("boulder");
+  assert.equal(await el("#site").innerText(),"悉尼");
+  await el("#use-sample").click();
+  await settle();
+  assert.equal(await el("#site").innerText(),"博尔德样点");
+  assert.equal(await el("#time").inputValue(),localTime);
+  assert.equal(await el("#zone").innerText(),"America/Denver");
+  assert.match(await el("#quality-value").textContent(),/15.59/);
+  await landscape.selectOption("leave");
+  assert.equal(await el("#site").innerText(),"悉尼");
+  await landscape.selectOption("boulder");
+  await el("#use-sample").click();
+  await chooseCity("北京");
+  assert.equal(await landscape.inputValue(),"hills");
+  assert.ok(await el("#leave-sample").evaluate(o=>o.hidden));
   const fallback = await browser.newPage();
   await fallback.route("**/*eso0932a*.jpg", route => route.abort());
   await fallback.addInitScript(() => {
