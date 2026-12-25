@@ -16,7 +16,7 @@ header, footer {
   display: flex; align-items: center; justify-content: space-between;
   pointer-events: none; gap: 12px;
 }
-header { top: 0; background: linear-gradient(#040a14ab,transparent); z-index: 3; }
+header { top: 0; background: linear-gradient(#040a14ab,transparent); z-index: 5; }
 footer { bottom: 0; background: linear-gradient(transparent,#040a14d9); font-variant-numeric: tabular-nums; }
 header > *, footer > * { pointer-events: auto; }
 .brand { display: flex; gap: 11px; align-items: center; color: var(--gold); font: 22px Georgia,serif; }
@@ -327,6 +327,12 @@ main:has(#lessons:not([hidden])) #split, .split #disc { display: none; }
   left: calc(var(--panel-width) + 12px); top: auto; bottom: var(--foot);
   width: min(224px,26vw); max-height: calc(50% - var(--foot) - 20px); padding: 12px;
 }
+/* The right pane occupies 58%. Reserve its centre, the target ring and label. */
+.split #conditions {
+  width: min(334px, calc((100% - var(--panel-width)) / 2 - var(--edge) - 62px));
+  padding-inline: 12px;
+}
+.split #conditions :is(input,select,button) { min-width: 0; max-width: 100%; }
 .split #notice { z-index: 2; }
 @media(max-width:1100px) { #split-tools :is(button,select) { padding: 6px 8px; } }
 .workspace { width: min(880px,94vw); max-height: 94vh; padding: 22px; border: var(--line); border-radius: 18px; color: #dbe9ff; background: #0b1929; font-size: 14px; }
@@ -487,4 +493,9 @@ main:has(#conditions:not([hidden])) #actions { visibility: hidden; }
 @media(max-height:450px) and (min-width:681px) {
   nav { max-height: calc(100dvh - 210px); }
   nav button { height: min(31px,calc((100dvh - 267px)/3)); }
+}
+
+/* Keep the centre reticle clear. Long notes scroll behind the sticky actions. */
+@media(max-width:560px) and (min-height:540px) {
+  #details:has(#more-info[aria-expanded=true]) { max-height: calc(50% - var(--detail-top) - 22px); }
 }

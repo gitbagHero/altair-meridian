@@ -47,6 +47,9 @@ export function bindPanels() {
     get("details").scrollTop=0;
   };
   more.onclick=()=>expand(more.getAttribute("aria-expanded")!=="true");
+  for (const id of ["center","track"]) get(id).addEventListener("click",()=>{
+    if (more.offsetWidth && more.getAttribute("aria-expanded")==="true") expand(false);
+  });
   new MutationObserver(()=>expand(false)).observe(get("target-name"),{childList:true});
   get("close-conditions").addEventListener("click",()=>get("quality").focus());
   get("exit-lessons").addEventListener("click",()=>{

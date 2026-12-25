@@ -84,6 +84,55 @@ try {
     await click("dismiss");
     await click("reset");
   }
+  // Hit-test the actual option and the sky, not only panel bounding boxes.
+  const clearCentre = async () => {
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.ok(await el("sky").evaluate(sky=>{
+      const b=sky.getBoundingClientRect();
+      return [-16,0,16].every(y=>[-16,0,16,52].every(x=>
+        document.elementFromPoint(b.x+b.width/2+x,b.y+b.height/2+y)===sky));
+    }),"target and name must be unobstructed");
+  };
+  await el("date").fill("2026-01-15");
+  for (const [width,height] of [[1280,800],[390,844],[375,667],[320,568],[1024,640],[960,580]]) {
+    await page.setViewportSize({width,height});
+    await el("quality").click();
+    await el("city").fill("悉尼");
+    await el("cities").getByRole("option").first().click();
+    assert.equal(await el("site").innerText(),"悉尼");
+    await el("city").fill("北京");
+    await el("city").press("Enter");
+    assert.ok(await el("conditions").isVisible());
+    await el("search").fill("天狼");
+    await el("search").press("Escape");
+    assert.ok(await el("conditions").isVisible());
+    await el("search").fill("天狼星");
+    const option=el("targets").getByRole("option").first();
+    await option.click({trial:true});
+    if(width===390) await el("search").press("Enter");
+    else await option.click();
+    assert.ok(await el("conditions").isHidden() && await el("details").isVisible());
+    assert.equal(await el("target-name").innerText(),"天狼");
+    await clearCentre();
+    if (await el("more-info").isVisible()) {
+      await el("more-info").click();
+      await clearCentre();
+      await el("center").click();
+      await clearCentre();
+    }
+    if(width>=960){
+      await el("split").click();
+      await el("quality").click();
+      await el("manual summary").click();
+      assert.ok(await el("conditions").evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+      await clearCentre();
+      await el("manual summary").click();
+      await el("close-conditions").click();
+      await el("join").click();
+    }
+    await el("dismiss").click();
+  }
+  await el("date").fill("2026-08-15");
   await el("city").fill("Santa Cruz de la Sierra");
   await el("city").press("Enter");
   assert.equal(await el("site").innerText(),"Santa Cruz de la Sierra");

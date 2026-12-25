@@ -242,6 +242,10 @@ function select(target?: Target, centerOnTarget = false) {
 }
 
 panoramaPicker(search, get("targets"), searchTargets, resultTitle, target => {
+  // City lookup keeps the light settings open for comparison. A star lookup
+  // needs the centre of the sky and the target card back, even on phones.
+  if (!get("conditions").hidden) get("close-conditions").click();
+  if (!get("lessons").hidden) get("exit-lessons").click();
   search.value = "";
   select(target, true);
   canvas.focus({ preventScroll: true });
