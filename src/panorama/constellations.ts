@@ -126,7 +126,7 @@ export function drawConstellationNames(ctx: CanvasRenderingContext2D, p: Project
   ctx.shadowColor = "#020916";
   ctx.shadowBlur = 5;
   const origin = ctx.canvas.getBoundingClientRect();
-  const panels = Array.from(document.querySelectorAll("nav,#disc,#details,#conditions,#observing,#quality,#learn,#hop-bar"),
+  const panels = Array.from(document.querySelectorAll("nav,#actions,#layers,#disc,#details,#conditions,#observing,#quality,#learn,#hop-bar"),
     el=>el.getBoundingClientRect()).filter(rect=>rect.width > 0 && rect.height > 0);
   const bright = marks.filter(m=>m.light.radius || m.light.magnitude < 3.5);
   for (const center of constellationCenters(p,model,scene)) {

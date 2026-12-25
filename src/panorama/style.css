@@ -83,29 +83,64 @@ input::placeholder { color: #9db0c9; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
 canvas:focus-visible { outline: 1px solid #e3cb9266; outline-offset: -2px; }
-nav {
-  position: absolute; right: 26px; top: 50%; transform: translateY(-50%); display: grid;
-  border: var(--line); padding: 4px; background: var(--panel); border-radius: 15px;
+/* Keep pointing controls separate from toggles and secondary activities. */
+nav, #actions {
+  position: absolute; right: var(--edge); display: flex; gap: 4px; padding: 4px;
+  border: var(--line); background: var(--panel); border-radius: 14px;
+  box-shadow: 0 4px 18px #01061024;
 }
-nav button { display: grid; place-items: center; border: 0; width: 58px; height: 40px; font-size: 21px; padding: 0; }
-nav .sky-layer { font-size: 12px; height: 54px; gap: 2px; align-content: center; }
-nav .sky-layer[aria-pressed=true] { box-shadow: inset 3px 0 var(--gold); }
-@media (max-height: 620px) {
+main { --edge: 30px; --tools-top: 76px; }
+nav { top: 50%; transform: translateY(-50%); flex-direction: column; }
+.camera-tools, #layers { display: grid; gap: 2px; }
+nav button, #actions button {
+  display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0;
+  background: transparent; border: 0; border-radius: 8px; color: #cdddef;
+}
+nav button { width: 62px; height: 38px; font-size: 21px; }
+nav svg, #actions svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linejoin: round; stroke-linecap: round; }
+#layers { border-top: var(--line); padding-top: 5px; }
+#layers button, #layers-toggle { font-size: 12px; height: 52px; flex-direction: column; gap: 3px; }
+nav button[aria-pressed=true], #actions button[aria-expanded=true], #layers-toggle[aria-expanded=true] {
+  background: #203956; color: var(--gold); box-shadow: inset 3px 0 var(--gold);
+}
+#actions { top: var(--tools-top); align-items: center; }
+#observing { display: flex; gap: 3px; }
+#actions button { height: 31px; font-size: 13px; padding: 0 11px; white-space: nowrap; }
+#actions svg { color: var(--gold); width: 16px; height: 16px; }
+#actions #quality { color: var(--gold); border-left: var(--line); border-radius: 0 8px 8px 0; }
+:is(nav,#actions) button:enabled:hover { background-color: #294465; color: #fff0d4; }
+:is(button,a,summary,textarea,select,input):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#actions #tools-toggle, nav #layers-toggle { display: none; }
+main:has(:is(#conditions,#lessons):not([hidden])) nav { visibility: hidden; }
+main:has(#overnight[open]) #actions { visibility: hidden; }
+@media(max-width:960px) {
+  main { --edge: 16px; --tools-top: 64px; }
+}
+@media(max-width:680px) {
+  main { --edge: 12px; --tools-top: 96px; }
+}
+@media(max-height:715px) {
+  #layers button { height: 35px; }
+  #layers button svg { display: none; }
   nav button { height: 32px; }
-  nav .sky-layer { height: 34px; }
-  nav .sky-layer svg { display: none; }
 }
-@media (max-width: 755px) and (min-height: 620px) {
-  nav { top: calc(50% - 50px); max-height: calc(100% - 412px); overflow-y: auto; }
+@media(max-width:800px), (max-height:610px) {
+  #actions #tools-toggle, nav #layers-toggle { display: flex; }
+  #actions { z-index: 2; }
+  #tools-toggle[aria-expanded=false] + #observing, #layers-toggle[aria-expanded=false] + #layers { display: none; }
+  #observing, #layers {
+    position: absolute; padding: 5px; border-radius: 13px; border: var(--line);
+    background: #0b192c; box-shadow: 0 8px 28px #0207118c; overflow-y: auto; overscroll-behavior: contain;
+  }
+  #observing { top: calc(100% + 5px); left: 0; flex-direction: column; max-height: calc(100dvh - var(--tools-top) - 62px); }
+  #observing button { justify-content: flex-start; height: 38px; flex: none; }
+  nav { z-index: 1; }
+  nav button { width: 44px; height: 36px; }
+  nav #layers-toggle { height: 47px; border-top: var(--line); }
+  #layers { right: calc(100% + 8px); top: 50%; transform: translateY(-50%); max-height: 70dvh; }
+  #layers button { width: 116px; height: 38px; padding-left: 12px; flex-direction: row; justify-content: flex-start; gap: 9px; font-size: 13px; }
+  #layers button svg { display: block; }
 }
-@media (max-width: 755px) and (max-height: 790px) {
-  nav .sky-layer { height: 36px; }
-  nav .sky-layer svg { display: none; }
-}
-@media (max-height: 535px) and (min-width: 621px) {
-  nav { grid-template-columns: repeat(2,58px); top: 48%; }
-}
-nav button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 #angles { color: #dbe9ff; font-size: 14px; }
 
 #overlay, #lights, #figure-lines, #artwork { pointer-events: none; }
@@ -115,7 +150,6 @@ nav button svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.
 }
 #artwork img { position: absolute; top: 0; left: 0; transform-origin: 0 0; mix-blend-mode: screen; }
 #environment a { color: var(--muted); text-underline-offset: 2px; }
-#names { font-size: 16px; }
 
 #details {
   position: absolute; top: 99px; left: 30px; width: 260px; max-height: calc(100% - 210px);
@@ -145,7 +179,6 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   .moment + .moment { padding-left: 2px; }
   footer { padding-bottom: 112px; }
   #details { width: 225px; padding: 11px; max-height: calc(100% - 230px); }
-  nav { right: 10px; }
 }
 @media (max-width: 820px) {
   .brand div { display: none; }
@@ -180,8 +213,7 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #environment > div { left: -36px; }
 }
 
-#quality, #conditions { position: absolute; top: 84px; right: 30px; }
-#quality { color: var(--gold); font-size: 13px; }
+#conditions { position: absolute; top: 84px; right: 30px; }
 #conditions {
   z-index: 2; width: min(334px, 94vw); max-height: calc(100% - 192px); overflow-y: auto;
   border-radius: 16px; background: #091524f7; border: var(--line); padding: 16px 18px;
@@ -197,15 +229,15 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #conditions #apply-reading { width: 100%; color: #091524; background: var(--gold); margin: 10px 0; }
 #conditions #quality-message { color: var(--gold); }
 @media (max-width: 960px) {
-  #quality, #conditions { right: 16px; top: 70px; }
+  #conditions { right: 16px; top: 70px; }
 }
 @media (max-width: 620px) {
-  #quality, #conditions { right: 10px; top: 110px; }
+  #conditions { right: 10px; top: 110px; }
   #conditions { max-height: calc(100% - 260px); }
 }
 #conditions a { color: var(--gold); }
-#quality[aria-expanded=true] { visibility: hidden; }
-#conditions { background: #091524; }
+#conditions { background: #091524; z-index: 4; }
+main:has(#conditions:not([hidden])) #actions { visibility:hidden; }
 #visibility { font-size: 13px; color: var(--muted); margin-top: 5px; }
 .comparison { display: flex; gap: 6px; flex-wrap: wrap; }
 #practice {
@@ -241,8 +273,6 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
   #mini { width: 135px; }
 }
 
-#learn { position: absolute; right: 194px; top: 84px; color: var(--gold); font-size: 13px; }
-#learn[aria-expanded=true], main:has(#conditions:not([hidden])) #learn { visibility: hidden; }
 #lessons {
   position: absolute; right: 26px; top: 137px; z-index: 1;
   background: #091524f7; border-radius: 16px; border: var(--line);
@@ -263,9 +293,6 @@ h2 { margin: 0; font-size: 21px; color: var(--gold); font-weight: 500; }
 #roster { border-top: var(--line); padding-top: 10px; line-height: 2; }
 #lessons summary { cursor: pointer; }
 #members .unavailable { color: #96a3b3; }
-main:has(#lessons:not([hidden])) nav { visibility: hidden; }
-@media (max-width:960px) { #learn { top: 70px; right: 180px; } #lessons { right: 16px; } }
-@media (max-width:620px) { #learn { top:110px; right:174px; } #lessons { top:155px; max-height:calc(100% - 310px); } }
 #lesson-phase { color: #a0cbdb; margin-left: 12px; }
 #lesson-key { margin-top: 10px; }
 #lesson-card :is(button:not(#back-courses), select) { margin: 7px 0; padding: 6px 10px; }
@@ -324,9 +351,6 @@ main:has(#lessons:not([hidden])) #split, .split #disc { display: none; }
 .readings { display: grid; grid-template-columns: repeat(2,1fr); gap: 3px 10px; margin-top: 9px; }
 #glow-error { color: #f4b895; }
 #glow-state { color: var(--gold); }
-#observing { position: absolute; top: 84px; right: 282px; display: flex; gap: 8px; }
-#observing button { color: var(--gold); font-size: 13px; }
-main:has(:is(#conditions,#lessons):not([hidden])) #observing { display: none; }
 #overnight { position:fixed; margin: auto auto 14px; padding: 14px 20px; font-size: 13px; font-variant-numeric: tabular-nums; }
 #overnight::backdrop { background: transparent; }
 #night-title { color:var(--gold); }
@@ -336,7 +360,6 @@ main:has(:is(#conditions,#lessons):not([hidden])) #observing { display: none; }
 #night-time + .night-row { font-size: 12px; color: var(--muted); }
 #overnight .tool-row { justify-content:center; margin-top: 8px; }
 main:has(#overnight[open]) :is(footer,#disc,nav,#observing,#learn,#quality) { visibility:hidden; }
-@media(max-width:960px) { #observing { right: 268px; top:70px; } }
 main:has(#overnight[open]) #credit { visibility: visible; position: fixed; right: 24px; top: 128px; }
 #kit-dialog { width: min(710px,94vw); }
 #kit-dialog h2:nth-of-type(2) { margin-top: 22px; padding-top: 18px; border-top: var(--line); }
@@ -361,7 +384,6 @@ main:has(#overnight[open]) #credit { visibility: visible; position: fixed; right
 @media (max-width:960px) { #hop-bar:not([hidden]) { bottom: 144px; flex-wrap: wrap; width: 248px; justify-content: center; } }
 main:has(#hop-bar:not([hidden])) #details { visibility: hidden; }
 @media (max-width: 755px) {
-  #observing { top: auto; right: 12px; bottom: 164px; flex-direction: column; }
   main:has(#hop-bar:not([hidden])) :is(#observing,#disc) { visibility: hidden; }
 }
 

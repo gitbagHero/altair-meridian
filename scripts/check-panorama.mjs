@@ -275,6 +275,7 @@ try {
   assert.equal(await el("#grid").getAttribute("aria-pressed"), "true");
   await page.setViewportSize({width:844,height:390});
   await settle();
+  await el("#layers-toggle").click();
   for (const id of ["quality","constellation-art","grid"]) {
     assert.ok(await el("#"+id).evaluate(button=>{
       const rect=button.getBoundingClientRect();
@@ -283,8 +284,17 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   await settle();
-  assert.ok(await page.evaluate(()=>document.querySelector("nav").getBoundingClientRect().bottom <
-    document.querySelector("#observing").getBoundingClientRect().top));
+  await el("#constellation-names").click();
+  await page.keyboard.press("Escape");
+  assert.ok(await el("#layers").isHidden());
+  await el("#layers-toggle").click();
+  assert.equal(await el("#constellation-names").getAttribute("aria-pressed"),"true");
+  await el("#constellation-names").click();
+  await el("#tools-toggle").click();
+  assert.ok(await el("#layers").isHidden());
+  assert.ok(await el("#preview-night").isVisible());
+  await page.keyboard.press("Escape");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"tools-toggle");
   await page.setViewportSize({ width: 1024, height: 720 });
   await settle();
   assert.equal(await sky.evaluate(c => c.width), 1024);
@@ -318,6 +328,14 @@ try {
   await settle();
   assert.equal(await matrix(),firstMatrix);
   assert.ok(await artwork.evaluate(el=>el.childElementCount > 0 && el.childElementCount < 85));
+  for (const mask of [5,7,6,2,3,1,0,4]) {
+    for(const [i,b] of [linesButton,namesButton,artButton].entries())
+      if (await b.getAttribute("aria-pressed")!==String(!!(mask & (1<<i)))) await b.click();
+    await settle();
+    assert.equal(await lineLayer.isVisible(),!!(mask&1));
+    assert.equal(await artwork.isVisible(),!!(mask&4));
+    assert.equal((await drawnNames()).includes("猎户座"),!!(mask&2));
+  }
   const noLines = await background();
   assert.equal(await linesButton.getAttribute("aria-pressed"),"false");
   assert.equal(await namesButton.getAttribute("aria-pressed"),"false");

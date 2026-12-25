@@ -102,7 +102,15 @@
           </div>
         </div>
       </header>
-      <div id="observing"><button id="preview-night" title="预演选中天体，未选择时预演月亮">整夜预演</button><button id="kit">视场与日志</button></div>
+      <div id="actions" role="group" aria-label="观测工具">
+        <button id="tools-toggle" aria-controls="observing" aria-expanded="false">观测工具 <span aria-hidden="true">⌄</span></button>
+        <div id="observing">
+          <button id="preview-night" title="预演选中天体，未选择时预演月亮"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z M17 3v6m-3-3h6"/></svg>整夜预演</button>
+          <button id="kit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M9 3v18m3-13h4m-4 4h4"/></svg>视场与日志</button>
+          <button id="learn" aria-controls="lessons" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-15 20 0-10 15-20 0Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>裸眼寻星</button>
+        </div>
+        <button id="quality" aria-controls="conditions" aria-expanded="false">夜空亮度 · 自动</button>
+      </div>
       <section id="hop-bar" hidden aria-label="参照星寻星">
         <span id="hop-title" aria-live="polite"></span>
         <button id="hop-back">上一步</button><button id="hop-next">下一步</button><button id="hop-end">结束</button>
@@ -139,7 +147,6 @@
         <div class="night-row"><span id="night-start"></span><span>金线为目标高度 · 棕色为地景 · 底色为天光</span><span id="night-end"></span></div>
         <div class="tool-row"><button id="night-run">播放</button><button id="night-restore">还原时刻</button><button id="night-keep" class="confirm">停在此刻</button></div>
       </dialog>
-      <button id="learn" aria-controls="lessons" aria-expanded="false">裸眼寻星</button>
       <section id="lessons" aria-label="裸眼寻星" hidden>
         <button id="exit-lessons" aria-label="退出寻星">×</button>
         <div id="courses">
@@ -188,7 +195,6 @@
           <details id="roster"><summary>查看各星条件</summary><div id="members"></div></details>
         </div>
       </section>
-      <button id="quality" aria-controls="conditions" aria-expanded="false">夜空亮度 · 自动</button>
       <section id="conditions" aria-label="夜空亮度" hidden>
         <button id="close-conditions" aria-label="收起夜空亮度">×</button>
         <h2>夜空亮度</h2>
@@ -330,17 +336,22 @@
         <small>蓝框为全景视场 · 金圈为中心 · 星图含肉眼难见的天体</small>
       </section>
       <nav aria-label="视角控制">
+        <div class="camera-tools" role="group" aria-label="缩放与回正">
         <button id="closer" aria-label="放大" title="放大 (+)">＋</button>
         <button id="wider" aria-label="缩小" title="缩小 (−)">−</button>
         <button id="reset" aria-label="视角回正" title="视角回正 (Home)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg></button>
-        <button id="names" aria-label="天体名称" aria-pressed="true" title="天体名称">名</button>
+        </div>
+        <button id="layers-toggle" aria-controls="layers" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg>图层</button>
+        <div id="layers" role="group" aria-label="显示图层">
+        <button id="names" aria-label="天体名称" aria-pressed="true" title="天体名称"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4h16v3M12 4v16m-4 0h8"/></svg>天体名称</button>
         <button id="constellation-lines" class="sky-layer" aria-pressed="false" title="星座连线 · 显示目录星形，不改变星点可见度">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 6-10 6 12 6-10"/><g fill="currentColor"><circle cx="3" cy="16" r="1.4"/><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="18" r="1.4"/><circle cx="21" cy="8" r="1.4"/></g></svg>星座连线</button>
         <button id="constellation-names" class="sky-layer" aria-pressed="false" title="星座名称 · 中文标注">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6V3h4m10 0h4v3M3 18v3h4m10 0h4v-3M7 10V7h10v3m-5-3v10m-3 0h6"/></svg>星座名称</button>
         <button id="constellation-art" aria-label="星座意象图" class="sky-layer" aria-pressed="false" title="星座意象图 · 显示半透明插图" aria-controls="artwork">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19C6 17 3 11 2 4Q8 6 12 13Q16 6 22 4C21 11 18 17 12 19ZM5 10l5 5m9-5-5 5M12 13v9"/><circle cx="12" cy="5" r="2"/></svg>意象图</button>
-        <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button>
+        <button id="grid" aria-label="地平网格" aria-pressed="false" title="地平网格"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg>地平网格</button>
+        </div>
       </nav>
       <div id="notice" role="status" hidden></div>
       <footer>
