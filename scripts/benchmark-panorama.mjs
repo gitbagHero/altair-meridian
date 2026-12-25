@@ -11,7 +11,8 @@ const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || "c
 const report = {browser:browser.version(), cpu:cpus()[0].model, platform:platform(), dpr:1, runs:[]};
 const save = () => writeFileSync(output+"/turns.json",JSON.stringify(report,null,2));
 try {
-  for (const [width,height] of [[1920,1080],[1280,800]]) {
+  const demo=process.argv.includes("--demo");
+  for (const [width,height] of (demo ? [[1920,1080]] : [[1920,1080],[1280,800]])) {
     const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1,timezoneId:"UTC"});
     await page.goto(server.resolvedUrls.local[0]+"panorama/");
     await page.locator("#date").fill("2026-08-15");
@@ -23,7 +24,7 @@ try {
           for (const b of document.querySelectorAll("button[id^='constellation-']"))
             if (b.getAttribute("aria-pressed")!==String(on)) b.click();
         },guides);
-        for (const seconds of [3,3,30]) {
+        for (const seconds of (demo ? [30] : [3,3,30])) {
           const result = await page.evaluate(async duration=>{
             const next = () => new Promise(resolve=>requestAnimationFrame(resolve));
             document.querySelector("#reset").click();
@@ -49,6 +50,7 @@ try {
           report.runs.push(row);
           console.log(JSON.stringify(row));
           save();
+          if (demo && row.within33<95) process.exitCode=1;
         }
         await page.screenshot({path:output+"/turn-"+width+"-"+scene+"-"+guides+".jpg"});
       }

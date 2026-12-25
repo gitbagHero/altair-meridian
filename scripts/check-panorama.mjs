@@ -38,6 +38,31 @@ try {
   assert.equal(await opened.locator("#target-name").innerText(),"河鼓二");
   assert.match(await opened.locator("#utc").innerText(),/13:15 UTC/);
   assert.match(await opened.locator("#coordinates").innerText(),/39.904.*116.407/);
+  // Walk the whole demo in the tab launched by the chart. Leaving via the
+  // normal return link must preserve the original chart even after playback.
+  const control=id=>opened.locator("#"+id);
+  await control("date").fill("2026-01-15");
+  await control("time").fill("21:00");
+  await control("quality").click();
+  await control("search").fill("天狼");
+  await control("targets").getByRole("option").first().click();
+  assert.ok(await control("conditions").isHidden());
+  assert.equal(await control("target-name").innerText(),"天狼");
+  await control("center").click();
+  for (const layer of ["lines","names","art"]) await control("constellation-"+layer).click();
+  await control("split").click();
+  await control("quality").click();
+  assert.ok(await control("sky").evaluate(c=>{
+    const b=c.getBoundingClientRect();
+    return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===c;
+  }));
+  await control("close-conditions").click();
+  await control("speed").selectOption("60");
+  await control("play").click();
+  await opened.waitForFunction(()=>document.querySelector("#time").value!=="21:00");
+  await control("play").click();
+  await control("join").click();
+  assert.equal(await control("target-name").innerText(),"天狼");
   await opened.locator("#time").fill("22:30");
   await opened.locator("#dismiss").click();
   await returnToChart(opened,"#back-chart");
@@ -122,7 +147,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P34.*2026-12-25/);
+  assert.match(await el("#credits").textContent(), /P39.*2026-12-26/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
