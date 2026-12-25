@@ -80,6 +80,7 @@
               <small>阶段按太阳几何高度划分。大气控制日间天光、低空衰减和月光散射，曙暮光控制日出日落附近的渐变与余晖。</small>
             </div>
           </details>
+          <label class="scene-field"><span>地景</span>
           <select id="landscape" aria-label="示意地景" title="示意地景与实际地点无关">
             <option value="hills">低丘旷野</option>
             <option value="city">住宅街区</option>
@@ -88,13 +89,15 @@
             <option value="boulder">博尔德山景</option>
             <option id="leave-sample" value="leave" hidden>返回原地点</option>
             <option value="edit">导入 / 校准照片…</option>
-          </select>
+          </select></label>
           <div class="picker">
-            <input id="search" type="search" role="combobox" aria-label="搜索天体" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="搜索星名或编号" />
+            <label for="search">天体</label>
+            <input id="search" type="search" role="combobox" aria-label="搜索天体" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="星名或编号" />
             <ul id="targets" role="listbox" hidden></ul>
           </div>
           <div class="picker">
-            <input id="city" type="search" role="combobox" aria-label="搜索城市" autocomplete="off" aria-controls="cities" aria-expanded="false" placeholder="搜索城市" />
+            <label for="city">城市</label>
+            <input id="city" type="search" role="combobox" aria-label="搜索城市" autocomplete="off" aria-controls="cities" aria-expanded="false" placeholder="地名" />
             <ul id="cities" role="listbox" hidden></ul>
           </div>
         </div>
@@ -345,8 +348,8 @@
           <span id="credit" hidden>银河 <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" title="已转换投影，调整亮度并抑制星点">CC BY 4.0</a></span>
         </div>
         <div class="dock">
-          <input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required />
-          <input id="time" aria-label="当地时间" type="time" required />
+          <label class="moment"><span>日期</span><input id="date" aria-label="观测日期" type="date" min="1900-01-01" max="2100-12-31" required /></label>
+          <label class="moment"><span>当地时间</span><input id="time" aria-label="当地时间" type="time" required /></label>
           <button class="go-now">此刻</button>
           <button id="play" aria-pressed="false">播放</button>
           <select id="speed" aria-label="每秒推进时间">

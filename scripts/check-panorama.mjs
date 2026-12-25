@@ -171,6 +171,19 @@ try {
   });
   assert.match(await el("#utc").innerText(), /13:59 UTC/);
   await el("#time").fill("21:00");
+  await el("#search").fill("牛");
+  await el("#search").press("ArrowDown");
+  assert.equal(await el("#search").getAttribute("aria-activedescendant"),"targets-1");
+  await el("#search").press("Escape");
+  assert.ok(await el("#targets").isHidden());
+  await el("#search").press("Tab");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"city");
+  await el("#city").fill("无此城市000000000000000000");
+  assert.equal(await el("#cities [role=status]").innerText(),"没有找到城市");
+  await el("#city").press("Escape");
+  await el("#search").focus();
+  assert.ok(await el("#targets").isVisible());
+  await el("#search").fill("");
   async function chooseCity(name) {
     await el("#city").fill(name);
     await el("#city").press("Enter");
