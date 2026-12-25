@@ -323,7 +323,7 @@ function draw() {
     }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0);
-  paintCompass(top, p);
+  paintCompass(top, p, get("disc").getBoundingClientRect());
   kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
   else paintSplit(p,model,selected?.id);

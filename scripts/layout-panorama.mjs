@@ -84,6 +84,30 @@ try {
     await click("dismiss");
     await click("reset");
   }
+  await page.setViewportSize({width:1280,height:800});
+  await page.evaluate(()=>{
+    const canvas=document.querySelector("#overlay"), ctx=canvas.getContext("2d");
+    const original=ctx.fillText;
+    window.ticks=[];
+    ctx.fillText=function(text,x,y,...args) {
+      if (/^\d+°$/.test(text)) window.ticks.push({text,x,y});
+      original.call(this,text,x,y,...args);
+    };
+  });
+  await el("reset").click();
+  await page.waitForFunction(()=>window.ticks.length);
+  assert.ok(await el("disc").evaluate(disc=>{
+    const b=disc.getBoundingClientRect();
+    return window.ticks.every(t=>t.x<b.left-16 || t.x>b.right+16 || t.y<b.top || t.y>b.bottom+12);
+  }),"compass text under mini map controls");
+  // Move the tick from the buttons to the map itself before collapsing it.
+  await el("sky").press("ArrowDown");
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  assert.ok(!await page.evaluate(()=>window.ticks.some(t=>t.text==="105°")));
+  await el("mini-toggle").click();
+  await page.waitForFunction(()=>window.ticks.some(t=>t.text==="105°"));
+  await el("mini-toggle").click();
+  await page.evaluate(()=>{delete document.querySelector("#overlay").getContext("2d").fillText; delete window.ticks;});
   // Hit-test the actual option and the sky, not only panel bounding boxes.
   const clearCentre = async () => {
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));

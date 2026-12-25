@@ -60,7 +60,7 @@ export function discMap(schedule: () => void, turn:(aim:Aim)=>void, choose:(star
     map.hidden = !map.hidden;
     toggle.setAttribute("aria-expanded", String(!map.hidden));
     toggle.textContent = map.hidden ? "展开小星盘" : "收起小星盘";
-    if (!map.hidden) schedule();
+    schedule(); // Compass labels depend on the footprint even when collapsed.
   };
   function circle(x:number, y:number, r:number, color:string, fill=false) {
     ctx.beginPath();

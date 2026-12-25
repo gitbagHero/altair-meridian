@@ -51,10 +51,12 @@ export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid:
   ctx.fillStyle = "#070f1b";
   ctx.fillRect(0, horizon, width, height - horizon);
 }
-export function paintCompass(ctx: CanvasRenderingContext2D, p: Projection) {
+export function paintCompass(ctx: CanvasRenderingContext2D, p: Projection, disc?: DOMRectReadOnly) {
   const { width, height, view, project } = p;
   const horizon = height / 2 + p.focal * Math.tan(view.altitude * radians);
   if (horizon > height) return;
+  // The mini map is hidden in split view. In single view the two origins coincide.
+  const underDisc = disc && disc.width > 0 && horizon + 32 > disc.top && horizon + 10 < disc.bottom;
   ctx.save();
   ctx.shadowBlur = 3;
   ctx.shadowColor = "#020612";
@@ -68,6 +70,8 @@ export function paintCompass(ctx: CanvasRenderingContext2D, p: Projection) {
     ctx.fillStyle = major ? "#f4d4a1" : "#91aec7";
     ctx.fillRect(pt.x, horizon, 1, major ? 11 : azimuth % 5 ? 3 : 6);
     if (major || azimuth % 15 === 0) {
+      if (pt.x < 16 || pt.x > width-16 ||
+          (underDisc && pt.x >= disc.left-18 && pt.x <= disc.right+18)) continue;
       ctx.font = major ? "600 14px system-ui" : "11px system-ui";
       ctx.fillText(major ? compassDirection(azimuth) : azimuth + "°", pt.x, horizon + 27);
     }
