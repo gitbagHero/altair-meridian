@@ -21,6 +21,7 @@ async function photo(page) {
     return c.toDataURL().split(",")[1];
   });
   await page.locator("#photo-file").setInputFiles({name:"local.png",mimeType:"image/png",buffer:Buffer.from(data,"base64")});
+  await page.locator("#trace").waitFor();
   const box=await page.locator("#trace").boundingBox();
   await page.mouse.move(box.x+1,box.y+.46*box.height);
   await page.mouse.down();
@@ -159,6 +160,42 @@ async function run(round,mode) {
     writeFileSync(output+"/profile.json",JSON.stringify(results,null,2));
   } finally {await page.close();}
 }
+
+async function stress() {
+  const page=await browser.newPage({viewport:{width:1280,height:800},timezoneId:"UTC"});
+  await page.goto(server.resolvedUrls.local[0]+"panorama/");
+  await page.locator("#date").fill("2026-08-15");
+  await page.locator("#credit").waitFor();
+  const cdp=await page.context().newCDPSession(page);
+  const samples=[];
+  for(let round=1; round<=20; round++) {
+    await photo(page);
+    const scene=page.locator("#landscape");
+    await scene.selectOption("city");
+    await scene.selectOption("photo");
+    await scene.selectOption("edit");
+    await page.locator("#forget-photo").click();
+    assert.equal(await scene.inputValue(),"hills");
+    if(round===1 || round%5===0){
+      await cdp.send("HeapProfiler.collectGarbage");
+      samples.push({round,...await cdp.send("Runtime.getHeapUsage")});
+    }
+  }
+  await page.locator("#constellation-art").click();
+  const images=await page.evaluate(async()=>{
+    const sky=document.querySelector("#sky");
+    for(let i=0;i<112;i++) {
+      sky.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));
+      await new Promise(requestAnimationFrame);
+    }
+    const all=[...document.querySelectorAll("#artwork img")];
+    return {total:all.length,hidden:all.filter(img=>img.hidden && img.naturalWidth).length};
+  });
+  assert.ok(images.total>0 && images.hidden<=8);
+  writeFileSync(output+"/stress.json",JSON.stringify({samples,images},null,2));
+  await page.close();
+}
 try {
-  for(let i=1;i<=3;i++) for(const mode of ["normal","canvas","slow"]) await run(i,mode);
+  if (process.argv.includes("--stress")) await stress();
+  else for(let i=1;i<=3;i++) for(const mode of ["normal","canvas","slow"]) await run(i,mode);
 } finally {await browser.close();await server.close();}

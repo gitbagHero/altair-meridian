@@ -118,7 +118,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P26c.*2026-12-25/);
+  assert.match(await el("#credits").textContent(), /P34.*2026-12-25/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -522,6 +522,7 @@ try {
     return c.toDataURL().split(",")[1];
   });
   await el("#photo-file").setInputFiles({name:"local.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
+  await el("#trace").waitFor();
   const trace = await el("#trace").boundingBox();
   await page.mouse.move(trace.x+1,trace.y+.4*trace.height);
   await page.mouse.down();
@@ -545,6 +546,14 @@ try {
   await settle();
   assert.equal(await landscape.inputValue(),"hills");
   assert.doesNotMatch(await el("#status").innerText(),/地景遮挡/);
+  // Reopen immediately after removal. A delayed close from the last session
+  // must not clear the new file or discard its pending decode.
+  await landscape.selectOption("edit");
+  await el("#photo-file").setInputFiles({name:"again.png",mimeType:"image/png",buffer:Buffer.from(image,"base64")});
+  await el("#photo-editor").dispatchEvent("close");
+  await el("#trace").waitFor();
+  assert.equal(await el("#photo-file").evaluate(input=>input.files.length),1);
+  await el("#photo-editor form button").click();
   const mini = el("#mini");
   const box = await mini.boundingBox();
   const onDisc = (az,alt) => {

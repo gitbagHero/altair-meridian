@@ -76,8 +76,15 @@ export function localScene(select:HTMLSelectElement,schedule:()=>void,pause:()=>
       status.textContent=error instanceof DOMException ? "照片无法解码，请换一张。" : (error as Error).message;
     } finally { bitmap?.close(); }
   };
+  function resetEditor() {
+    generation++;
+    source=undefined;
+    file.value="";
+    editor.width=editor.width;
+  }
   function edit() {
     pause();
+    resetEditor();
     status.textContent="选择一张 360° × 180° 全景。照片只留在本页，刷新即清除。";
     get("photo-controls").hidden=!saved;
     get("forget-photo").hidden=!saved;
@@ -109,8 +116,8 @@ export function localScene(select:HTMLSelectElement,schedule:()=>void,pause:()=>
     dialog.close();
   };
   dialog.onclose=()=>{
-    generation++; source=undefined; file.value="";
-    editor.width=editor.width;
+    // A queued close event can arrive after another edit has started.
+    if (!dialog.open) resetEditor();
   };
   const sample=get<HTMLDialogElement>("terrain-sample");
   let original:Site|undefined;

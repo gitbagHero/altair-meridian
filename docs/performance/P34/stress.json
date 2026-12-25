@@ -1,0 +1,43 @@
+{
+  "samples": [
+    {
+      "round": 1,
+      "usedSize": 11247052,
+      "totalSize": 11976704,
+      "embedderHeapUsedSize": 1815104,
+      "backingStorageSize": 10980424
+    },
+    {
+      "round": 5,
+      "usedSize": 12141704,
+      "totalSize": 14336000,
+      "embedderHeapUsedSize": 2352808,
+      "backingStorageSize": 10986000
+    },
+    {
+      "round": 10,
+      "usedSize": 11684184,
+      "totalSize": 12238848,
+      "embedderHeapUsedSize": 1852944,
+      "backingStorageSize": 10985960
+    },
+    {
+      "round": 15,
+      "usedSize": 11714052,
+      "totalSize": 12238848,
+      "embedderHeapUsedSize": 1856416,
+      "backingStorageSize": 10985960
+    },
+    {
+      "round": 20,
+      "usedSize": 11719604,
+      "totalSize": 12238848,
+      "embedderHeapUsedSize": 1859904,
+      "backingStorageSize": 10985960
+    }
+  ],
+  "images": {
+    "total": 24,
+    "hidden": 8
+  }
+}
