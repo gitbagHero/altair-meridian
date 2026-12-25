@@ -78,6 +78,7 @@ function pointRenderer(gl: WebGL2RenderingContext) {
         data[7*i+6] = visibility < .015 ? 0 : intensity(magnitude) * visibility;
       });
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error("Star buffer unavailable");
       previous = sky;
     }
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -107,7 +108,15 @@ export function starField(canvas: HTMLCanvasElement, redraw: () => void) {
   });
   canvas.addEventListener("webglcontextrestored", () => { start(); redraw(); });
   return (model: Model, p: Projection, density: number, ctx: CanvasRenderingContext2D, marks: Mark[], sky: SkyLight) => {
-    if (draw) return draw(model, p, density, sky);
+    if (draw) {
+      try { return draw(model,p,density,sky); }
+      catch {
+        // A driver can reject an allocation without a context-loss event.
+        draw = undefined;
+        canvas.dataset.renderer = "canvas";
+        canvas.width = canvas.width;
+      }
+    }
     for (const { x, y, light } of marks) {
       if (light.radius) continue;
       const flux = intensity(light.magnitude);

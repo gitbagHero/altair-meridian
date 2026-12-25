@@ -22,9 +22,10 @@ export function footprint(p: Projection, steps = 64) {
   });
 }
 
-const silhouettes = new Map<Landscape, Path2D>();
+const silhouettes = new Map<string | Float32Array, Path2D>();
 function outline(scene: Landscape) {
-  let path = silhouettes.get(scene);
+  const key = typeof scene === "object" ? scene.angles : scene;
+  let path = silhouettes.get(key);
   if (!path) {
     path = new Path2D();
     for (let i = 0; i < 3600; i++) {
@@ -33,7 +34,7 @@ function outline(scene: Landscape) {
     }
     path.closePath();
     silhouettes.clear();
-    silhouettes.set(scene,path);
+    silhouettes.set(key,path);
   }
   return path;
 }
@@ -116,7 +117,7 @@ export function discMap(schedule: () => void, turn:(aim:Aim)=>void, choose:(star
     event.preventDefault();
   };
   return function paint(p:Projection, scene:Landscape, model?: Model, sky?: SkyLight, selected?: Light) {
-    if (map.hidden) return;
+    if (map.hidden) { ground = undefined; previous = undefined; stars = []; return; }
     bearing = p.view;
     if (sky !== previous || ground !== scene) {
       stars = model && sky ? mapStars(model, sky, scene) : [];

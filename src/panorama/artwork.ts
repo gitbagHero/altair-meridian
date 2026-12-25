@@ -71,6 +71,7 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
       if (previous) {
         container.replaceChildren();
         images.clear();
+        planes = [];
         previous = undefined;
         error.hidden = true;
       }
@@ -82,6 +83,9 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
     }
     const horizon = p.height/2 + p.focal*Math.tan(p.view.altitude*radians);
     container.style.clipPath = "inset(0 0 "+Math.max(0,p.height-horizon)+"px 0)";
+    // Preserve a few recently departed images at the edge. Dropping older
+    // elements lets the browser release their decoded surfaces after a full turn.
+    const outside: Illustration[] = [];
     for (const plane of planes) {
       const matrix = artworkMatrix(p,plane);
       const existing = images.get(plane.image);
@@ -90,8 +94,17 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
         continue;
       }
       const img = existing ?? create(plane.image);
+      if (existing) {
+        images.delete(plane.image);
+        images.set(plane.image,img);
+      }
       img.hidden = img.complete && !img.naturalWidth;
       img.style.transform = "matrix3d("+matrix.join(",")+")";
+    }
+    for (const [image,img] of images) if (img.hidden && img.naturalWidth) outside.push(image);
+    for (const image of outside.slice(0,-8)) {
+      images.get(image)!.remove();
+      images.delete(image);
     }
   };
 }

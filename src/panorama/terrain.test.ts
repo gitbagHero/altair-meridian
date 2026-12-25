@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { blocked, obstruction, sightLine } from "./terrain";
+import { blocked, obstruction, sightLine, photoRays } from "./terrain";
 import { camera, direction, perspective } from "./camera";
 
 it("keeps a low continuous horizon across north and a clear eastern valley", () => {
@@ -45,3 +45,21 @@ it("keeps the Boulder southwest ridge in the visibility mask and the east open",
   expect(blocked("boulder",{azimuth:217,altitude:9})).toBe(true);
   expect(blocked("boulder",{azimuth:217,altitude:11})).toBe(false);
 });
+
+it.each([[359,25,76,81,65],[1,0,105,80,60],[130,90,45,41,93],[123,68,88,61,91]])(
+  "caches only possible terrain without losing edge rays at azimuth %d",(az,pitch,fov,w,h)=>{
+    const p=perspective(camera(az,pitch,fov),w,h);
+    const {first,half,offsets}=photoRays(p,w,h,13);
+    let error=0;
+    for(let j=0;j<h;j++) for(let i=0;i<w;i++){
+      const ref=sightLine(p,i+.5,j+.5);
+      if(j<first) {
+        if(ref.altitude<=13) throw Error("lost terrain");
+      } else {
+        const k=((j-first)*half+Math.min(i,w-1-i))*2;
+        const bearing=az+(i<half?offsets[k]:-offsets[k]);
+        error=Math.max(error,Math.abs(offsets[k+1]-ref.altitude),Math.abs((bearing-ref.azimuth+540)%360-180));
+      }
+    }
+    expect(error).toBeLessThan(1e-8);
+  });

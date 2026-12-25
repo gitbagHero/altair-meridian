@@ -914,6 +914,32 @@ try {
   assert.equal(await el("#target-name").innerText(),"河鼓二");
   assert.match(await el("#utc").textContent(),/2026-08-15 13:00/);
   assert.ok(await overlay.evaluate(c=>c.labels["视场 2°"]));
+  const gpu = await browser.newPage();
+  await gpu.goto(panorama);
+  await gpu.locator("#sky").waitFor();
+  const canLose = await gpu.evaluate(()=>{
+    const gl=document.querySelector("#lights").getContext("webgl2");
+    const ext=gl?.getExtension("WEBGL_lose_context");
+    if (!ext) return false;
+    window.restoreGPU=()=>ext.restoreContext();
+    ext.loseContext();
+    return true;
+  });
+  if (canLose) {
+    await gpu.waitForFunction(()=>document.querySelector("#lights").dataset.renderer==="canvas");
+    await gpu.locator("#closer").click();
+    await gpu.evaluate(()=>window.restoreGPU());
+    await gpu.waitForFunction(()=>document.querySelector("#lights").dataset.renderer==="webgl2");
+    await gpu.evaluate(()=>{
+      const gl=document.querySelector("#lights").getContext("webgl2");
+      gl.getError=()=>gl.OUT_OF_MEMORY;
+    });
+    await gpu.locator("#time").fill("21:04");
+    await gpu.waitForFunction(()=>document.querySelector("#lights").dataset.renderer==="canvas");
+    await gpu.locator("#reset").click();
+    assert.ok(await gpu.locator("#back-chart").isVisible());
+  }
+  await gpu.close();
   const fallback = await browser.newPage();
   await fallback.route("**/*.png", route => route.abort());
   await fallback.route("**/*eso0932a*.jpg", route => route.abort());

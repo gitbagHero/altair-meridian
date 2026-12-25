@@ -231,33 +231,73 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
   meadow(ctx, p, light);
 }
 
-// Inverse perspective sampling keeps an equirectangular panorama fixed to the horizon.
+// A horizontal pan changes only the longitude of each ray. Keep the angular
+// offsets for one pitch and focal length, limited to rows that can hit terrain.
+export function photoRays(p:Projection,w:number,h:number,peak:number) {
+  const pitch = p.view.altitude*radians;
+  const cos = Math.cos(pitch), sin = Math.sin(pitch);
+  const half = Math.ceil(w/2);
+  const limit = Math.tan(peak*radians);
+  const edge = p.width/(2*p.focal);
+  const scale = p.height/p.focal;
+  let first=0;
+  for (;first<h;first++) {
+    const dy=(.5-(first+.5)/h)*scale;
+    const up=sin+dy*cos, forward=cos-dy*sin;
+    // For a sky ray the lowest elevation in a row occurs at its outer edges.
+    if (up<=limit*Math.hypot(forward,edge)) break;
+  }
+  const offsets=new Float64Array((h-first)*half*2);
+  for(let j=first,k=0;j<h;j++) {
+    const dy=(.5-(j+.5)/h)*scale;
+    const up=sin+dy*cos, forward=cos-dy*sin;
+    for(let i=0;i<half;i++) {
+      const dx=((i+.5)/w-.5)*p.width/p.focal;
+      offsets[k++]=Math.atan2(dx,forward)/radians;
+      offsets[k++]=Math.atan2(up,Math.sqrt(dx*dx+forward*forward))/radians;
+    }
+  }
+  return {first,half,offsets};
+}
+
+function rasterCache(p:Projection,scene:Profile,w:number,h:number) {
+  const layer = scene.layer;
+  layer.width=w; layer.height=h;
+  const buffer=layer.getContext("2d")!;
+  const peak=scene.angles.reduce((max,v)=>Math.max(max,v),0);
+  const rays=photoRays(p,w,h,peak);
+  return {width:p.width,height:p.height,pitch:p.view.altitude,fov:p.view.fov,
+    buffer,pixels:buffer.createImageData(w,h),...rays};
+}
+const rasters=new WeakMap<Profile,ReturnType<typeof rasterCache>>();
+
 function rasterTerrain(ctx:CanvasRenderingContext2D,p:Projection,scene:Profile,light:number) {
   const {photo} = scene;
   const w = Math.min(1120,Math.ceil(p.width)), h = Math.ceil(w*p.height/p.width);
-  const layer = scene.layer;
-  if (layer.width!==w || layer.height!==h) { layer.width=w; layer.height=h; }
-  const buffer = layer.getContext("2d")!;
-  const pixels = buffer.createImageData(w,h);
-  const gain = .19+.81*light;
-  for (let j=0;j<h;j++) {
-    const dy = (.5-(j+.5)/h)*p.height/p.focal;
-    const up = p.forward[2]+dy*p.up[2];
-    const east = p.forward[0]+dy*p.up[0], north = p.forward[1]+dy*p.up[1];
-    for (let i=0;i<w;i++) {
-      const dx = ((i+.5)/w-.5)*p.width/p.focal;
-      const x=east+dx*p.right[0], y=north+dx*p.right[1];
-      const az=Math.atan2(x,y)/radians;
-      const alt=Math.atan2(up,Math.sqrt(x*x+y*y))/radians;
-      if (alt>obstruction(scene,az)) continue;
+  let cache=rasters.get(scene);
+  if (!cache || cache.width!==p.width || cache.height!==p.height ||
+      cache.pitch!==p.view.altitude || cache.fov!==p.view.fov) {
+    cache=rasterCache(p,scene,w,h);
+    rasters.set(scene,cache);
+  }
+  const {first,half,offsets,buffer,pixels}=cache;
+  if (first===h) return;
+  const gain=.19+.81*light;
+  const data=pixels.data, image=photo.image;
+  for(let j=first;j<h;j++) {
+    for(let i=0;i<w;i++) {
+      const index=((j-first)*half+(i<half?i:w-1-i))*2;
+      const az=p.view.azimuth+(i<half?offsets[index]:-offsets[index]);
+      const alt=offsets[index+1];
       const k=(j*w+i)*4;
-      const u=Math.floor(((az+photo.north+360)%360)/360*photo.image.width);
-      const v=Math.min(photo.image.height-1,Math.max(0,Math.floor((photo.horizon-alt/180)*photo.image.height)));
-      const source=(v*photo.image.width+u)*4;
-      for (let c=0;c<3;c++) pixels.data[k+c]=photo.image.data[source+c]*gain;
-      pixels.data[k+3]=255;
+      if (alt>obstruction(scene,az)) { data[k+3]=0; continue; }
+      const u=Math.floor(((az+photo.north+720)%360)/360*image.width);
+      const v=Math.min(image.height-1,Math.max(0,Math.floor((photo.horizon-alt/180)*image.height)));
+      const source=(v*image.width+u)*4;
+      for(let c=0;c<3;c++) data[k+c]=image.data[source+c]*gain;
+      data[k+3]=255;
     }
   }
-  buffer.putImageData(pixels,0,0);
-  ctx.drawImage(layer,0,0,p.width,p.height);
+  buffer.putImageData(pixels,0,0,0,first,w,h-first);
+  ctx.drawImage(scene.layer,0,0,p.width,p.height);
 }
