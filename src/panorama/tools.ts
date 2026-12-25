@@ -37,3 +37,31 @@ export function bindTools() {
     if (compact.matches) tools.button.focus();
   });
 }
+
+export function bindPanels() {
+  const get=(id:string)=>document.getElementById(id)!;
+  const more=get("more-info");
+  const expand=(value:boolean)=>{
+    more.setAttribute("aria-expanded",String(value));
+    more.textContent=value?"收起":"详情";
+    get("details").scrollTop=0;
+  };
+  more.onclick=()=>expand(more.getAttribute("aria-expanded")!=="true");
+  new MutationObserver(()=>expand(false)).observe(get("target-name"),{childList:true});
+  get("close-conditions").addEventListener("click",()=>get("quality").focus());
+  get("exit-lessons").addEventListener("click",()=>{
+    const opener=get("tools-toggle").offsetWidth ? "tools-toggle" : "learn";
+    get(opener).focus();
+  });
+  document.addEventListener("keydown",event=>{
+    if (event.key!=="Escape" || event.isComposing || document.querySelector("dialog[open],#environment[open],.picker ul:not([hidden])")) return;
+    if(!get("lessons").hidden) {
+      get("exit-lessons").click();
+      event.stopPropagation();
+    } else if (more.offsetWidth && more.getAttribute("aria-expanded")==="true" && get("conditions").hidden) {
+      expand(false);
+      more.focus();
+      event.stopPropagation();
+    }
+  });
+}

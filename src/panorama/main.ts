@@ -1,4 +1,4 @@
-import { bindTools } from "./tools";
+import { bindPanels, bindTools } from "./tools";
 import { illustrationLayer } from "./artwork";
 import { equipment } from "./equipment";
 import { previewNight } from "./night";
@@ -391,3 +391,4 @@ connectChart(visit=>{
   return {site, date:date.value, time:time.value, utc:model.instant.toISOString(),target:selected?.id};
 },showNotice);
 bindTools();
+bindPanels();

@@ -13,20 +13,22 @@ try {
   await page.goto(server.resolvedUrls.local[0]+"panorama/");
   await page.locator("#date").fill("2026-08-15");
   await page.locator("#credit").waitFor();
+  page.setDefaultTimeout(3500);
+  const el=id=>page.locator("#"+id);
   const click=id=>page.evaluate(id=>document.getElementById(id).click(),id);
   async function inspect(name,save) {
     const row=await page.evaluate(async name=>{
       for(let i=0;i<2;i++) await new Promise(r=>requestAnimationFrame(r));
       const issues=[];
       const controls=document.querySelectorAll(
-        "#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,nav button,#mini-toggle,#split,.dock :is(input,select,button),#dismiss,#target-name,#mini");
+        "#tools-toggle,#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,nav button,#mini-toggle,#split,.dock :is(input,select,button),#dismiss,#target-name,#center,#track,#more-info,#mini");
       for(const el of controls) {
         const {x,y,width,height}=el.getBoundingClientRect();
         if(!width || !height || getComputedStyle(el).visibility==="hidden") continue;
         const label=el.id||el.className||el.tagName;
         if(x<-.5||y<-.5||x+width>innerWidth+.5||y+height>innerHeight+.5) issues.push(label+" outside");
         const hit=document.elementFromPoint(x+width/2,y+height/2);
-        if(!el.contains(hit)) issues.push(label+" under "+(hit?.id||hit?.tagName||"edge"));
+        if(!el.contains(hit) && !hit?.closest(".picker ul")) issues.push(label+" under "+(hit?.id||hit?.tagName||"edge"));
       }
       const list=document.querySelector(".picker ul:not([hidden])");
       if(list){
@@ -38,6 +40,36 @@ try {
     samples.push(row);
     if(save) await page.screenshot({path:output+"/"+row.width+"x"+row.height+"-"+name+".jpg",quality:88});
   }
+  async function panels(width,height) {
+    const state=()=>page.evaluate(()=>["target-name","angles","field","utc","site"].map(id=>document.getElementById(id).textContent));
+    const initial=await state();
+    const compact=await el("tools-toggle").isVisible();
+    if (await el("more-info").isVisible()) {
+      await el("more-info").click();
+      assert.ok(await el("target-info").isVisible());
+      await page.keyboard.press("Escape");
+      assert.ok(await el("target-info").isHidden());
+    }
+    for(const [button,dialog] of [["kit","kit-dialog"],["preview-night","overnight"]]) {
+      if(compact) await el("tools-toggle").click();
+      await el(button).click();
+      await el(dialog).waitFor();
+      assert.ok(await el(dialog).evaluate(d=>d.scrollWidth<=d.clientWidth+1),dialog+" "+width);
+      await page.keyboard.press("Escape");
+      await el(dialog).waitFor({state:"hidden"});
+      await page.waitForFunction(id=>document.activeElement.id===id,compact?"tools-toggle":button);
+    }
+    await el("quality").click();
+    await el("close-conditions").click();
+    assert.ok(await el("quality").evaluate(el=>el===document.activeElement));
+    if(width>=960 && height>=580) {
+      await el("split").click();
+      await el("join").waitFor();
+      assert.ok(await el("split-tools").evaluate(e=>e.getBoundingClientRect().right<=e.parentElement.getBoundingClientRect().right));
+      await el("join").click();
+    }
+    assert.deepEqual(await state(),initial);
+  }
   for(const [width,height] of [[1440,900],[1024,720],[960,580],[768,600],[390,844],[844,390],[720,450],[320,568],
     [959,579],[961,581],[755,620],[621,535],[620,535],[911,621],[1121,685],[681,768]]) {
     await page.setViewportSize({width,height});
@@ -48,9 +80,32 @@ try {
     await page.locator("#search").press("Enter");
     assert.equal(await page.locator("#target-name").textContent(),"河鼓二");
     await inspect("selected",true);
+    if([1440,1024,960,768,390,844,720,320].includes(width)) await panels(width,height);
     await click("dismiss");
     await click("reset");
   }
+  await el("city").fill("Santa Cruz de la Sierra");
+  await el("city").press("Enter");
+  assert.equal(await el("site").innerText(),"Santa Cruz de la Sierra");
+  await el("search").fill("天狼星");
+  await el("search").press("Enter");
+  await click("constellation-lines");
+  const state=()=>page.evaluate(()=>[...["target-name","angles","field","utc","site"].map(id=>document.getElementById(id).textContent),
+    document.getElementById("constellation-lines").getAttribute("aria-pressed")]);
+  await page.waitForFunction(()=>document.querySelector("#figure-lines").hidden===false);
+  const original=await state();
+  const cdp=await page.context().newCDPSession(page);
+  for (const [width,height,deviceScaleFactor] of [[390,844,1],[844,390,1],[720,450,2],[1440,900,1]]) {
+    await cdp.send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor,mobile:false});
+    await page.waitForFunction(([w,d])=>innerWidth===w && document.querySelector("#sky").width===w*d,[width,deviceScaleFactor]);
+    await inspect("resize",false);
+    assert.deepEqual(await state(),original);
+    assert.equal(await el("sky").evaluate(c=>c.width),width*deviceScaleFactor);
+    const {data}=await cdp.send("Page.captureScreenshot",{format:"jpeg",quality:85});
+    writeFileSync(output+"/"+width+"x"+height+"-resize.jpg",Buffer.from(data,"base64"));
+  }
   writeFileSync(output+"/layout.json",JSON.stringify(samples,null,2));
-  console.log(samples.filter(s=>s.issues.length));
+  const failures=samples.filter(s=>s.issues.length);
+  assert.deepEqual(failures,[]);
+  console.log("Layout checks passed",samples.length);
 } finally {await browser.close();await server.close();}
