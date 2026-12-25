@@ -133,7 +133,7 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
   if (horizon >= p.height) return;
   const fill = ctx.createLinearGradient(0, horizon, 0, horizon + .52 * p.focal);
-  fill.addColorStop(0, blend([16,30,36], [107,128,75], light));
+  fill.addColorStop(0, blend([18,34,41], [107,128,75], light));
   fill.addColorStop(1, blend([5,12,18], [62,86,42], light));
   ctx.fillStyle = fill;
   ctx.fillRect(0, horizon, p.width, p.height - horizon);
@@ -151,7 +151,7 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
         horizon + p.focal * 1.6 / (cos * d));
     }
   }
-  ctx.fillStyle = blend([28,37,43], [181,162,117], light);
+  ctx.fillStyle = blend([33,43,49], [181,162,117], light);
   ctx.fill(road);
   const ca = Math.cos(a), sa = Math.sin(a);
   for (let row = 0; row < 170; row++) {
@@ -194,8 +194,8 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
     const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
     if (horizon < p.height) {
       const floor = ctx.createLinearGradient(0, horizon, 0, horizon + p.focal * .45);
-      floor.addColorStop(0, blend([36,50,68], [153,159,163], light));
-      floor.addColorStop(.24, blend([23,33,46], [140,145,147], light));
+      floor.addColorStop(0, blend([30,46,64], [153,159,163], light));
+      floor.addColorStop(.24, blend([18,30,44], [140,145,147], light));
       floor.addColorStop(1, blend([8,15,26], [109,117,125], light));
       ctx.fillStyle = floor;
       ctx.fillRect(0, horizon, p.width, p.height - horizon);
@@ -225,9 +225,9 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
     ctx.restore();
     return;
   }
-  hill(ctx, p, distant, blend([22,43,62], [107,136,150], light));
-  hill(ctx, p, near, blend([14,32,48], [77,108,109], light));
-  hill(ctx, p, grove, blend([8,20,30], [44,74,63], light));
+  hill(ctx, p, distant, blend([32,53,74], [107,136,150], light));
+  hill(ctx, p, near, blend([16,34,51], [77,108,109], light));
+  hill(ctx, p, grove, blend([7,18,28], [44,74,63], light));
   meadow(ctx, p, light);
 }
 

@@ -155,8 +155,10 @@ main:has(#overnight[open]) #actions { visibility: hidden; }
 #overlay, #lights, #figure-lines, #artwork { pointer-events: none; }
 #artwork {
   position: absolute; inset: 0; overflow: hidden; background: black;
-  mix-blend-mode: screen; opacity: .36;
+  mix-blend-mode: screen; opacity: .26;
 }
+/* Keep the artwork behind the figure when the guide layer is also shown. */
+main:has(#figure-lines:not([hidden])) #artwork { opacity: .17; }
 #artwork img { position: absolute; top: 0; left: 0; transform-origin: 0 0; mix-blend-mode: screen; }
 #environment a { color: var(--muted); text-underline-offset: 2px; }
 

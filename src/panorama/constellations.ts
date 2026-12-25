@@ -75,7 +75,7 @@ export function drawConstellationLines(canvas: HTMLCanvasElement, p: Projection,
   ctx.save();
   ctx.clearRect(0,0,width,height);
   ctx.scale(ratio,ratio);
-  ctx.strokeStyle = "rgba(134, 196, 242, .44)";
+  ctx.strokeStyle = "rgba(136, 198, 245, .49)";
   ctx.lineWidth = .9;
   ctx.beginPath();
   for (const group of groups) for (const [a,b] of group.paths) {
@@ -120,11 +120,11 @@ export function constellationCenters(p: Projection, model: Model, scene: Landsca
 export function drawConstellationNames(ctx: CanvasRenderingContext2D, p: Projection, model: Model,
     scene: Landscape, marks: Mark[], occupied: Label[]) {
   ctx.save();
-  ctx.font = "500 15px system-ui";
+  ctx.font = "500 14px system-ui";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#a6d9fc";
+  ctx.fillStyle = "#a6cce9";
   ctx.shadowColor = "#020916";
-  ctx.shadowBlur = 5;
+  ctx.shadowBlur = 2;
   const origin = ctx.canvas.getBoundingClientRect();
   const panels = Array.from(document.querySelectorAll("nav,#actions,#layers,#disc,#details,#conditions,#observing,#quality,#learn,#hop-bar"),
     el=>el.getBoundingClientRect()).filter(rect=>rect.width > 0 && rect.height > 0);

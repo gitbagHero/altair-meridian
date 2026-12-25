@@ -64,8 +64,10 @@ export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, 
   const band = sky.basis && sky.galaxy && up > 0
     ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)
     : 0;
-  pixels[i]   = 2 + 25*glowLevel + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo;
-  pixels[i+1] = 5 + 21*glowLevel + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo;
-  pixels[i+2] = 13 + 16*glowLevel + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo;
+  // Grade only the displayed artificial glow. Preserve the brighter, warmer
+  // horizon without adding an equal grey veil to the zenith.
+  pixels[i]   = 2 + (13 + 12*horizon)*glowLevel + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo;
+  pixels[i+1] = 5 + (17 + 4*horizon)*glowLevel + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo;
+  pixels[i+2] = 13 + (23 - 7*horizon)*glowLevel + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo;
   pixels[i+3] = 255;
 }

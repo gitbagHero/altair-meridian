@@ -44,3 +44,17 @@ it("traverses both occurrences of the repeated New York hour in either direction
   expect(step(first,60,"America/New_York")).toEqual(second);
   expect(step(second,-60,"America/New_York")).toEqual(first);
 });
+it("preserves increasing skyglow and a cooler zenith at night",()=>{
+  const sky = daylight(night,normal);
+  const high:Vector=[0,0,1], low:Vector=[1,0,0];
+  const dark = color({...sky,artificial:0},high);
+  const city = {...sky,artificial:46.77};
+  const above=color(city,high), edge=color(city,low);
+  for (let i=0;i<3;i++) {
+    expect(above[i]).toBeGreaterThan(dark[i]);
+    expect(edge[i]).toBeGreaterThan(above[i]);
+  }
+  expect(above[2]-above[0]).toBeGreaterThan(20);
+  const day=daylight(noon,normal);
+  expect(color({...day,artificial:100},high)).toEqual(color({...day,artificial:0},high));
+});

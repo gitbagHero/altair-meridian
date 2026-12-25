@@ -76,7 +76,7 @@ export function paintResidences(ctx: CanvasRenderingContext2D, p: Projection, su
         const u = x + .22 / columns, v = x + .78 / columns;
         const key = Math.sin(31 * bearing + 5.7 * j + 41 * floor) * 12341;
         const light = key - Math.floor(key);
-        const pane = light > .94 ? blend([219,172,109], [76,99,114], sun) : light > .82 ? blend([137,104,77], [68,90,110], sun) : light < .05 ? "#5a778a" : glass;
+        const pane = light > .94 ? blend([181,145,98], [76,99,114], sun) : light > .82 ? blend([114,91,72], [68,90,110], sun) : light < .05 ? blend([54,74,94], [90,119,138], sun) : glass;
         quad(u, y, v, y + 1.63, pane);
         if (light > .8 || p.view.fov < 35) quad(u+.24/columns, y, u+.29/columns, y+1.64, "#1a2431");
         if (balcony) {
