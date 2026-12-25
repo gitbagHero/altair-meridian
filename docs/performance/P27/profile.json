@@ -1,0 +1,880 @@
+{
+  "cpu": "Apple M2 Pro",
+  "browser": "159.0.8154.113",
+  "viewport": "1280×800 @1",
+  "runs": [
+    {
+      "round": 1,
+      "mode": "normal",
+      "cold": {
+        "ready": 148,
+        "drawn": 187,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 86,
+        "drawn": 102,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 16.7,
+        "p95": 17.8,
+        "max": 28,
+        "taskMs": 10.4,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.7,
+        "p95": 17.4,
+        "max": 17.4,
+        "taskMs": 2.06,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 32.1,
+        "p95": 38.8,
+        "max": 40.2,
+        "taskMs": 33.47,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 30.5,
+        "p95": 31.3,
+        "max": 34.5,
+        "taskMs": 30.96,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.7,
+        "p95": 18,
+        "max": 28,
+        "taskMs": 15.5,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.6,
+        "max": 17.9,
+        "taskMs": 8.43,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 48.8,
+        "p95": 50.1,
+        "max": 50.8,
+        "taskMs": 49.51,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13439,
+      "heapSamplesKiB": [
+        14878,
+        13749,
+        14551,
+        15257,
+        14219,
+        15021,
+        15828,
+        14559,
+        15125,
+        15699,
+        14698,
+        15280,
+        16038,
+        14769,
+        15375,
+        16003,
+        14942,
+        15549,
+        16284,
+        15079
+      ],
+      "artMs": 24,
+      "heapAfterKiB": 13556,
+      "longTasks": 5,
+      "longest": 54,
+      "images": 29
+    },
+    {
+      "round": 1,
+      "mode": "canvas",
+      "cold": {
+        "ready": 123,
+        "drawn": 140,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "warm": {
+        "ready": 74,
+        "drawn": 89,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "turn": {
+        "p50": 16.7,
+        "p95": 17.8,
+        "max": 27.5,
+        "taskMs": 10.54,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.7,
+        "p95": 17.6,
+        "max": 17.7,
+        "taskMs": 1.6,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 30.3,
+        "p95": 33.6,
+        "max": 35.1,
+        "taskMs": 31.09,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 29.4,
+        "p95": 30.5,
+        "max": 30.6,
+        "taskMs": 29.82,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.7,
+        "p95": 18.2,
+        "max": 26.9,
+        "taskMs": 14.74,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.4,
+        "max": 17.8,
+        "taskMs": 8.35,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 48.8,
+        "p95": 50.4,
+        "max": 50.6,
+        "taskMs": 49.54,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13350,
+      "heapSamplesKiB": [
+        14829,
+        14109,
+        14953,
+        14060,
+        14811,
+        15731,
+        14498,
+        15242,
+        13968,
+        14670,
+        15340,
+        14022,
+        14663,
+        15302,
+        16096,
+        14824,
+        15510,
+        16270,
+        14926,
+        15596
+      ],
+      "artMs": 22,
+      "heapAfterKiB": 13419,
+      "longTasks": 3,
+      "longest": 51,
+      "images": 29
+    },
+    {
+      "round": 1,
+      "mode": "slow",
+      "cold": {
+        "ready": 482,
+        "drawn": 541,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 302,
+        "drawn": 359,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 44.1,
+        "p95": 51,
+        "max": 62.4,
+        "taskMs": 44.42,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.4,
+        "p95": 17.6,
+        "max": 17.6,
+        "taskMs": 5.97,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 141.3,
+        "p95": 155,
+        "max": 157.1,
+        "taskMs": 143.14,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 134.3,
+        "p95": 138.8,
+        "max": 140.3,
+        "taskMs": 135.9,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 63.6,
+        "p95": 69.7,
+        "max": 71.7,
+        "taskMs": 63.89,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 33.6,
+        "p95": 37.4,
+        "max": 60.6,
+        "taskMs": 34.95,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 207.8,
+        "p95": 214.1,
+        "max": 223.4,
+        "taskMs": 203.81,
+        "layouts": 36
+      },
+      "heapBeforeKiB": 13309,
+      "heapSamplesKiB": [
+        14710,
+        13682,
+        14509,
+        15259,
+        14291,
+        15108,
+        15893,
+        14589,
+        15170,
+        15872,
+        14696,
+        15302,
+        16004,
+        14751,
+        14432,
+        15119,
+        14138,
+        14803,
+        15459,
+        14283
+      ],
+      "artMs": 71,
+      "heapAfterKiB": 13543,
+      "longTasks": 184,
+      "longest": 214,
+      "images": 29
+    },
+    {
+      "round": 2,
+      "mode": "normal",
+      "cold": {
+        "ready": 125,
+        "drawn": 144,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 92,
+        "drawn": 107,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 16.7,
+        "p95": 17.4,
+        "max": 27.8,
+        "taskMs": 10.35,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.6,
+        "p95": 17.4,
+        "max": 17.5,
+        "taskMs": 1.56,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 30.7,
+        "p95": 33,
+        "max": 36.6,
+        "taskMs": 31.55,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 31.6,
+        "p95": 32.6,
+        "max": 32.8,
+        "taskMs": 31.84,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.7,
+        "p95": 18.3,
+        "max": 28.5,
+        "taskMs": 16,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.5,
+        "max": 18.6,
+        "taskMs": 8.48,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 47.3,
+        "p95": 51.9,
+        "max": 53.5,
+        "taskMs": 49.5,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13421,
+      "heapSamplesKiB": [
+        14853,
+        13732,
+        14547,
+        15253,
+        14245,
+        15067,
+        15924,
+        14595,
+        15233,
+        15943,
+        14630,
+        15206,
+        15812,
+        14647,
+        15294,
+        16020,
+        14944,
+        15559,
+        16314,
+        15097
+      ],
+      "artMs": 21,
+      "heapAfterKiB": 13549,
+      "longTasks": 8,
+      "longest": 53,
+      "images": 29
+    },
+    {
+      "round": 2,
+      "mode": "canvas",
+      "cold": {
+        "ready": 116,
+        "drawn": 134,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "warm": {
+        "ready": 83,
+        "drawn": 98,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "turn": {
+        "p50": 16.7,
+        "p95": 17.6,
+        "max": 27.5,
+        "taskMs": 10.36,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.6,
+        "p95": 17.3,
+        "max": 17.4,
+        "taskMs": 1.51,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 30,
+        "p95": 33.1,
+        "max": 36.4,
+        "taskMs": 31.09,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 29.4,
+        "p95": 30.6,
+        "max": 31.2,
+        "taskMs": 29.82,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.7,
+        "p95": 17.6,
+        "max": 27,
+        "taskMs": 14.94,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.5,
+        "max": 17.7,
+        "taskMs": 8.53,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 49.2,
+        "p95": 51,
+        "max": 51.2,
+        "taskMs": 50.08,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13483,
+      "heapSamplesKiB": [
+        14940,
+        14080,
+        14935,
+        14055,
+        14798,
+        15722,
+        14523,
+        15258,
+        14260,
+        14899,
+        15538,
+        14425,
+        15128,
+        15887,
+        14733,
+        15419,
+        16186,
+        14876,
+        15513,
+        16144
+      ],
+      "artMs": 20,
+      "heapAfterKiB": 13414,
+      "longTasks": 10,
+      "longest": 51,
+      "images": 29
+    },
+    {
+      "round": 2,
+      "mode": "slow",
+      "cold": {
+        "ready": 488,
+        "drawn": 546,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 299,
+        "drawn": 359,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 47.3,
+        "p95": 51.8,
+        "max": 65.6,
+        "taskMs": 47,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.7,
+        "p95": 17.4,
+        "max": 17.6,
+        "taskMs": 7.26,
+        "layouts": 25
+      },
+      "time": {
+        "p50": 152,
+        "p95": 167.3,
+        "max": 214.7,
+        "taskMs": 157.26,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 143.8,
+        "p95": 153.2,
+        "max": 154.9,
+        "taskMs": 146.73,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 68.1,
+        "p95": 74.6,
+        "max": 79.1,
+        "taskMs": 68.1,
+        "layouts": 90
+      },
+      "split": {
+        "p50": 37.7,
+        "p95": 44.4,
+        "max": 49.8,
+        "taskMs": 39.73,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 205,
+        "p95": 211.1,
+        "max": 229.5,
+        "taskMs": 204.78,
+        "layouts": 36
+      },
+      "heapBeforeKiB": 13386,
+      "heapSamplesKiB": [
+        14789,
+        13734,
+        14512,
+        15217,
+        14217,
+        15027,
+        13948,
+        14649,
+        15318,
+        14116,
+        14720,
+        15380,
+        14243,
+        14870,
+        14457,
+        15109,
+        14186,
+        14899,
+        15714,
+        16393
+      ],
+      "artMs": 85,
+      "heapAfterKiB": 13538,
+      "longTasks": 212,
+      "longest": 223,
+      "images": 29
+    },
+    {
+      "round": 3,
+      "mode": "normal",
+      "cold": {
+        "ready": 136,
+        "drawn": 155,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 100,
+        "drawn": 117,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 16.6,
+        "p95": 17.6,
+        "max": 28.8,
+        "taskMs": 10.76,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.6,
+        "p95": 17.2,
+        "max": 17.5,
+        "taskMs": 1.97,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 33,
+        "p95": 37.2,
+        "max": 40.7,
+        "taskMs": 34.01,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 32.7,
+        "p95": 34,
+        "max": 34.2,
+        "taskMs": 33.18,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.7,
+        "p95": 17.4,
+        "max": 28,
+        "taskMs": 16.4,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.4,
+        "max": 18,
+        "taskMs": 8.52,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 50,
+        "p95": 51.1,
+        "max": 51.7,
+        "taskMs": 51.05,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13351,
+      "heapSamplesKiB": [
+        14818,
+        13726,
+        14563,
+        15298,
+        14254,
+        15114,
+        15901,
+        14563,
+        15200,
+        15974,
+        14638,
+        15244,
+        15986,
+        14757,
+        15389,
+        16135,
+        14932,
+        15538,
+        16174,
+        17058
+      ],
+      "artMs": 50,
+      "heapAfterKiB": 13554,
+      "longTasks": 18,
+      "longest": 53,
+      "images": 29
+    },
+    {
+      "round": 3,
+      "mode": "canvas",
+      "cold": {
+        "ready": 118,
+        "drawn": 137,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "warm": {
+        "ready": 78,
+        "drawn": 94,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "canvas"
+      },
+      "turn": {
+        "p50": 16.6,
+        "p95": 17.8,
+        "max": 29.4,
+        "taskMs": 10.66,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.6,
+        "p95": 17.5,
+        "max": 17.7,
+        "taskMs": 1.86,
+        "layouts": 24
+      },
+      "time": {
+        "p50": 30.7,
+        "p95": 34.3,
+        "max": 41.1,
+        "taskMs": 31.97,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 29.4,
+        "p95": 30,
+        "max": 32.6,
+        "taskMs": 29.84,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 16.6,
+        "p95": 27.3,
+        "max": 28,
+        "taskMs": 13.58,
+        "layouts": 91
+      },
+      "split": {
+        "p50": 16.6,
+        "p95": 17.7,
+        "max": 18,
+        "taskMs": 8.24,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 47,
+        "p95": 48.8,
+        "max": 48.9,
+        "taskMs": 48.5,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 13295,
+      "heapSamplesKiB": [
+        14894,
+        14161,
+        15037,
+        14126,
+        14941,
+        13856,
+        14672,
+        15406,
+        14316,
+        14955,
+        15633,
+        14506,
+        15145,
+        15816,
+        14814,
+        15541,
+        16309,
+        14964,
+        17627,
+        14975
+      ],
+      "artMs": 46,
+      "heapAfterKiB": 13467,
+      "longTasks": 1,
+      "longest": 50,
+      "images": 29
+    },
+    {
+      "round": 3,
+      "mode": "slow",
+      "cold": {
+        "ready": 482,
+        "drawn": 538,
+        "resources": 7,
+        "bytes": 492067,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "warm": {
+        "ready": 305,
+        "drawn": 364,
+        "resources": 7,
+        "bytes": 2100,
+        "png": 0,
+        "renderer": "webgl2"
+      },
+      "turn": {
+        "p50": 44.6,
+        "p95": 50.4,
+        "max": 61.1,
+        "taskMs": 44.64,
+        "layouts": 60
+      },
+      "search": {
+        "p50": 16.6,
+        "p95": 17.2,
+        "max": 17.4,
+        "taskMs": 6.24,
+        "layouts": 25
+      },
+      "time": {
+        "p50": 149.9,
+        "p95": 163.4,
+        "max": 179.6,
+        "taskMs": 152.37,
+        "layouts": 21
+      },
+      "preview": {
+        "p50": 135.1,
+        "p95": 143.5,
+        "max": 144.5,
+        "taskMs": 138.45,
+        "layouts": 22
+      },
+      "play": {
+        "p50": 62.8,
+        "p95": 69,
+        "max": 70.1,
+        "taskMs": 63.35,
+        "layouts": 90
+      },
+      "split": {
+        "p50": 33.8,
+        "p95": 36.9,
+        "max": 45,
+        "taskMs": 35.65,
+        "layouts": 65
+      },
+      "photo": {
+        "p50": 207.7,
+        "p95": 211.6,
+        "max": 225.4,
+        "taskMs": 211.02,
+        "layouts": 37
+      },
+      "heapBeforeKiB": 15109,
+      "heapSamplesKiB": [
+        14736,
+        15638,
+        14486,
+        15207,
+        14278,
+        15029,
+        15878,
+        14626,
+        15286,
+        14102,
+        14731,
+        15358,
+        16116,
+        14832,
+        16598,
+        17378,
+        18116,
+        15537,
+        16191,
+        16813
+      ],
+      "artMs": 75,
+      "heapAfterKiB": 13560,
+      "longTasks": 186,
+      "longest": 213,
+      "images": 29
+    }
+  ]
+}

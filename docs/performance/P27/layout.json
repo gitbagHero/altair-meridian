@@ -1,0 +1,425 @@
+[
+  {
+    "width": 1440,
+    "height": 900,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 1024,
+    "height": 720,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 1024,
+    "height": 720,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 1024,
+    "height": 720,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 960,
+    "height": 580,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 960,
+    "height": 580,
+    "name": "suggest",
+    "issues": [
+      "kit under targets-0",
+      "learn under targets-0",
+      "quality under targets-0"
+    ]
+  },
+  {
+    "width": 960,
+    "height": 580,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 768,
+    "height": 600,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 768,
+    "height": 600,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 768,
+    "height": 600,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "suggest",
+    "issues": [
+      "learn under targets-0",
+      "quality under targets-0",
+      "closer under targets-2",
+      "wider under targets-3",
+      "reset under targets-4",
+      "names under targets-5",
+      "constellation-lines under targets-6",
+      "targets outside"
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "name": "selected",
+    "issues": [
+      "learn under target-name"
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "name": "selected",
+    "issues": [
+      "dismiss under sky",
+      "target-name under mini"
+    ]
+  },
+  {
+    "width": 720,
+    "height": 450,
+    "name": "sky",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under svg"
+    ]
+  },
+  {
+    "width": 720,
+    "height": 450,
+    "name": "suggest",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under svg",
+      "learn under targets-0",
+      "quality under targets",
+      "closer under targets-2",
+      "reset under targets-3",
+      "constellation-lines under targets-4",
+      "constellation-art under targets-5"
+    ]
+  },
+  {
+    "width": 720,
+    "height": 450,
+    "name": "selected",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under svg"
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "name": "sky",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under grid"
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-4",
+      "kit under grid",
+      "learn under targets-0",
+      "quality under targets-0",
+      "mini under targets-3",
+      "closer under targets-0",
+      "wider under targets-1",
+      "reset under targets-2",
+      "names under targets-3",
+      "constellation-lines under targets-3",
+      "constellation-names under targets-4",
+      "constellation-art under targets-5",
+      "targets outside"
+    ]
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "name": "selected",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under grid",
+      "learn under target-name",
+      "quality under dismiss"
+    ]
+  },
+  {
+    "width": 959,
+    "height": 579,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 959,
+    "height": 579,
+    "name": "suggest",
+    "issues": [
+      "kit under targets-0",
+      "learn under targets-0",
+      "quality under targets-0"
+    ]
+  },
+  {
+    "width": 959,
+    "height": 579,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 961,
+    "height": 581,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 961,
+    "height": 581,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 961,
+    "height": 581,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 755,
+    "height": 620,
+    "name": "sky",
+    "issues": [
+      "constellation-art under preview-night",
+      "grid under observing"
+    ]
+  },
+  {
+    "width": 755,
+    "height": 620,
+    "name": "suggest",
+    "issues": [
+      "learn under targets-0",
+      "constellation-art under preview-night",
+      "grid under observing"
+    ]
+  },
+  {
+    "width": 755,
+    "height": 620,
+    "name": "selected",
+    "issues": [
+      "constellation-art under preview-night",
+      "grid under observing"
+    ]
+  },
+  {
+    "width": 621,
+    "height": 535,
+    "name": "sky",
+    "issues": [
+      "preview-night under grid",
+      "mini-toggle under site"
+    ]
+  },
+  {
+    "width": 621,
+    "height": 535,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-6",
+      "learn under targets-0",
+      "quality under targets-0",
+      "mini-toggle under site",
+      "closer under targets-3",
+      "wider under targets-3",
+      "reset under targets-4",
+      "names under targets-4",
+      "constellation-lines under targets-5",
+      "constellation-names under targets-5",
+      "constellation-art under targets-6",
+      "grid under targets-6",
+      "targets outside"
+    ]
+  },
+  {
+    "width": 621,
+    "height": 535,
+    "name": "selected",
+    "issues": [
+      "preview-night under grid",
+      "mini-toggle under site"
+    ]
+  },
+  {
+    "width": 620,
+    "height": 535,
+    "name": "sky",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under constellation-art"
+    ]
+  },
+  {
+    "width": 620,
+    "height": 535,
+    "name": "suggest",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under constellation-art",
+      "mini under targets-4",
+      "mini-toggle under targets-6"
+    ]
+  },
+  {
+    "width": 620,
+    "height": 535,
+    "name": "selected",
+    "issues": [
+      "preview-night under constellation-names",
+      "kit under constellation-art"
+    ]
+  },
+  {
+    "width": 911,
+    "height": 621,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 911,
+    "height": 621,
+    "name": "suggest",
+    "issues": [
+      "kit under targets-0",
+      "learn under targets-0",
+      "quality under targets-0"
+    ]
+  },
+  {
+    "width": 911,
+    "height": 621,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 1121,
+    "height": 685,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 1121,
+    "height": 685,
+    "name": "suggest",
+    "issues": [
+      "preview-night under targets-0",
+      "kit under targets-0",
+      "learn under targets-0"
+    ]
+  },
+  {
+    "width": 1121,
+    "height": 685,
+    "name": "selected",
+    "issues": []
+  },
+  {
+    "width": 681,
+    "height": 768,
+    "name": "sky",
+    "issues": []
+  },
+  {
+    "width": 681,
+    "height": 768,
+    "name": "suggest",
+    "issues": [
+      "learn under targets-0",
+      "quality under targets-0",
+      "closer under targets-3",
+      "wider under targets-4",
+      "reset under targets-5",
+      "names under targets-6"
+    ]
+  },
+  {
+    "width": 681,
+    "height": 768,
+    "name": "selected",
+    "issues": []
+  }
+]
