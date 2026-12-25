@@ -240,11 +240,30 @@ function select(target?: Target, centerOnTarget = false) {
   schedule();
 }
 
-bindPicker(search, get("targets"), searchTargets, resultTitle, target => {
+// Do not pass provisional IME text to the shared chart picker. Some IMEs
+// commit on compositionend without sending a final non-composing input.
+function guardComposition(input: HTMLInputElement, close: () => void) {
+  let composing = false, commit = 0;
+  input.addEventListener("compositionstart",()=>{ composing = true; close(); });
+  input.addEventListener("compositionend",()=>{
+    composing = false;
+    commit = requestAnimationFrame(()=>{
+      if (!composing && document.activeElement === input) input.dispatchEvent(new Event("input",{bubbles:true}));
+    });
+  });
+  input.addEventListener("input",event=>{
+    cancelAnimationFrame(commit);
+    if (composing || (event as InputEvent).isComposing) event.stopImmediatePropagation();
+  },true);
+  input.addEventListener("keydown",event=>{
+    if (composing || event.isComposing || event.keyCode === 229) event.stopImmediatePropagation();
+  },true);
+}
+guardComposition(search, bindPicker(search, get("targets"), searchTargets, resultTitle, target => {
   search.value = "";
   select(target, true);
   canvas.focus({ preventScroll: true });
-}, "没有找到天体");
+}, "没有找到天体"));
 get("dismiss").onclick = () => select();
 center.onclick = aim;
 track.onclick = () => { follow(!tracking); schedule(); };
@@ -260,6 +279,9 @@ function schedule() {
   pending = requestAnimationFrame(draw);
 }
 function draw() {
+  // A burst of edits needs only the last wall time. Keep the scheduled frame
+  // marked pending while rebuilding so illuminate() does not request a second.
+  flushTime();
   pending = 0;
   lessons.update(model,sky,ground());
   const view = camera.current();
@@ -340,7 +362,12 @@ for (const button of [grid, names, constellationLines, constellationNames, const
 new ResizeObserver(schedule).observe(canvas);
 window.addEventListener("resize", schedule);
 
+let timeDirty = false;
+function flushTime() {
+  if (timeDirty) render();
+}
 function render() {
+  timeDirty = false;
   kit.stop();
   schedule();
   const current = observe(site, date.value, time.value, playback.sync());
@@ -363,8 +390,10 @@ function chooseSite(item: typeof site) {
   city.value = "";
   render();
 }
-bindPicker(city, get("cities"), searchCities, describeCity, chooseSite, "没有找到城市");
-date.oninput = time.oninput = render;
+guardComposition(city, bindPicker(city, get("cities"), searchCities, describeCity, chooseSite, "没有找到城市"));
+date.oninput = time.oninput = () => { timeDirty = true; schedule(); };
+date.onchange = time.onchange = flushTime;
+for (const event of ["pointerdown","keydown","click"]) document.addEventListener(event,flushTime,true);
 render();
 if (link?.target) select(targetById.get(link.target), true);
 if (window.location.hash.startsWith("#sky=") && !link) showNotice("观测链接无效，已使用默认观测条件。");

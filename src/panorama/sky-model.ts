@@ -18,7 +18,27 @@ export interface Light extends Aim {
 const palette: Partial<Record<Body, string>> = {
   Mars: "#ffac86", Jupiter: "#fff1ce", Saturn: "#f9d9a8", Venus: "#fffbe5", Uranus: "#92e7ea", Neptune: "#9dbaff",
 };
-const catalog = stars.map(target => ({ target, color: starColor(target.colorIndex) }));
+// Catalogue positions are fixed in the J2000 frame. Rotate the three basis
+// directions once per instant instead of converting each star through RA/Dec.
+const catalog = stars.map(target => {
+  const ra = target.raHours * 15 * radians, dec = target.decDegrees * radians;
+  return {target, color:starColor(target.colorIndex), x:Math.cos(dec)*Math.cos(ra),
+    y:Math.cos(dec)*Math.sin(ra), z:Math.sin(dec)};
+});
+
+function catalogueLights(frame: SkyFrame) {
+  const axis = (raHours:number,decDegrees:number) =>
+    direction(horizontalPosition(frame.fromJ2000({raHours,decDegrees}),frame));
+  const a = axis(0,0), b = axis(6,0), c = axis(0,90);
+  return catalog.map(({target,color,x,y,z}): Light => {
+    const east = x*a[0]+y*b[0]+z*c[0];
+    const north = x*a[1]+y*b[1]+z*c[1];
+    const up = x*a[2]+y*b[2]+z*c[2];
+    return {target,color,magnitude:target.magnitude,vector:[east,north,up],
+      azimuth:(Math.atan2(east,north)/radians+360)%360,
+      altitude:Math.asin(Math.max(-1,Math.min(1,up)))/radians};
+  });
+}
 
 export function fixedLight(frame: SkyFrame, target: Exclude<Target, { body: Body }>, color: string): Light {
   const aim = horizontalPosition(frame.fromJ2000(target), frame);
@@ -29,7 +49,7 @@ export function skyModel(observation: Observation) {
   const instant = new Date(observation.utc);
   const observer = new Observer(observation.site.latitude, observation.site.longitude, 0);
   const frame = createSkyFrame(instant, observation.site);
-  const lights = catalog.map(({ target, color }) => fixedLight(frame, target, color));
+  const lights = catalogueLights(frame);
   const bodies = solarBodies.map(({ body, name }): Light => {
     const { ra, dec, dist } = Equator(body, instant, observer, true, true);
     const aim = horizontalPosition({ raHours: ra, decDegrees: dec }, frame);

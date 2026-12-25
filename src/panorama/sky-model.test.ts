@@ -1,6 +1,6 @@
 import { Horizon, Observer } from "astronomy-engine";
 import { it, expect } from "vitest";
-import { skyModel, intensity } from "./sky-model";
+import { skyModel, intensity, fixedLight } from "./sky-model";
 import { beijing, observe } from "./observer";
 import { direction, dot, radians } from "./camera";
 import { discSample } from "./discs";
@@ -42,4 +42,15 @@ it("lights the sunward limb and clips the far side of the disc", () => {
   expect(sample(.2)).toBeGreaterThan(.7);
   expect(sample(-.2)).toBe(0);
   expect(sample(.26)).toBeUndefined();
+});
+
+it.each(["1900-01-01","2026-08-15","2100-12-31"])("matches individual transformations for the full catalogue on %s",date=>{
+  const model = skyModel(observe(beijing,date,"21:00")!);
+  let worst = 0;
+  for (const star of model.lights) {
+    if (star.target.kind !== "star") continue;
+    const expected = fixedLight(model.frame,star.target,star.color);
+    worst = Math.max(worst,...star.vector.map((v,i)=>Math.abs(v-expected.vector[i])));
+  }
+  expect(worst).toBeLessThan(1e-11);
 });

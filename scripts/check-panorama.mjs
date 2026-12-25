@@ -144,6 +144,33 @@ try {
     return {idle,turn,layers};
   });
   assert.deepEqual(paints,{idle:0,turn:1,layers:0});
+  for (const id of ["search","city"]) {
+    const composing = await page.evaluate(id=>{
+      const input=document.getElementById(id);
+      input.focus();
+      input.dispatchEvent(new CompositionEvent("compositionstart"));
+      input.value=id==="city"?"悉尼":"牛郎星";
+      input.dispatchEvent(new InputEvent("input",{isComposing:true}));
+      input.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true}));
+      const expanded=input.getAttribute("aria-expanded");
+      input.dispatchEvent(new CompositionEvent("compositionend"));
+      return expanded;
+    },id);
+    assert.equal(composing,"false");
+    await page.waitForFunction(id=>document.getElementById(id).getAttribute("aria-expanded")==="true",id);
+    await el("#"+id).press("Escape");
+    await el("#"+id).fill("");
+  }
+  await page.evaluate(async()=>{
+    const time=document.querySelector("#time");
+    for(const value of ["21:01","21:30","21:59"]) {
+      time.value=value;
+      time.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    await new Promise(requestAnimationFrame);
+  });
+  assert.match(await el("#utc").innerText(), /13:59 UTC/);
+  await el("#time").fill("21:00");
   async function chooseCity(name) {
     await el("#city").fill(name);
     await el("#city").press("Enter");

@@ -71,7 +71,10 @@ export function previewNight(site:Site,instant:Date,target:Target,scene:Landscap
     clearInterval(timer); timer=undefined;
     play.textContent="播放";
   }
+  let pending = 0;
   function draw() {
+    cancelAnimationFrame(pending);
+    pending = 0;
     const minute=Number(slider.value), date=at(minute);
     const {altitude,azimuth,edge}=nightSample(site,date,target,scene);
     const phase=jump(date);
@@ -81,7 +84,10 @@ export function previewNight(site:Site,instant:Date,target:Target,scene:Landscap
     slider.setAttribute("aria-valuetext",stamp(minute)+" "+state);
     plot(el("night-plot") as HTMLCanvasElement,samples,minute/minutes);
   }
-  slider.oninput=()=>{ pause(); draw(); };
+  slider.oninput=()=>{
+    pause();
+    if (!pending) pending=requestAnimationFrame(draw);
+  };
   el("night-plot").onclick=e=>{
     pause(); slider.value=String(minutes*e.offsetX/el("night-plot").clientWidth); draw();
   };
@@ -96,6 +102,8 @@ export function previewNight(site:Site,instant:Date,target:Target,scene:Landscap
   };
   function close(keep:boolean) {
     pause();
+    if (keep && pending) draw();
+    cancelAnimationFrame(pending);
     if (!keep) jump(instant);
     finish(keep);
     dialog.close();
