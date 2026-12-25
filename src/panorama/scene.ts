@@ -3,9 +3,9 @@ import type { SkyLight } from "./daylight";
 import { direction, radians, type Projection } from "./camera";
 import { compassDirection } from "../target-position";
 
-export function fitCanvas(canvas: HTMLCanvasElement) {
+export function fitCanvas(canvas: HTMLCanvasElement, p: Projection) {
   const ratio = Math.min(window.devicePixelRatio || 1, 2);
-  const width = Math.round(canvas.clientWidth * ratio), height = Math.round(canvas.clientHeight * ratio);
+  const width = Math.round(p.width * ratio), height = Math.round(p.height * ratio);
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;

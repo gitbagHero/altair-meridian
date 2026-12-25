@@ -49,18 +49,18 @@ export function artificialAt(sky:SkyLight,[east,north,up]:Vector) {
 
 // Sample a view ray, with the broad sunset lobe and the narrower solar aureole
 // both centred on the topocentric direction of the Sun.
-export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, i: number) {
+export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, i: number, uniformGlow?: number) {
   const { day, dusk, sun, atmosphere } = sky;
   const up = Math.max(0, ray[2]);
   const horizon = 1 / (1 + up * 5);
-  const sep = Math.max(0, 1 - dot(ray, sun));
-  const warm = dusk / (1 + 5 * sep) * Math.exp(-4 * up);
+  const sep = day || dusk ? Math.max(0, 1 - dot(ray, sun)) : 0;
+  const warm = dusk ? dusk / (1 + 5 * sep) * Math.exp(-4 * up) : 0;
   const glow = day / (1 + sep * 12);
   const halo = (day * .8 + dusk * smooth(-.06, .01, sun[2])) / (1 + sep * 410);
   const night = atmosphere ? horizon : 0;
-  const moon = moonHaze(sky, ray);
+  const moon = sky.moonPower ? moonHaze(sky, ray) : 0;
   const excess = Math.max(0, artificialAt(sky,ray));
-  const glowLevel = Math.log10(1 + excess) * (1 - day) * (1 - dusk) * (.7 + .65*horizon);
+  const glowLevel = (uniformGlow ?? Math.log10(1 + excess) * (1 - day) * (1 - dusk)) * (.7 + .65*horizon);
   const band = sky.basis && sky.galaxy && up > 0
     ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)
     : 0;

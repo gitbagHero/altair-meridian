@@ -118,7 +118,9 @@ const track = get<HTMLButtonElement>("track");
 let selected: Target | undefined;
 let light: Light | undefined;
 let tracking = false;
-let frame: { p: Projection; marks: Mark[] } | undefined;
+let frame: { p: Projection; marks: Mark[]; sky: SkyLight; scene: ReturnType<typeof ground> } | undefined;
+let background: { p: Projection; sky?: SkyLight; ratio: number; grid: boolean } | undefined;
+canvas.addEventListener("contextrestored", () => { background = undefined; schedule(); });
 const camera = bindCamera(canvas, action => {
   if (action === "pan") { kit.stop(); follow(false); }
   schedule();
@@ -197,6 +199,7 @@ get("preview-night").onclick=()=>{
 };
 
 function follow(on: boolean) {
+  if (!on && !tracking) return;
   tracking = on;
   track.setAttribute("aria-pressed", String(on));
   track.textContent = on ? "停止追踪" : "追踪";
@@ -260,18 +263,28 @@ function draw() {
   pending = 0;
   lessons.update(model,sky,ground());
   const view = camera.current();
-  const p = perspective(view, canvas.clientWidth, canvas.clientHeight);
-  const ratio = fitCanvas(canvas);
-  const ctx = canvas.getContext("2d")!;
-  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  paintHorizon(ctx, p, grid.getAttribute("aria-pressed") === "true", sky);
-  fitCanvas(overlay);
-  field.hidden = !model;
-  if (model) fitCanvas(field);
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  // Camera values are immutable. A layer toggle keeps the same projection.
+  const previous = background?.p;
+  const p = previous && previous.view === view && previous.width === width && previous.height === height
+    ? previous : perspective(view,width,height);
+  const ratio = fitCanvas(canvas,p);
+  const showGrid = grid.getAttribute("aria-pressed") === "true";
+  if (!background || background.p !== p || background.sky !== sky ||
+      background.ratio !== ratio || background.grid !== showGrid) {
+    const ctx = canvas.getContext("2d")!;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    paintHorizon(ctx, p, showGrid, sky);
+    background = {p,sky,ratio,grid:showGrid};
+  }
+  fitCanvas(overlay,p);
+  if (field.hidden === !!model) field.hidden = !model;
+  if (model) fitCanvas(field,p);
   const top = overlay.getContext("2d")!;
   top.setTransform(ratio, 0, 0, ratio, 0, 0);
   top.clearRect(0, 0, p.width, p.height);
-  frame = undefined;
+  if (!model || !sky) frame = undefined;
   const hidden = light && blocked(ground(), light);
   let visible;
   const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
@@ -280,14 +293,18 @@ function draw() {
   lineLayer.hidden = !model || !showGuides || constellationLines.getAttribute("aria-pressed") !== "true";
   paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined);
   if (model && illumination) {
-    const marks = inView(model, p).filter(mark => !blocked(ground(), mark.light) && transmission(illumination, mark.light) >= .015);
+    const scene = ground();
+    if (frame?.p !== p || frame.scene !== scene || frame.sky !== illumination) {
+      const marks = inView(model,p).filter(({light}) => !blocked(scene,light) && transmission(illumination,light) >= .015);
+      frame = {p,marks,scene,sky:illumination};
+    }
+    const {marks} = frame;
     if (!lineLayer.hidden) {
-      fitCanvas(lineLayer);
+      fitCanvas(lineLayer,p);
       drawConstellationLines(lineLayer,p,model,marks,illumination,ratio);
     }
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
-    frame = { p, marks };
     if (lessons.run.active()) lessons.run.draw(top,p);
     else {
       visible = hidden ? undefined : light && highlight(top, p, light);

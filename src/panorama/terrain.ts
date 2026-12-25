@@ -106,6 +106,28 @@ function hill(ctx: CanvasRenderingContext2D, p: Projection, table: Float32Array,
   ctx.fill();
 }
 
+// World-space grass is deterministic. Build only rows that have entered the
+// frustum, keeping the original random sequence and draw order.
+const grass: Float64Array[] = [];
+const seedGrass = random(1701);
+function grassRow(row: number) {
+  if (grass[row]) return grass[row];
+  const data = new Float64Array(480 * 4);
+  for (let j=0; j<480; j++) {
+    const r = 1 / (.015 + .9 * ((row + 1.6 * seedGrass()) / 170) ** 2);
+    const angle = (j + seedGrass()) * Math.PI / 240;
+    const x = r * Math.sin(angle), z = r * Math.cos(angle);
+    const scale = seedGrass();
+    const k = j*4;
+    data[k] = x;
+    data[k+1] = z;
+    data[k+2] = z > 0 && Math.abs(x-bend(z)) < .55 ? -1 : scale;
+    data[k+3] = Math.sin(angle * 1241) * .45;
+  }
+  return grass[row] = data;
+}
+const bend = (z: number) => 1.6 * Math.sin(z / 8) + .9 * Math.sin(z / 3.8);
+
 // A level meadow with a wandering trail, projected from an eye height of 1.6 m.
 function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   const horizon = p.height / 2 + p.focal * Math.tan(p.view.altitude * radians);
@@ -118,7 +140,6 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   const a = (150 - p.view.azimuth) * radians;
   const pitch = p.view.altitude * radians;
   const cos = Math.cos(pitch), sin = Math.sin(pitch);
-  const bend = (z: number) => 1.6 * Math.sin(z / 8) + .9 * Math.sin(z / 3.8);
   // Project the trail from fixed metre coordinates, clipping at the near plane.
   const road = new Path2D();
   for (const sign of [-1, 1]) {
@@ -132,23 +153,24 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   }
   ctx.fillStyle = blend([28,37,43], [181,162,117], light);
   ctx.fill(road);
-  const rng = random(1701);
+  const ca = Math.cos(a), sa = Math.sin(a);
   for (let row = 0; row < 170; row++) {
 
+    const far = cos / (.015 + .9*(row/170)**2) - 1.6*sin;
+    if (far <= 0 || horizon + p.focal*1.6/(cos*far) > p.height+32) break;
+    const data = grassRow(row);
     ctx.beginPath();
-    for (let j = 0; j < 480; j++) {
-      const radius = 1 / (.015 + .9 * ((row + 1.6 * rng()) / 170) ** 2);
-      const angle = (j + rng()) * Math.PI / 240;
-      const scale = rng();
-      const d = Math.cos(angle + a) * radius * cos - 1.6 * sin;
+    for (let k = 0; k < data.length; k+=4) {
+      const scale = data[k+2];
+      if (scale < 0) continue;
+      const d = (data[k+1]*ca - data[k]*sa) * cos - 1.6 * sin;
       if (d <= 0) continue;
       const y = horizon + p.focal * 1.6 / (cos * d);
-      const x = p.width / 2 + p.focal * Math.sin(angle + a) * radius / d;
+      const x = p.width / 2 + p.focal * (data[k]*ca + data[k+1]*sa) / d;
       if (x < -20 || x > p.width + 20 || y > p.height + 32) continue;
-      if (Math.cos(angle) > 0 && Math.abs(radius * Math.sin(angle) - bend(radius * Math.cos(angle))) < .55) continue;
       const h = Math.min(30, .5 + p.focal * .1 * scale / d);
       ctx.moveTo(x, y);
-      ctx.lineTo(x + h * Math.sin(angle * 1241) * .45, y - h);
+      ctx.lineTo(x + h * data[k+3], y - h);
     }
     ctx.strokeStyle = row % 3 ? "#0b171a38" : blend([74,97,88], [222,224,143], light);
     ctx.globalAlpha = row % 3 ? 1 : .23;

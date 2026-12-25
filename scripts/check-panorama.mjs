@@ -95,6 +95,11 @@ try {
   assert.ok(!requests.some(src=>src.includes("/panorama/")));
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
+    const drawImage = proto.drawImage;
+    proto.drawImage = function(...args) {
+      if (this.canvas.id === "sky") this.canvas.paints = (this.canvas.paints || 0) + 1;
+      return drawImage.apply(this,args);
+    };
     const clear = proto.clearRect;
     proto.clearRect = function(...args) {
       if (this.canvas.id === "overlay") this.canvas.labels = {};
@@ -118,6 +123,27 @@ try {
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
   assert.match(await el("#utc").innerText(), /13:00 UTC/);
+  await el("#credit").waitFor();
+  const paints = await page.evaluate(async()=>{
+    const next = () => new Promise(requestAnimationFrame);
+    const sky = document.querySelector("#sky");
+    await next(); await next();
+    const start = sky.paints;
+    for (let i=0;i<5;i++) await next();
+    const idle = sky.paints-start;
+    for (let i=0;i<20;i++) sky.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight"}));
+    await next();
+    const turn = sky.paints-start;
+    for(const id of ["names","names","constellation-lines","constellation-lines"]) {
+      document.getElementById(id).click();
+      await next();
+    }
+    const layers = sky.paints-start-turn;
+    document.querySelector("#reset").click();
+    await next();
+    return {idle,turn,layers};
+  });
+  assert.deepEqual(paints,{idle:0,turn:1,layers:0});
   async function chooseCity(name) {
     await el("#city").fill(name);
     await el("#city").press("Enter");
