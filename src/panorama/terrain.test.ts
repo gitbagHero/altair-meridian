@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { blocked, obstruction, sightLine, photoRays } from "./terrain";
+import { blocked, obstruction, sightLine, photoRays, photoSize } from "./terrain";
 import { camera, direction, perspective } from "./camera";
 
 it("keeps a low continuous horizon across north and a clear eastern valley", () => {
@@ -63,3 +63,23 @@ it.each([[359,25,76,81,65],[1,0,105,80,60],[130,90,45,41,93],[123,68,88,61,91]])
     }
     expect(error).toBeLessThan(1e-8);
   });
+
+it("limits only large moving photo rasters and restores full resolution",()=>{
+  expect(photoSize(1280,800,false)).toEqual({w:1120,h:700});
+  expect(photoSize(1280,800,true)).toEqual({w:640,h:400});
+  expect(photoSize(320,568,true)).toEqual(photoSize(320,568,false));
+  for (const [width,height] of [[390,844],[1920,1080],[800,1280]]) {
+    const {w,h}=photoSize(width,height,true);
+    expect(w*h).toBeLessThanOrEqual(256000+w);
+    expect(Math.abs(h-w*height/width)).toBeLessThan(1);
+  }
+});
+it("reuses ray storage after tilting up without stale coordinates",()=>{
+  const view=(alt:number,fov:number)=>perspective(camera(359,alt,fov),320,200);
+  const base=photoRays(view(0,76),320,200,12);
+  const fresh=photoRays(view(23,62),320,200,12);
+  const next=photoRays(view(23,62),320,200,12,base.offsets);
+  expect(next.offsets).toBe(base.offsets);
+  expect(next.first).toBeGreaterThan(base.first);
+  expect(next.offsets.subarray(0,fresh.offsets.length)).toEqual(fresh.offsets);
+});

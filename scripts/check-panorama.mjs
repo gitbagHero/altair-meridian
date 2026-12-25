@@ -98,6 +98,10 @@ try {
     const drawImage = proto.drawImage;
     proto.drawImage = function(...args) {
       if (this.canvas.id === "sky") this.canvas.paints = (this.canvas.paints || 0) + 1;
+      if (this.canvas.id==="overlay" && args[0] instanceof HTMLCanvasElement && args.length===5 &&
+          args[3]===this.canvas.clientWidth && args[4]===this.canvas.clientHeight) {
+        this.canvas.photoWidths?.push(args[0].width);
+      }
       return drawImage.apply(this,args);
     };
     const clear = proto.clearRect;
@@ -536,6 +540,17 @@ try {
   assert.match(await el("#status").innerText(),/地景遮挡/);
   assert.equal(await landscape.inputValue(),"photo");
   assert.equal(requests.length,requestCount);
+  const beforeMotion=await overlay.evaluate(c=>{ c.photoWidths=[]; return c.toDataURL(); });
+  await sky.press("ArrowUp");
+  await settle();
+  await sky.press("ArrowDown");
+  await sky.press("+");
+  await settle();
+  await sky.press("-");
+  await page.waitForFunction(()=>document.querySelector("#overlay").photoWidths.at(-1)===1024);
+  assert.ok(await overlay.evaluate(c=>c.photoWidths.some(w=>w<1024)));
+  assert.ok(await overlay.evaluate((c,before)=>c.toDataURL()===before,beforeMotion),
+    "photo pixels must recover after tilt and zoom");
   await landscape.selectOption("edit");
   await el("#clear-trace").click();
   await el("#photo-editor form button").click();

@@ -179,7 +179,7 @@ function meadow(ctx: CanvasRenderingContext2D, p: Projection, light: number) {
   }
 }
 
-export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape, light: number) {
+export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene: Landscape, light: number, moving = false) {
   if (scene==="boulder") {
     if (sightLine(p,0,p.height).altitude<=11) {
       hill(ctx,p,mountains,blend([17,33,48],[86,111,136],light));
@@ -187,7 +187,7 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
     }
     return;
   }
-  if (typeof scene==="object") return rasterTerrain(ctx,p,scene,light);
+  if (typeof scene==="object") return rasterTerrain(ctx,p,scene,light,moving);
   if (scene === "none" || sightLine(p, 0, p.height).altitude > (scene === "city" ? 15 : 6)) return;
   if (scene === "city") {
     hill(ctx, p, street, blend([19,35,55], [96,123,137], light));
@@ -233,7 +233,7 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
 
 // A horizontal pan changes only the longitude of each ray. Keep the angular
 // offsets for one pitch and focal length, limited to rows that can hit terrain.
-export function photoRays(p:Projection,w:number,h:number,peak:number) {
+export function photoRays(p:Projection,w:number,h:number,peak:number,storage?:Float64Array) {
   const pitch = p.view.altitude*radians;
   const cos = Math.cos(pitch), sin = Math.sin(pitch);
   const half = Math.ceil(w/2);
@@ -247,7 +247,8 @@ export function photoRays(p:Projection,w:number,h:number,peak:number) {
     // For a sky ray the lowest elevation in a row occurs at its outer edges.
     if (up<=limit*Math.hypot(forward,edge)) break;
   }
-  const offsets=new Float64Array((h-first)*half*2);
+  const size=(h-first)*half*2;
+  const offsets=storage && storage.length>=size ? storage : new Float64Array(size);
   for(let j=first,k=0;j<h;j++) {
     const dy=(.5-(j+.5)/h)*scale;
     const up=sin+dy*cos, forward=cos-dy*sin;
@@ -260,25 +261,38 @@ export function photoRays(p:Projection,w:number,h:number,peak:number) {
   return {first,half,offsets};
 }
 
+// Bound pixel count in both portrait and landscape. Small windows already
+// within budget retain their native resolution throughout the gesture.
+export function photoSize(width:number,height:number,moving:boolean) {
+  const budget=moving ? Math.sqrt(256000*width/height) : 1120;
+  const w=Math.max(1,Math.min(1120,Math.ceil(width),Math.floor(budget)));
+  return {w,h:Math.ceil(w*height/width)};
+}
+
 function rasterCache(p:Projection,scene:Profile,w:number,h:number) {
   const layer = scene.layer;
   layer.width=w; layer.height=h;
   const buffer=layer.getContext("2d")!;
   const peak=scene.angles.reduce((max,v)=>Math.max(max,v),0);
   const rays=photoRays(p,w,h,peak);
-  return {width:p.width,height:p.height,pitch:p.view.altitude,fov:p.view.fov,
+  return {width:p.width,height:p.height,pitch:p.view.altitude,fov:p.view.fov,peak,
     buffer,pixels:buffer.createImageData(w,h),...rays};
 }
 const rasters=new WeakMap<Profile,ReturnType<typeof rasterCache>>();
 
-function rasterTerrain(ctx:CanvasRenderingContext2D,p:Projection,scene:Profile,light:number) {
+function rasterTerrain(ctx:CanvasRenderingContext2D,p:Projection,scene:Profile,light:number,moving:boolean) {
   const {photo} = scene;
-  const w = Math.min(1120,Math.ceil(p.width)), h = Math.ceil(w*p.height/p.width);
+  const {w,h}=photoSize(p.width,p.height,moving);
   let cache=rasters.get(scene);
   if (!cache || cache.width!==p.width || cache.height!==p.height ||
-      cache.pitch!==p.view.altitude || cache.fov!==p.view.fov) {
+      cache.pixels.width!==w || cache.pixels.height!==h) {
     cache=rasterCache(p,scene,w,h);
     rasters.set(scene,cache);
+  } else if (cache.pitch!==p.view.altitude || cache.fov!==p.view.fov) {
+    const rays=photoRays(p,w,h,cache.peak,cache.offsets);
+    // Rows vacated when looking up must no longer cover the sky.
+    if (rays.first>cache.first) cache.buffer.clearRect(0,cache.first,w,rays.first-cache.first);
+    Object.assign(cache,rays,{pitch:p.view.altitude,fov:p.view.fov});
   }
   const {first,half,offsets,buffer,pixels}=cache;
   if (first===h) return;

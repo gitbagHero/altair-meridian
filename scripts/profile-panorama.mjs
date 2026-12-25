@@ -195,7 +195,46 @@ async function stress() {
   writeFileSync(output+"/stress.json",JSON.stringify({samples,images},null,2));
   await page.close();
 }
+// Repeat a short, reversible motion. Drop four warm-up frames and report
+// event-to-next-animation-frame timings, not display latency.
+async function motion() {
+  const page=await browser.newPage({viewport:{width:1280,height:800},timezoneId:"UTC",deviceScaleFactor:1});
+  const cdp=await page.context().newCDPSession(page);
+  await page.goto(server.resolvedUrls.local[0]+"panorama/");
+  await page.locator("#date").fill("2026-08-15");
+  await page.locator("#credit").waitFor();
+  for(const scene of ["hills","photo"]){
+   if(scene==="photo") await photo(page);
+   for(const slowdown of [1,4]) {
+     await cdp.send("Emulation.setCPUThrottlingRate",{rate:slowdown});
+     for(let round=1;round<=3;round++) for(const axis of (round===2?["tilt","turn","zoom"]:["turn","tilt","zoom"])){
+      await page.locator("#reset").click();
+      const sample=await page.evaluate(async axis=>{
+        const sky=document.getElementById('sky'),angles=()=>document.getElementById(axis==='zoom'?'field':'angles').innerText;
+        const frame=()=>new Promise(r=>requestAnimationFrame(r));
+        const keys=axis==='zoom'?['+','-']:axis==='tilt'?['ArrowDown','ArrowUp']:['ArrowRight','ArrowLeft'];
+        const t=[],seen=[];
+        await frame();await frame();
+        for(let i=0;i<44;i++){
+         let start=performance.now();
+         sky.dispatchEvent(new KeyboardEvent('keydown',{key:keys[i%2]}));
+         await frame();if(i>3)t.push(performance.now()-start);
+         if(i<2) seen.push(angles());
+        }
+        t.sort((a,b)=>a-b);
+        return {seen,median:+t[19].toFixed(1),p95:+t[37].toFixed(1),above100:t.filter(x=>x>100).length};
+      },axis);
+      assert.notEqual(sample.seen[0],sample.seen[1]);
+      const row={scene,slowdown,axis,round,...sample};
+      results.runs.push(row);
+      writeFileSync(output+"/motion.json",JSON.stringify(results,null,2));
+     }
+   }
+  }
+  await page.close();
+}
 try {
   if (process.argv.includes("--stress")) await stress();
+  else if (process.argv.includes("--motion")) await motion();
   else for(let i=1;i<=3;i++) for(const mode of ["normal","canvas","slow"]) await run(i,mode);
 } finally {await browser.close();await server.close();}

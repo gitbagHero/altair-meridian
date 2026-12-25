@@ -1,0 +1,475 @@
+{
+  "cpu": "Apple M2 Pro",
+  "browser": "159.0.8154.113",
+  "viewport": "1280×800 @1",
+  "runs": [
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 1,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.5,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 1,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.2,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 1,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.7,
+      "p95": 17.2,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 2,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.7,
+      "p95": 17,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 2,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.2,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 2,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.7,
+      "p95": 16.9,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 3,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.1,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 3,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.7,
+      "p95": 17.1,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 3,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.1,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 1,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 32.9,
+      "p95": 34.8,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 1,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 33.3,
+      "p95": 35.6,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 1,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 33.7,
+      "p95": 35.6,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 2,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 33.2,
+      "p95": 35.6,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 2,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 32.7,
+      "p95": 33.4,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 2,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 32.6,
+      "p95": 33.7,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 3,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 32.6,
+      "p95": 34.5,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 3,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 34.4,
+      "p95": 36.6,
+      "above100": 0
+    },
+    {
+      "scene": "hills",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 3,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 34.4,
+      "p95": 36.5,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 1,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 16.9,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 1,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.4,
+      "p95": 17.3,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 1,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.8,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 2,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.7,
+      "p95": 17.8,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 2,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.4,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 2,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.5,
+      "p95": 18,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "turn",
+      "round": 3,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 17.5,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "tilt",
+      "round": 3,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 16.6,
+      "p95": 18.1,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 1,
+      "axis": "zoom",
+      "round": 3,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 16.6,
+      "p95": 18.4,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 1,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 49.3,
+      "p95": 51.7,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 1,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 50.9,
+      "p95": 54.5,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 1,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 47.1,
+      "p95": 50,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 2,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 50.8,
+      "p95": 56.1,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 2,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 44.3,
+      "p95": 47.4,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 2,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 48,
+      "p95": 51.9,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "turn",
+      "round": 3,
+      "seen": [
+        "东南 154.2° · 仰角 25.0°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 44.5,
+      "p95": 48.7,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "tilt",
+      "round": 3,
+      "seen": [
+        "东南 150.0° · 仰角 20.8°",
+        "东南 150.0° · 仰角 25.0°"
+      ],
+      "median": 50.8,
+      "p95": 55.8,
+      "above100": 0
+    },
+    {
+      "scene": "photo",
+      "slowdown": 4,
+      "axis": "zoom",
+      "round": 3,
+      "seen": [
+        "垂直视场 60.8°",
+        "垂直视场 76.0°"
+      ],
+      "median": 46.4,
+      "p95": 50.9,
+      "above100": 0
+    }
+  ]
+}

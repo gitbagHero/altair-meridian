@@ -122,7 +122,24 @@ let tracking = false;
 let frame: { p: Projection; marks: Mark[]; sky: SkyLight; scene: ReturnType<typeof ground> } | undefined;
 let background: { p: Projection; sky?: SkyLight; ratio: number; grid: boolean } | undefined;
 canvas.addEventListener("contextrestored", () => { background = undefined; schedule(); });
+// Only the photographic backdrop gets a smaller raster during direct motion.
+// Always repaint the current scene when motion ends, even if the last input
+// arrived between frames. A scene change must not retain a previous photo.
+let photoTimer: number | undefined;
+function movingPhoto() {
+  if (typeof ground() !== "object") return;
+  clearTimeout(photoTimer);
+  photoTimer = window.setTimeout(()=>{
+    photoTimer = undefined;
+    schedule();
+  },140);
+}
+landscape.addEventListener("change",()=>{
+  clearTimeout(photoTimer);
+  photoTimer = undefined;
+});
 const camera = bindCamera(canvas, action => {
+  movingPhoto();
   if (action === "pan") { kit.stop(); follow(false); }
   schedule();
 }, (x, y) => {
@@ -132,6 +149,7 @@ const camera = bindCamera(canvas, action => {
 });
 
 function steer(aim:Parameters<typeof camera.aim>[0]) {
+  movingPhoto();
   kit.stop();
   follow(false);
   camera.aim(aim);
@@ -322,7 +340,7 @@ function draw() {
         drawConstellationNames(top,p,model,ground(),marks,occupied);
     }
   }
-  paintTerrain(top, p, ground(), sky?.ground ?? 0);
+  paintTerrain(top, p, ground(), sky?.ground ?? 0, photoTimer !== undefined);
   paintCompass(top, p, get("disc").getBoundingClientRect());
   kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
