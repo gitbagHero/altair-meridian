@@ -93,6 +93,11 @@ try {
   await el("map-labels").selectOption("compact");
   await settle();
   assert.ok((await words()).includes("木星"));
+  await search("M42");
+  assert.match(await el("target-name").innerText(),/星云/);
+  assert.ok((await words()).some(w=>w.includes("星云")));
+  assert.equal(await ring("cone"),4);
+  await search("木星");
   await search("猎户座");
   assert.equal(await ring("cone"),0);
   for (const mode of ["compare","traditional","modern"]) {
@@ -123,7 +128,16 @@ try {
   await settle();
   assert.equal(await ring("cone"),0);
   assert.ok(!(await words()).includes("天狼"));
+  await search("太阳");
+  assert.ok((await words()).includes("太阳"));
+  assert.equal(await ring("cone"),4);
   await el("time").fill("21:00");
+  await el("date").fill("2026-01-03");
+  await search("月亮");
+  assert.ok((await words()).includes("月亮"));
+  assert.equal(await ring("cone"),4);
+  await el("date").fill("2026-01-15");
+  await search("天狼");
   await el("chart-mode").selectOption("compare");
   await page.setViewportSize({width:960,height:580});
   await settle();
@@ -134,9 +148,16 @@ try {
     }),id);
   }
   await save("minimum");
+  await page.setViewportSize({width:959,height:580});
+  await el("split-panel").waitFor({state:"hidden"});
+  await page.setViewportSize({width:960,height:580});
+  await el("split").click();
+  await settle();
+  assert.equal(await el("target-name").innerText(),"天狼");
+  assert.equal(await ring("cone"),4);
   await el("join").click();
   assert.deepEqual(errors,[]);
-  console.log("Split map, three cultures, label density, solar targets and minimum viewport passed.");
+  console.log("Split map, three cultures, label density, target rings, solar bodies, M42, figure focus and viewport boundary passed.");
 } finally {
   await browser.close();
   await server?.close();

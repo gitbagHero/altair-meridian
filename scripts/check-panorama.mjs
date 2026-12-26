@@ -169,7 +169,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P47.*2026-12-26/);
+  assert.match(await el("#credits").textContent(), /P50.*2026-12-26/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");

@@ -19,7 +19,17 @@ try {
     await page.locator("#credit").waitFor();
     for (const scene of ["hills","city"]) {
       await page.locator("#landscape").selectOption(scene);
-      for (const guides of [false,true]) {
+      const splitDemo = demo && process.argv.includes("--split") && scene==="city";
+      for (const mode of (splitDemo ? ["plain","guides","split"] : ["plain","guides"])) {
+        const guides = mode!=="plain";
+        const split = mode==="split";
+        if (split) {
+          await page.locator("#split").click();
+          await page.locator("#map-labels").selectOption("compact");
+          await page.locator("#search").fill("牛郎星");
+          await page.locator("#search").press("Enter");
+          await page.locator("#target-name").waitFor();
+        }
         await page.evaluate(on=>{
           for (const b of document.querySelectorAll("button[id^='constellation-']"))
             if (b.getAttribute("aria-pressed")!==String(on)) b.click();
@@ -46,13 +56,13 @@ try {
               p50:pct(.5),p95:pct(.95),p99:pct(.99),max:pct(1),
               within33:+(100*times.filter(t=>t<=33).length/times.length).toFixed(2)};
           },seconds);
-          const row={width,height,scene,guides,seconds,...result};
+          const row={width,height,scene,guides,split,seconds,...result};
           report.runs.push(row);
           console.log(JSON.stringify(row));
           save();
           if (demo && row.within33<95) process.exitCode=1;
         }
-        await page.screenshot({path:output+"/turn-"+width+"-"+scene+"-"+guides+".jpg"});
+        await page.screenshot({path:output+"/turn-"+width+"-"+scene+"-"+(split ? mode : guides)+".jpg"});
       }
     }
     await page.close();
