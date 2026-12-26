@@ -556,3 +556,24 @@ main:has(#conditions:not([hidden])) #actions { visibility: hidden; }
   main:has(#layers-toggle[aria-expanded=true]) nav { background: none; border-color: transparent; box-shadow: none; }
   #layers-toggle[aria-expanded=true] { background: var(--panel); }
 }
+
+#target-alert { display: none; color: var(--gold); font-size: 12px; }
+@media(max-height:710px), (max-width:680px) {
+  .target-heading { display: flex; align-items: center; gap: 6px; margin-right: 20px; }
+  #details:has(#more-info[aria-expanded=false]) #target-alert:not(:empty) { display: block; flex: none; }
+  #details:has(#more-info[aria-expanded=false]) #target-name { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+}
+#night-plot[hidden], #night-key[hidden] { display: none; }
+#night-curve { color: var(--gold); }
+@media(max-width:480px), (max-height:540px) {
+  #overnight { padding: 10px 12px; margin-bottom: 8px; }
+  #overnight .tool-row { gap: 5px; }
+  #overnight button { padding: 8px 6px; font-size: 12px; }
+}
+@media(max-height:540px) {
+  #overnight { font-size: 12px; }
+  #overnight .tool-row { margin-top: 2px; }
+  main:has(#overnight[open]) #details { visibility: hidden; }
+  main:has(#overnight[open]) #credit { top: auto; bottom: 5px; right: 18px; }
+  #overnight { margin-bottom: 25px; }
+}

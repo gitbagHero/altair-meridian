@@ -56,6 +56,17 @@ export function previewNight(site:Site,instant:Date,target:Target,scene:Landscap
   const slider=el("night-time") as HTMLInputElement;
   const play=el("night-run");
   if (!range) return false;
+  const curve=el("night-curve");
+  const short=matchMedia("(max-height:540px)");
+  function expand(value:boolean) {
+    el("night-plot").hidden=el("night-key").hidden=!value;
+    curve.setAttribute("aria-expanded",String(value));
+    curve.textContent=value?"收起曲线":"展开曲线";
+  }
+  const adapt=()=>expand(!short.matches);
+  adapt();
+  short.addEventListener("change",adapt);
+  curve.onclick=()=>expand(!!el("night-plot").hidden);
   const {start,minutes}=range;
   const at=(minute:number)=>new Date(start+minute*60000);
   const stamp=(minute:number)=>wallTime(at(minute),site.timeZone).slice(5,16).replace("T"," ");
@@ -105,6 +116,7 @@ export function previewNight(site:Site,instant:Date,target:Target,scene:Landscap
     if (keep && pending) draw();
     cancelAnimationFrame(pending);
     if (!keep) jump(instant);
+    short.removeEventListener("change",adapt);
     finish(keep);
     dialog.close();
   }

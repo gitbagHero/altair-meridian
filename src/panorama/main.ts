@@ -347,6 +347,12 @@ function draw() {
   kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
   else paintSplit(p,model,selected?.id);
+  // Keep the compact card informative without announcing changing angles.
+  const alert = get("target-alert");
+  const reason = !selected ? "" : !light ? "请校正时间" :
+    light.altitude < 0 ? (tracking ? "等待升起 · 将恢复追踪" : "地平线以下") :
+    hidden ? "地景遮挡" : dim ? "当前天光下难辨" : "";
+  if (alert.textContent !== reason) alert.textContent = reason;
   if (selected) {
     get("visibility").textContent = light && sky && !hidden ? recognition(sky,light) : "";
     get("status").textContent = !light ? "请先校正观测时间" :

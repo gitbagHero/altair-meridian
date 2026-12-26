@@ -140,6 +140,31 @@ try {
     assert.equal(await page.evaluate(()=>document.activeElement.id),"layers-toggle");
     assert.equal(await el("track").getAttribute("aria-pressed"),"true");
   }
+  await page.setViewportSize({width:390,height:844});
+  await el("landscape").selectOption("city");
+  for(const [time,reason] of [["18:50","地景遮挡"],["12:00","等待升起 · 将恢复追踪"],["21:00",""]]) {
+    await el("time").fill(time);
+    await page.waitForFunction(reason=>document.querySelector("#target-alert").textContent===reason,reason);
+    if(reason) assert.ok(await el("target-alert").isVisible());
+    await page.screenshot({path:output+"/card-"+time.replace(":","")+".jpg"});
+  }
+  await el("tools-toggle").click();
+  await el("preview-night").click();
+  await el("night-plot").waitFor();
+  for(const [width,height] of [[844,390],[667,375],[568,320]]) {
+    await page.setViewportSize({width,height});
+    await el("night-plot").waitFor({state:"hidden"});
+    assert.ok(await el("overnight").evaluate(d=>d.getBoundingClientRect().top>innerHeight/2+18));
+    await page.screenshot({path:output+"/"+width+"-preview.jpg"});
+    await el("night-curve").click();
+    await el("night-plot").waitFor();
+    await el("night-curve").click();
+  }
+  await el("night-time").fill("360");
+  await el("night-restore").click();
+  assert.equal(await el("time").inputValue(),"21:00");
+  assert.equal(await el("track").getAttribute("aria-pressed"),"true");
+  await el("landscape").selectOption("hills");
   await el("dismiss").click();
   for (const [width,height] of [[1280,800],[390,844],[375,667],[320,568],[1024,640],[960,580]]) {
     await page.setViewportSize({width,height});
