@@ -50,6 +50,16 @@ try {
   assert.equal(await control("target-name").innerText(),"天狼");
   await control("center").click();
   for (const layer of ["lines","names","art"]) await control("constellation-"+layer).click();
+  await control("track").click();
+  await control("immerse").click();
+  await control("quick-dark").click();
+  assert.equal(await control("sky-source").innerText(),"暗夜模拟");
+  await control("quick-dark").click();
+  await opened.keyboard.press("Escape");
+  assert.equal(await control("target-name").innerText(),"天狼");
+  assert.equal(await control("track").getAttribute("aria-pressed"),"true");
+  assert.equal(await control("time").inputValue(),"21:00");
+  await control("track").click();
   await control("split").click();
   await control("quality").click();
   assert.ok(await control("sky").evaluate(c=>{
@@ -147,7 +157,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P39.*2026-12-26/);
+  assert.match(await el("#credits").textContent(), /P43.*2026-12-26/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
