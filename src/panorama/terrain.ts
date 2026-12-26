@@ -91,7 +91,7 @@ export function sightLine(p: Projection, x: number, y: number) {
   return { azimuth: Math.atan2(v[0], v[1]) / radians, altitude: Math.atan2(v[2], Math.hypot(v[0], v[1])) / radians };
 }
 
-function hill(ctx: CanvasRenderingContext2D, p: Projection, table: Float32Array, color: string) {
+function hill(ctx: CanvasRenderingContext2D, p: Projection, table: Float32Array, color: string | CanvasGradient) {
   const mid = Math.round(p.view.azimuth * samples / 360);
   const span = Math.ceil(Math.min(89.98, Math.atan2(p.width / 2, p.focal) / radians + 9) * samples / 360);
   ctx.beginPath();
@@ -221,7 +221,12 @@ export function paintTerrain(ctx: CanvasRenderingContext2D, p: Projection, scene
     ctx.beginPath();
     ctx.rect(0, 0, p.width, horizon + p.focal * .033);
     ctx.clip();
-    hill(ctx, p, hedge, blend([9,21,27], [48,79,57], light));
+    // Shade the existing hedge down to the paving without moving its outline.
+    const foliage = ctx.createLinearGradient(0,horizon-p.focal*.045,0,horizon+p.focal*.033);
+    foliage.addColorStop(0,blend([18,33,41],[80,111,73],light));
+    foliage.addColorStop(.57,blend([9,21,27],[50,81,59],light));
+    foliage.addColorStop(1,blend([4,11,19],[27,50,43],light));
+    hill(ctx,p,hedge,foliage);
     ctx.restore();
     return;
   }
