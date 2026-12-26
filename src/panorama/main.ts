@@ -16,7 +16,7 @@ import { skyModel, inView, type Model, type Light, type Mark } from "./sky-model
 import { starField } from "./star-field";
 import { paintDiscs } from "./discs";
 import { drawConstellationLines, drawConstellationNames } from "./constellations";
-import { labels } from "./labels";
+import { labels, panelClearance } from "./labels";
 import { bindCamera, perspective, type Projection } from "./camera";
 import { blocked, paintTerrain, sightLine } from "./terrain";
 import { fitCanvas, paintHorizon, paintCompass } from "./scene";
@@ -111,6 +111,7 @@ const constellationArt = get("constellation-art");
 const paintIllustrations = illustrationLayer(get("artwork"),get("art-error"));
 const field = get<HTMLCanvasElement>("lights");
 const overlay = get<HTMLCanvasElement>("overlay");
+const measurePanels = panelClearance(overlay,schedule);
 const paintStars = starField(field, schedule);
 let model: Model | undefined;
 const search = get<HTMLInputElement>("search");
@@ -315,6 +316,7 @@ function draw() {
   let visible;
   const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
   const illumination = sky;
+  const clear = measurePanels();
   const showGuides = get("lessons").hidden;
   lineLayer.hidden = !model || !showGuides || constellationLines.getAttribute("aria-pressed") !== "true";
   paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined);
@@ -333,15 +335,15 @@ function draw() {
     paintDiscs(top, p, model, ratio, illumination);
     if (lessons.run.active()) lessons.run.draw(top,p);
     else {
-      visible = hidden ? undefined : light && highlight(top, p, light);
+      visible = hidden ? undefined : light && highlight(top, p, light,clear);
       const occupied = names.getAttribute("aria-pressed") === "true"
-        ? labels(top,p,marks,selected?.id,visible) : visible ? [visible] : [];
+        ? labels(top,p,marks,clear,selected?.id,visible) : visible ? [visible] : [];
       if (showGuides && constellationNames.getAttribute("aria-pressed") === "true")
-        drawConstellationNames(top,p,model,ground(),marks,occupied);
+        drawConstellationNames(top,p,model,ground(),marks,occupied,clear);
     }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0, photoTimer !== undefined);
-  paintCompass(top, p, get("disc").getBoundingClientRect());
+  paintCompass(top,p,clear);
   kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
   else paintSplit(p,model,selected?.id);

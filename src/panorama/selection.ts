@@ -1,3 +1,4 @@
+import type { Clearance } from "./labels";
 import type { Target } from "../targets";
 import { dot, radians, type Projection } from "./camera";
 import { fixedLight, type Light, type Mark, type Model } from "./sky-model";
@@ -36,7 +37,7 @@ export function hit(marks: Mark[], p: Projection, x: number, y: number) {
   return best;
 }
 
-export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: Light) {
+export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: Light, clear: Clearance) {
   if (light.altitude < 0) return;
   const pos = p.project(light.vector);
   if (!pos || pos.x < 0 || pos.x >= p.width || pos.y < 0 || pos.y >= p.height) return;
@@ -56,8 +57,9 @@ export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: L
   const name = light.target.name;
   const left = x + radius + 6;
   const width = ctx.measureText(name).width;
-  const textX = left + width > p.width ? x - radius - 6 - width : left;
-  ctx.fillText(name, textX, y + 5);
+  const textX = [left, x-radius-6-width].find(v=>v>=0 && v+width<=p.width && clear(v,y,width));
+  if (textX !== undefined) ctx.fillText(name, textX, y + 5);
   ctx.restore();
-  return { x: Math.min(x - radius, textX), y, w: width + 2 * radius + 6 };
+  return textX === undefined ? { x:x-radius, y, w:2*radius }
+    : { x: Math.min(x - radius, textX), y, w: width + 2 * radius + 6 };
 }

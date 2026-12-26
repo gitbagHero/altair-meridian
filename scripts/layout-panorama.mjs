@@ -118,6 +118,29 @@ try {
     }),"target and name must be unobstructed");
   };
   await el("date").fill("2026-01-15");
+  await el("time").fill("21:00");
+  await el("search").fill("天狼");
+  await el("search").press("Enter");
+  await el("track").click();
+  for (const [width,height] of [[390,844],[320,568],[430,932],[667,375],[844,390],[720,450],[568,320]]) {
+    await page.setViewportSize({width,height});
+    await el("layers-toggle").click();
+    await clearCentre();
+    const misses=await page.locator("#layers button,#quality,#play,#layers-toggle").evaluateAll(buttons=>
+      buttons.filter(button=>{
+        const b=button.getBoundingClientRect();
+        return [6,b.width/2,b.width-6].some(x=>[6,b.height/2,b.height-6].some(y=>
+          !button.contains(document.elementFromPoint(b.x+x,b.y+y))));
+      }).map(button=>button.id));
+    assert.deepEqual(misses,[],width+"px layer hit areas: "+misses);
+    await el("constellation-names").click();
+    await page.screenshot({path:output+"/"+width+"x"+height+"-layers.jpg"});
+    await el("constellation-names").click();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"layers-toggle");
+    assert.equal(await el("track").getAttribute("aria-pressed"),"true");
+  }
+  await el("dismiss").click();
   for (const [width,height] of [[1280,800],[390,844],[375,667],[320,568],[1024,640],[960,580]]) {
     await page.setViewportSize({width,height});
     await el("quality").click();

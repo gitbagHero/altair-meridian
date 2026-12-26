@@ -1,6 +1,6 @@
 import sky from "../data/sky.json";
 import { dot, type Projection, type Vector } from "./camera";
-import type { Label } from "./labels";
+import type { Clearance, Label } from "./labels";
 import { intensity, type Light, type Mark, type Model } from "./sky-model";
 import type { SkyLight } from "./daylight";
 import { transmission } from "./visibility";
@@ -118,24 +118,19 @@ export function constellationCenters(p: Projection, model: Model, scene: Landsca
 }
 
 export function drawConstellationNames(ctx: CanvasRenderingContext2D, p: Projection, model: Model,
-    scene: Landscape, marks: Mark[], occupied: Label[]) {
+    scene: Landscape, marks: Mark[], occupied: Label[], clear: Clearance) {
   ctx.save();
   ctx.font = "500 14px system-ui";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#a6cce9";
   ctx.shadowColor = "#020916";
   ctx.shadowBlur = 2;
-  const origin = ctx.canvas.getBoundingClientRect();
-  const panels = Array.from(document.querySelectorAll("nav,#actions,#layers,#disc,#details,#conditions,#observing,#quality,#learn,#hop-bar"),
-    el=>el.getBoundingClientRect()).filter(rect=>rect.width > 0 && rect.height > 0);
   const bright = marks.filter(m=>m.light.radius || m.light.magnitude < 3.5);
   for (const center of constellationCenters(p,model,scene)) {
     const w = ctx.measureText(center.name).width;
     place: for (const dx of [0,-32,32,-58,58]) for (const dy of [-17,18,-39,40,0]) {
       const x = center.x-w/2+dx, y = center.y+dy;
-      if (x < 10 || x+w > p.width-16 || y < 88 || y > p.height-104) continue;
-      if (panels.some(rect=>origin.left+x < rect.right+6 && origin.left+x+w > rect.left-6 &&
-          origin.top+y > rect.top-15 && origin.top+y < rect.bottom+15)) continue;
+      if (x < 10 || x+w > p.width-16 || y < 14 || y > p.height-14 || !clear(x,y,w)) continue;
       if (occupied.some(a=>Math.abs(y-a.y)<22 && x<a.x+a.w+12 && a.x<x+w+12)) continue;
       if (bright.some(m=>Math.abs(m.y-y)<13 && m.x>x-8 && m.x<x+w+8)) continue;
       if ([x,x+w/2,x+w].some(px=>blocked(scene,sightLine(p,px,y+10)))) continue;

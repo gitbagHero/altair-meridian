@@ -521,3 +521,38 @@ main:has(#conditions:not([hidden])) #actions { visibility: hidden; }
   #aliases, #facts { display: inline; }
   #aliases:not(:empty) + #facts:not(:empty)::before { content: " · "; }
 }
+
+/* A transformed nav would anchor the fixed layer tray to the zoom buttons. */
+@media(max-width:800px), (max-height:610px) {
+  nav { inset-block: 0; height: max-content; max-height: none; margin-block: auto; transform: none; }
+  #layers {
+    position: fixed; inset: auto 0 100px; margin-inline: auto; transform: none;
+    width: min(420px,100% - 16px); grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+  #layers button { width: 100%; padding: 0; flex-direction: column; justify-content: center;
+    height: 52px; gap: 3px; font-size: 12px; white-space: nowrap; }
+  main:has(#layers-toggle[aria-expanded=true]) :is(#disc,.station,#clock) { visibility: hidden; }
+}
+@media(min-width:561px) and (max-width:680px) and (max-height:540px) {
+  main { --tools-top: 54px; --detail-top: 56px; --foot: 102px; }
+  header { display: flex; align-items: center; gap: 6px; padding-block: 7px; }
+  .chart-links { flex-direction: column; gap: 0; }
+  .chart-links > :is(button,a) { padding-block: 1px; }
+  .pickers { display: grid; grid-template-columns: auto 120px minmax(0,1fr) minmax(0,1fr); }
+  .picker:has(#search) { grid-column: auto; }
+  .picker label, .scene-field span { display: none; }
+  .dock { display: flex; width: max-content; flex-wrap: nowrap; }
+  footer { padding-bottom: 58px; }
+  #details { max-height: calc(100% - var(--detail-top) - var(--foot)); }
+}
+@media(min-width:561px) and (max-height:540px) {
+  #layers { bottom: 63px; }
+  #layers button { height: 38px; flex-direction: row; }
+  #layers button svg { width: 16px; }
+  nav { top: calc(var(--tools-top) + 46px); bottom: 65px; }
+  nav button { height: clamp(25px, (100dvh - 226px)/3, 35px); }
+  nav #layers-toggle { height: 36px; }
+  main:has(#layers-toggle[aria-expanded=true]) .camera-tools { visibility: hidden; }
+  main:has(#layers-toggle[aria-expanded=true]) nav { background: none; border-color: transparent; box-shadow: none; }
+  #layers-toggle[aria-expanded=true] { background: var(--panel); }
+}
