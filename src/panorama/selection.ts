@@ -37,13 +37,8 @@ export function hit(marks: Mark[], p: Projection, x: number, y: number) {
   return best;
 }
 
-export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: Light, clear: Clearance) {
-  if (light.altitude < 0) return;
-  const pos = p.project(light.vector);
-  if (!pos || pos.x < 0 || pos.x >= p.width || pos.y < 0 || pos.y >= p.height) return;
-  const { x, y } = pos;
-  const radius = Math.max(14, discSize(light, p) + 7);
-  ctx.save();
+// Call inside a saved context so the adjacent name can reuse the same style.
+export function targetRing(ctx:CanvasRenderingContext2D, x:number, y:number, radius:number) {
   ctx.lineWidth = 1.6;
   ctx.strokeStyle = ctx.fillStyle = "#ffda9d";
   ctx.shadowColor = "#050a16";
@@ -53,6 +48,16 @@ export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: L
     ctx.arc(x, y, radius, Math.PI * (.5 * i + .06), Math.PI * (.5 * i + .44));
     ctx.stroke();
   }
+}
+
+export function highlight(ctx: CanvasRenderingContext2D, p: Projection, light: Light, clear: Clearance) {
+  if (light.altitude < 0) return;
+  const pos = p.project(light.vector);
+  if (!pos || pos.x < 0 || pos.x >= p.width || pos.y < 0 || pos.y >= p.height) return;
+  const { x, y } = pos;
+  const radius = Math.max(14, discSize(light, p) + 7);
+  ctx.save();
+  targetRing(ctx,x,y,radius);
   ctx.font = "500 14px system-ui";
   const name = light.target.name;
   const left = x + radius + 6;

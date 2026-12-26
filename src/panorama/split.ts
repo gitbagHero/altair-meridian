@@ -1,12 +1,14 @@
 import { drawPlanisphere, fitHorizon } from "../planisphere";
 import { createLayers, type Culture } from "../sky-layers";
-import { nearestTarget, stars, targetById, type Target } from "../targets";
+import { nearestTarget, stars, targetById, type Marker, type Target } from "../targets";
 import { horizontalPosition, projectStar, type Point, type SkyFrame } from "../sky";
 import { lunarPhase } from "../moon";
 import { solarPositions } from "../planets";
 import data from "../data/sky.json";
 import { direction, radians, type Projection, type Aim } from "./camera";
-import { drawBodies, splitLabels } from "./split-labels";
+import type { groups } from "./constellations";
+import { targetRing } from "./selection";
+import { drawBodies, drawFocus, splitLabels } from "./split-labels";
 import { footprint } from "./disc-map";
 import type { Model } from "./sky-model";
 
@@ -52,6 +54,7 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
   let model:Model|undefined, selection:string|undefined, scale=1;
   let chartState:ReturnType<typeof drawPlanisphere>|undefined;
   let size = "";
+  let target:Marker|undefined, focus:typeof groups[number]|undefined;
   const wide = matchMedia("(min-width: 960px) and (min-height: 580px)");
   function open(on:boolean) {
     if (!on && !panel.hidden && document.fullscreenElement===document.documentElement)
@@ -102,29 +105,37 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
   };
   lens.onlostpointercapture = ()=>{ drag=undefined; };
   new ResizeObserver(schedule).observe(chart);
-  return (p:Projection,next?:Model,id?:string)=>{
+  return (p:Projection,next?:Model,id?:string,accent?:typeof groups[number])=>{
     if (panel.hidden) return;
     chart.hidden = lens.hidden = !next;
     if (!next) { chartState = undefined; el("copy-stamp").textContent = "请检查观测时刻"; return; }
     const bounds = chart.getBoundingClientRect();
     const shape = [bounds.width,bounds.height,devicePixelRatio].join("/");
     if (!bounds.width || !bounds.height) return;
-    if (!chartState || model!==next || selection!==id || shape!==size) {
-      model = next; selection = id; size = shape;
+    if (!chartState || model!==next || selection!==id || shape!==size || focus!==accent) {
+      model = next; selection = id; size = shape; focus = accent;
       layers.mode = mode.value as Culture;
       layers.color = true;
       const all = density.value==="all";
       layers.starNames = layers.constellationNames = layers.asterismNames = all;
       const phase = lunarPhase(next.instant);
+      // Only request the chart's own selection when needed to include an
+      // otherwise hidden object, or to retain a traditional member name.
+      const object = id ? targetById.get(id) : undefined;
+      const reveal = object && ("category" in object || object.kind==="star" &&
+        (object.faint || object.supplementary || all && layers.mode!=="modern"));
       chartState = drawPlanisphere(chart,next.frame,{...catalog,
         bodies:all ? solarPositions(next.instant,next.site) : [],phase},
-        "", "", {selection,horizonOnly:true,layers});
+        "", "", {selection:reveal ? id : undefined,horizonOnly:true,layers});
       scale = fitHorizon(next.frame.latitude,bounds.width,bounds.height).scale;
       if (!all) drawBodies(base,next,chartState.visible,light=>{
         const {x,y} = chartPoint(next.frame,light);
         return {x:x*scale,y:y*scale};
       },phase);
-      labels = density.value==="compact" ? splitLabels(next,chartState.visible,id) : undefined;
+      const markers = new Map(chartState.visible.map(m=>[m.id,m]));
+      target = id ? markers.get(id) : undefined;
+      const figure = focus && layers.mode!=="traditional" ? drawFocus(base,markers,focus) : undefined;
+      labels = density.value==="compact" ? splitLabels(next,markers,target,figure) : undefined;
       el("copy-stamp").textContent = next.site.name+" · "+(el("date") as HTMLInputElement).value+" "+(el("time") as HTMLInputElement).value;
     }
     if (lens.width!==chart.width || lens.height!==chart.height) {
@@ -142,11 +153,26 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
     ctx.closePath();
     ctx.fillStyle="#4edbfc22"; ctx.fill();
     ctx.strokeStyle="#78deff"; ctx.lineWidth=1.5; ctx.stroke();
-    labels?.(ctx,p,chartState.center,bounds.width,bounds.height,
-      (x,y)=>!!chartAim(next.frame,{x:x/scale,y:y/scale}));
     const center = chartPoint(next.frame,p.view);
-    ctx.translate(center.x*scale,center.y*scale);
-    ctx.beginPath(); ctx.arc(0,0,8,0,2*Math.PI);
-    ctx.strokeStyle="#ffcd78"; ctx.lineWidth=2; ctx.stroke();
+    const x = center.x*scale, y = center.y*scale;
+    const radius = target ? Math.max(10,target.radius+4) : 0;
+    const aligned = target && Math.hypot(x-target.x,y-target.y)<radius+5;
+    if (target) {
+      ctx.save();
+      targetRing(ctx,target.x,target.y,radius);
+      ctx.restore();
+    }
+    labels?.(ctx,p,chartState.center,bounds.width,bounds.height,
+      (x,y)=>!!chartAim(next.frame,{x:x/scale,y:y/scale}),aligned ? undefined : {x,y});
+    ctx.translate(x,y);
+    if (!aligned) {
+      ctx.beginPath();
+      for (const d of [-1,1]) {
+        ctx.moveTo(d*3,0); ctx.lineTo(d*9,0);
+        ctx.moveTo(0,d*3); ctx.lineTo(0,d*9);
+      }
+      ctx.strokeStyle="#07182c"; ctx.lineWidth=3; ctx.stroke();
+      ctx.strokeStyle="#88e4ff"; ctx.lineWidth=1.5; ctx.stroke();
+    }
   };
 }

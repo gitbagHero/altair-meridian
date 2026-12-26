@@ -411,7 +411,7 @@ function draw() {
   paintCompass(top,p,clear);
   kit.draw(top,p);
   if (get("split-panel").hidden) paintMap(p,ground(),model,sky,lessons.run.direction() ?? light);
-  else paintSplit(p,model,selected?.id);
+  else paintSplit(p,model,selected?.id,accent);
   // Keep the compact card informative without announcing changing angles.
   const alert = get("target-alert");
   const reason = !selected ? "" : !light ? "请校正时间" :

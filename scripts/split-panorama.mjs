@@ -14,13 +14,14 @@ try {
   page.on("pageerror",e=>errors.push(e.message));
   await page.addInitScript(()=>{
     const proto = CanvasRenderingContext2D.prototype;
-    for (const method of ["clearRect","fillText"]) {
+    for (const method of ["clearRect","fillText","stroke"]) {
       const original = proto[method];
       proto[method] = function(...args) {
         const canvas = this.canvas;
-        if (["copy","cone"].includes(canvas.id)) {
-          if (method==="clearRect") canvas.words=[];
-          else canvas.words.push(args[0]);
+        if (["copy","cone","overlay"].includes(canvas.id)) {
+          if (method==="clearRect") { canvas.words=[]; canvas.strokes=[]; }
+          else if (method==="fillText") canvas.words.push(args[0]);
+          else canvas.strokes.push(this.strokeStyle);
         }
         return original.apply(this,args);
       };
@@ -44,6 +45,8 @@ try {
   await el("split").click();
   await settle();
   assert.equal(await el("map-labels").inputValue(),"compact");
+  const strokes = id=>el(id).evaluate(canvas=>canvas.strokes);
+  const ring = async id=>(await strokes(id)).filter(color=>color==="#ffda9d").length;
   const view = await el("angles").innerText();
   for (const mode of ["modern","traditional","compare"]) {
     await el("chart-mode").selectOption(mode);
@@ -59,15 +62,69 @@ try {
         assert.equal(new Set(names).size,names.length);
       } else if (density==="off") assert.deepEqual(names,[]);
       else assert.ok(names.length>4 && names.some(name=>/^[木土火金水]星$/.test(name)),names.join());
+      assert.equal(await ring("cone"),4);
+      assert.equal(await ring("overlay"),4);
+      assert.ok(!(await strokes("cone")).includes("#88e4ff"));
       assert.equal(await el("angles").innerText(),view);
       if (mode==="modern") await save(density);
     }
   }
+  await el("sky").press("ArrowRight");
+  await el("sky").press("ArrowRight");
+  await el("sky").press("ArrowRight");
+  await settle();
+  assert.equal(await ring("cone"),4);
+  assert.ok((await strokes("cone")).includes("#88e4ff"));
+  await el("center").click();
+  await settle();
+  assert.equal(await el("angles").innerText(),view);
   await search("木星");
   assert.deepEqual((await words()).sort(),["东","北","南","西"].sort());
+  const jupiter = await el("cone").evaluate(c=>{
+    const t=c.getContext("2d").getTransform();
+    const r=c.getBoundingClientRect();
+    return [r.left+t.e*r.width/c.width,r.top+t.f*r.height/c.height];
+  });
+  await el("dismiss").click();
+  await settle();
+  await page.mouse.click(...jupiter);
+  await settle();
+  assert.equal(await el("target-name").innerText(),"木星");
   await el("map-labels").selectOption("compact");
   await settle();
   assert.ok((await words()).includes("木星"));
+  await search("猎户座");
+  assert.equal(await ring("cone"),0);
+  for (const mode of ["compare","traditional","modern"]) {
+    await el("chart-mode").selectOption(mode);
+    await settle();
+    assert.equal((await words()).includes("猎户座"),mode!=="traditional");
+    assert.equal((await strokes("copy")).includes("#ffd892"),mode!=="traditional");
+  }
+  await save("orion");
+  await el("figure-highlight").click();
+  await settle();
+  assert.ok(!(await strokes("copy")).includes("#ffd892"));
+  await el("figure-highlight").click();
+  await el("map-labels").selectOption("off");
+  await settle();
+  assert.equal((await words()).length,4);
+  assert.ok((await strokes("copy")).includes("#ffd892"));
+  await search("南十字座");
+  assert.match(await el("figure-state").innerText(),/地平线以下/);
+  assert.ok(!(await strokes("copy")).includes("#ffd892"));
+  await el("figure-close").click();
+  await el("map-labels").selectOption("compact");
+  await settle();
+  assert.equal(await ring("cone"),4);
+  assert.ok((await words()).includes("木星"));
+  await search("天狼");
+  await el("time").fill("12:00");
+  await settle();
+  assert.equal(await ring("cone"),0);
+  assert.ok(!(await words()).includes("天狼"));
+  await el("time").fill("21:00");
+  await el("chart-mode").selectOption("compare");
   await page.setViewportSize({width:960,height:580});
   await settle();
   for (const id of ["chart-mode","map-labels","join"]) {
