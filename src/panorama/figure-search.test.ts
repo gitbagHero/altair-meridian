@@ -43,3 +43,14 @@ it("does not aim underground or equate altitude with naked-eye visibility",()=>{
   expect(figureFrame(figure("大犬座"),early,"none",800,600).message).toContain("部分");
   expect(figureFrame(figure("大犬座"),early,"city",800,600).message).toContain("遮挡");
 });
+
+it("leaves room for the compact card without wasting the lower half on short phones",()=>{
+  const orion=figure("猎户座");
+  const {view}=figureFrame(orion,winter,"hills",320,568);
+  const p=perspective(view!,320,568);
+  const points=orion.members.map(hip=>p.project(members(winter).get(hip)!.vector)!);
+  const heights=points.map(pt=>pt.y);
+  expect(Math.min(...heights)).toBeGreaterThan(205);
+  expect(Math.max(...heights)).toBeLessThan(430);
+  expect(Math.max(...heights)-Math.min(...heights)).toBeGreaterThan(140);
+});

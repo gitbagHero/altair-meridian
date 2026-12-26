@@ -54,6 +54,9 @@ try {
   await control("search").fill("猎户座");
   await control("search").press("Enter");
   await control("figure-card").waitFor();
+  await control("landscape").selectOption("city");
+  await control("figure-fit").click();
+  await control("landscape").selectOption("hills");
   await control("immerse").click();
   await control("quick-dark").click();
   assert.equal(await control("sky-source").innerText(),"暗夜模拟");
@@ -166,7 +169,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P43.*2026-12-26/);
+  assert.match(await el("#credits").textContent(), /P47.*2026-12-26/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");

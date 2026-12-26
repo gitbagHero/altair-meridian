@@ -39,13 +39,16 @@ export function figureFrame(group: Figure, model: Model, scene: Landscape, width
   const p = perspective(camera(az,alt,60),width,height);
   // The phone card uses a single action row on short portrait displays.
   const inset = width<=560 ? (height<=720 ? 214 : 256) : 0;
-  const vertical = Math.max(.22,Math.min(.62,1-2*inset/height));
+  // The timeline below is shorter than the card and toolbar above it.
+  const room = (pixels:number)=>Math.max(.22,Math.min(.62,1-2*pixels/height));
+  const top = room(inset), bottom = room(width<=560 ? 150 : 0);
   let extent = 0, padded = 0;
   for (const {vector} of free) {
     const depth = dot(vector,p.forward);
-    const x = Math.abs(dot(vector,p.right))*height/width, y = Math.abs(dot(vector,p.up));
+    const up = dot(vector,p.up);
+    const x = Math.abs(dot(vector,p.right))*height/width, y = Math.abs(up);
     extent = Math.max(extent,depth>0 ? Math.max(x,y)/depth : Infinity);
-    padded = Math.max(padded,depth>0 ? Math.max(x/.62,y/vertical)/depth : Infinity);
+    padded = Math.max(padded,depth>0 ? Math.max(x/.62,y/(up>0 ? top : bottom))/depth : Infinity);
   }
   // Keep the endpoints in the central area where the controls leave the sky clear.
   const fov = 2*Math.atan(padded)/radians;

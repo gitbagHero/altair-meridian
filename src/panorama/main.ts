@@ -154,6 +154,7 @@ const camera = bindCamera(canvas, action => {
 }, (x, y) => {
   if (!frame) return;
   const picked = blocked(ground(), sightLine(frame.p, x, y)) ? undefined : hit(frame.marks,frame.p,x,y);
+  if (focus && !picked) return leaveFigure();
   if (!model || !lessons.run.answer(picked,model.lights)) select(picked);
 });
 
