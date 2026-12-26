@@ -69,6 +69,14 @@
             <div>
               <strong id="phase"></strong>
               <span id="sun-height"></span>
+              <fieldset id="render-style" aria-describedby="style-note">
+                <legend>全景画质</legend>
+                <div>
+                  <label><input type="radio" name="render-style" value="natural" checked />自然</label>
+                  <label><input type="radio" name="render-style" value="glow" />星辉</label>
+                </div>
+                <small id="style-note">星辉为亮星添加柔光。仅模拟画面，观测读数不变。裸眼寻星时使用自然画质。</small>
+              </fieldset>
               <label><input type="checkbox" id="atmosphere" checked /> 大气</label>
               <label><input type="checkbox" id="twilight" checked /> 曙暮光</label>
               <label><input type="checkbox" id="galaxy" checked /> 银河</label>
@@ -373,7 +381,8 @@
       </nav>
       <div id="notice" role="status" hidden></div>
       <footer>
-        <div class="station"><strong id="site"></strong><span id="coordinates"></span><span id="zone"></span>
+        <div class="station"><div class="site-line"><strong id="site"></strong>
+          <button id="restore-style" hidden title="恢复自然画质" aria-label="星辉模拟，恢复自然画质">星辉模拟 ×</button></div><span id="coordinates"></span><span id="zone"></span>
           <span id="credit" hidden>银河 <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener">ESO/S. Brunier</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" title="已转换投影，调整亮度并抑制星点">CC BY 4.0</a></span>
         </div>
         <div class="dock">

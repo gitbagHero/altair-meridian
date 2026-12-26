@@ -210,7 +210,18 @@ const kit = equipment(() => model && sky ? {
 });
 landscape.addEventListener("change",kit.stop);
 get("quality").addEventListener("click",kit.stop);
-environment.addEventListener("change",kit.stop);
+const stylePicker = get<HTMLFieldSetElement>("render-style");
+const restoreStyle = get<HTMLButtonElement>("restore-style");
+const natural = stylePicker.querySelector<HTMLInputElement>('[value="natural"]')!;
+stylePicker.onchange = schedule;
+restoreStyle.onclick = ()=>{
+  natural.checked = true;
+  canvas.focus({preventScroll:true});
+  schedule();
+};
+environment.addEventListener("change",event=>{
+  if (!stylePicker.contains(event.target as Node)) kit.stop();
+});
 
 get("preview-night").onclick=()=>{
   if (!model) return;
@@ -380,6 +391,8 @@ function draw() {
   const illumination = sky;
   const clear = measurePanels();
   const showGuides = get("lessons").hidden;
+  const glow = showGuides && !natural.checked;
+  if (restoreStyle.hidden === glow) restoreStyle.hidden = !glow;
   const accent = focus && !figureHighlight.disabled && figureHighlight.getAttribute("aria-pressed")==="true"
     ? focus.group : undefined;
   const allLines = constellationLines.getAttribute("aria-pressed") === "true";
@@ -396,7 +409,7 @@ function draw() {
       fitCanvas(lineLayer,p);
       drawConstellationLines(lineLayer,p,model,marks,illumination,ratio,accent,allLines);
     }
-    paintStars(model, p, ratio, top, marks, illumination);
+    paintStars(model, p, ratio, top, marks, illumination, glow);
     paintDiscs(top, p, model, ratio, illumination);
     if (lessons.run.active()) lessons.run.draw(top,p);
     else {

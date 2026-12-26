@@ -635,3 +635,17 @@ main.immersive #figure-card, main:has(#overnight[open]) #figure-card { display:n
   #figure-name { font-size:15px; }
   #figure-state { grid-area:2 / 1 / 3 / -1; margin:0; }
 }
+
+/* The style belongs to this panorama only. Keep the reset beside the site
+   so the simulation is identifiable even with the controls collapsed. */
+#render-style { margin:0; padding:0 0 12px; min-width:0; border:0; border-bottom:var(--line); }
+#render-style legend { padding:0; font-size:13px; }
+#render-style > div { display:flex; gap:3px; margin:6px 0; padding:3px; border:var(--line); border-radius:10px; }
+#render-style label { flex:1; text-align:center; padding:6px; position:relative; border-radius:7px; }
+#render-style input { position:absolute; inset:0; margin:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+#render-style label:hover { background:var(--hover); }
+#render-style label:has(:checked) { background:#223953; color:var(--gold); }
+#render-style label:has(:focus-visible) { outline:2px solid var(--gold); }
+#style-note { display:block; }
+.site-line { display:flex; align-items:center; gap:6px; min-width:0; }
+#restore-style { flex:none; border-color:#f4d4a15c; color:var(--gold); font-size:11px; padding:2px 6px; white-space:nowrap; border-radius:7px; }
