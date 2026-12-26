@@ -7,7 +7,7 @@ export type Label = { x: number; y: number; w: number };
 export type Clearance = (x: number, y: number, width: number) => boolean;
 export function panelClearance(canvas: HTMLCanvasElement, redraw: () => void) {
   const panels = document.querySelectorAll<HTMLElement>(
-    "header .picker, .picker ul, .chart-links, .brand, #environment, #environment > div, .scene-field, nav, #actions, #layers, #disc, #details, #conditions, #lessons, #observing, #hop-bar, .station, #clock, .dock, #overnight");
+    "header .picker, .picker ul, .chart-links, .brand, #environment, #environment > div, .scene-field, nav, #actions, #layers, #disc, #details, #figure-card, #conditions, #lessons, #observing, #hop-bar, .station, #clock, .dock, #overnight");
   const resize = new ResizeObserver(redraw);
   document.getElementById("environment")!.addEventListener("toggle",redraw);
   panels.forEach(el=>resize.observe(el));

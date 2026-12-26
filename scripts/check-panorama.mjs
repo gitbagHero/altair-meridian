@@ -163,6 +163,25 @@ try {
   await el("#date").fill("2026-01-15");
   assert.match(await el("#utc").innerText(), /13:00 UTC/);
   await el("#credit").waitFor();
+  await el("#search").fill("猎户座");
+  const choices = el("#targets").getByRole("option");
+  assert.equal(await choices.first().innerText(),"猎户座 · 星座");
+  assert.match(await choices.nth(1).innerText(),/M42/);
+  await choices.nth(1).click();
+  assert.match(await el("#target-name").innerText(),/星云/);
+  await el("#search").fill("大犬座");
+  await el("#search").press("Enter");
+  assert.equal(await el("#figure-name").innerText(),"大犬座");
+  assert.ok(await el("#details").isHidden());
+  await page.waitForFunction(()=>!document.querySelector("#field").textContent.includes("76.0°"));
+  const direction = await el("#angles").innerText();
+  await el("#search").fill("南十字座");
+  await choices.first().click();
+  assert.match(await el("#figure-state").innerText(),/地平线以下/);
+  assert.equal(await el("#angles").innerText(),direction);
+  assert.ok(await el("#figure-fit").isDisabled());
+  await el("#figure-close").click();
+  await el("#reset").click();
   const paints = await page.evaluate(async()=>{
     const next = () => new Promise(requestAnimationFrame);
     const sky = document.querySelector("#sky");

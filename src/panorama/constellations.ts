@@ -8,7 +8,7 @@ import { blocked, sightLine, type Landscape } from "./terrain";
 
 // Resolve catalogue HIP identifiers once per observing instant, independently of
 // the magnitude cut used for rendering stars. Turning on a guide never adds stars.
-const groups = sky.constellations.map(({name,paths}) => ({name,paths,members:[...new Set(paths.flat())]}));
+export const groups = sky.constellations.map(({name,paths}) => ({name,paths,members:[...new Set(paths.flat())]}));
 const cache = new WeakMap<Model, Map<number,Light>>();
 export function members(model: Model) {
   let map = cache.get(model);

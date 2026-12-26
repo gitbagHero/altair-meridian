@@ -92,7 +92,7 @@
           </select></label>
           <div class="picker">
             <label for="search">天体</label>
-            <input id="search" type="search" role="combobox" aria-label="搜索天体" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="星名或编号" />
+            <input id="search" type="search" role="combobox" aria-label="搜索天体或星座" autocomplete="off" aria-controls="targets" aria-expanded="false" placeholder="星名、星座或编号" />
             <ul id="targets" role="listbox" hidden></ul>
           </div>
           <div class="picker">
@@ -309,6 +309,12 @@
         <button id="accept">应用本次校准</button>
         <button id="again">重新测量</button>
       </dialog>
+      <aside id="figure-card" hidden aria-labelledby="figure-name">
+        <button id="figure-close" aria-label="关闭星座" title="关闭星座 (Esc)">×</button>
+        <h2 id="figure-name"></h2>
+        <div id="figure-state" role="status"></div>
+        <button id="figure-fit">重新取景</button>
+      </aside>
       <aside id="details" hidden aria-labelledby="target-name">
         <button id="dismiss" aria-label="取消选择" title="取消选择 (Esc)">×</button>
         <div class="target-heading"><h2 id="target-name"></h2><span id="target-alert" role="status"></span></div>

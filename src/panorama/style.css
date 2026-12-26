@@ -608,3 +608,19 @@ main.immersive .station { flex:1; }
   #observing svg { display:none; }
   #actions button { padding-inline:5px; }
 }
+
+#figure-card {
+  position:absolute; top:var(--detail-top); left:var(--edge); width:min(218px,100% - 94px);
+  background:var(--panel); border:var(--line); border-radius:14px; padding:10px 12px;
+  font-size:12px; line-height:1.45;
+}
+#figure-name { font-size:17px; }
+#figure-state { color:var(--muted); margin:2px 0 6px; }
+#figure-fit { padding:5px 9px; }
+#figure-close { float:right; font-size:20px; border:none; background:none; padding:0 9px; margin:-4px -8px; }
+.split #figure-card { left:calc(var(--panel-width) + 12px); top:auto; bottom:var(--foot); }
+main.immersive #figure-card, main:has(#overnight[open]) #figure-card { display:none; }
+@media(max-width:680px), (max-height:550px) {
+  main:has(#figure-card:not([hidden])) #disc,
+  main:has(:is(#conditions,#lessons):not([hidden])) #figure-card { visibility:hidden; }
+}

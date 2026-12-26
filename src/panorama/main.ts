@@ -21,7 +21,7 @@ import { bindCamera, perspective, type Projection } from "./camera";
 import { blocked, paintTerrain, sightLine } from "./terrain";
 import { fitCanvas, paintHorizon, paintCompass } from "./scene";
 import { describeTarget, targetById, type Target } from "../targets";
-import { resultTitle, searchTargets } from "../target-search";
+import { figureFrame, searchSky, skyTitle, type Figure } from "./figure-search";
 import { panoramaClock } from "./clock";
 import { daylight, type SkyLight } from "./daylight";
 import { highlight, hit, locate } from "./selection";
@@ -118,6 +118,7 @@ const search = get<HTMLInputElement>("search");
 const center = get<HTMLButtonElement>("center");
 const track = get<HTMLButtonElement>("track");
 let selected: Target | undefined;
+let figure: Figure | undefined;
 let light: Light | undefined;
 let tracking = false;
 let frame: { p: Projection; marks: Mark[]; sky: SkyLight; scene: ReturnType<typeof ground> } | undefined;
@@ -252,6 +253,8 @@ function updateDetails() {
 function select(target?: Target, centerOnTarget = false) {
   follow(false);
   kit.stop();
+  figure = undefined;
+  get("figure-card").hidden = true;
   selected = target;
   get("target-name").textContent = target?.name ?? "";
   get("aliases").textContent = target ? describeTarget(target).aliases : "";
@@ -260,15 +263,38 @@ function select(target?: Target, centerOnTarget = false) {
   schedule();
 }
 
-panoramaPicker(search, get("targets"), searchTargets, resultTitle, target => {
+function frameFigure(move: boolean) {
+  if (!figure) return;
+  const result = model && figureFrame(figure, model, ground(), canvas.clientWidth, canvas.clientHeight);
+  const state = get("figure-state");
+  const message = result?.message ?? "请校正时间";
+  if (state.textContent !== message) state.textContent = message;
+  get<HTMLButtonElement>("figure-fit").disabled = !result?.view;
+  if (move && result?.view) {
+    camera.aim(result.view,result.view.fov);
+    schedule();
+  }
+}
+get("figure-fit").onclick = ()=>frameFigure(true);
+get("figure-close").onclick = ()=>{ select(); canvas.focus(); };
+landscape.addEventListener("change",()=>frameFigure(false));
+
+panoramaPicker(search, get("targets"), searchSky, skyTitle, target => {
   // City lookup keeps the light settings open for comparison. A star lookup
   // needs the centre of the sky and the target card back, even on phones.
   if (!get("conditions").hidden) get("close-conditions").click();
   if (!get("lessons").hidden) get("exit-lessons").click();
   search.value = "";
-  select(target, true);
+  if ("paths" in target) {
+    playback.pause();
+    select();
+    figure = target;
+    get("figure-name").textContent = figure.name;
+    get("figure-card").hidden = false;
+    frameFigure(true);
+  } else select(target, true);
   canvas.focus({ preventScroll: true });
-}, "没有找到天体");
+}, "没有找到天体或星座");
 get("dismiss").onclick = () => select();
 center.onclick = aim;
 track.onclick = () => { follow(!tracking); schedule(); };
@@ -389,6 +415,7 @@ function render() {
   quality.update(site, model?.instant);
   illuminate();
   updateDetails();
+  frameFigure(false);
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");
   get("zone").textContent = site.timeZone;
