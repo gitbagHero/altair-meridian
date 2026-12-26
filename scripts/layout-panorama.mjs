@@ -192,6 +192,34 @@ try {
     assert.equal(await el("constellation-art").getAttribute("aria-pressed"),"true");
     assert.deepEqual(await view(),before);
   }
+  await el("search").fill("猎户座");
+  await el("search").press("Enter");
+  await el("quick-dark").click();
+  for (const [width,height] of [[1280,800],[390,844],[320,568],[667,375],[960,580]]) {
+    await page.setViewportSize({width,height});
+    await clearCentre();
+    await el("figure-highlight").click({trial:true});
+    await el("figure-fit").click({trial:true});
+    await page.screenshot({path:output+"/"+width+"-orion.jpg"});
+  }
+  await el("split").click();
+  await clearCentre();
+  await el("figure-close").click({trial:true});
+  await el("join").click();
+  await el("quick-dark").click();
+  await el("search").fill("南十字座");
+  await el("search").press("Enter");
+  assert.ok(await el("figure-fit").isDisabled());
+  await el("city").fill("悉尼");
+  await el("city").press("Enter");
+  await el("date").fill("2026-04-15");
+  await page.waitForFunction(()=>!document.querySelector("#figure-fit").disabled);
+  await el("city").fill("北京");
+  await el("city").press("Enter");
+  await el("date").fill("2026-01-15");
+  await page.waitForFunction(()=>document.querySelector("#figure-fit").disabled);
+  await el("figure-close").click();
+  assert.equal(await el("track").getAttribute("aria-pressed"),"true");
   await click("constellation-art");
   await click("constellation-lines");
   await el("dismiss").click();

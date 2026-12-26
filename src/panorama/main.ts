@@ -118,7 +118,13 @@ const search = get<HTMLInputElement>("search");
 const center = get<HTMLButtonElement>("center");
 const track = get<HTMLButtonElement>("track");
 let selected: Target | undefined;
-let figure: Figure | undefined;
+let focus: {
+  group: Figure;
+  origin: { view: ReturnType<typeof camera.current>; selected?: Target; tracking: boolean };
+  auto: boolean;
+  last?: {model?: Model; scene: ReturnType<typeof ground>; width: number; height: number};
+} | undefined;
+const figureHighlight = get<HTMLButtonElement>("figure-highlight");
 let light: Light | undefined;
 let tracking = false;
 let frame: { p: Projection; marks: Mark[]; sky: SkyLight; scene: ReturnType<typeof ground> } | undefined;
@@ -141,6 +147,7 @@ landscape.addEventListener("change",()=>{
   photoTimer = undefined;
 });
 const camera = bindCamera(canvas, action => {
+  if (focus) focus.auto = false;
   movingPhoto();
   if (action === "pan") { kit.stop(); follow(false); }
   schedule();
@@ -151,6 +158,7 @@ const camera = bindCamera(canvas, action => {
 });
 
 function steer(aim:Parameters<typeof camera.aim>[0]) {
+  if (focus) focus.auto = false;
   movingPhoto();
   kit.stop();
   follow(false);
@@ -253,7 +261,7 @@ function updateDetails() {
 function select(target?: Target, centerOnTarget = false) {
   follow(false);
   kit.stop();
-  figure = undefined;
+  focus = undefined;
   get("figure-card").hidden = true;
   selected = target;
   get("target-name").textContent = target?.name ?? "";
@@ -263,21 +271,43 @@ function select(target?: Target, centerOnTarget = false) {
   schedule();
 }
 
-function frameFigure(move: boolean) {
-  if (!figure) return;
-  const result = model && figureFrame(figure, model, ground(), canvas.clientWidth, canvas.clientHeight);
+function frameFigure(force = false) {
+  if (!focus) return;
+  const width = canvas.clientWidth, height = canvas.clientHeight, scene = ground();
+  if (!width || !height) return;
+  const last = focus.last;
+  if (!force && last && last.model===model && last.scene===scene && last.width===width && last.height===height) return;
+  focus.last = {model,scene,width,height};
+  const result = model && figureFrame(focus.group,model,scene,width,height);
   const state = get("figure-state");
   const message = result?.message ?? "请校正时间";
   if (state.textContent !== message) state.textContent = message;
-  get<HTMLButtonElement>("figure-fit").disabled = !result?.view;
-  if (move && result?.view) {
+  get<HTMLButtonElement>("figure-fit").disabled = figureHighlight.disabled = !result?.view;
+  if (focus.auto && result?.view && !get<HTMLDialogElement>("overnight").open)
     camera.aim(result.view,result.view.fov);
-    schedule();
-  }
 }
-get("figure-fit").onclick = ()=>frameFigure(true);
-get("figure-close").onclick = ()=>{ select(); canvas.focus(); };
-landscape.addEventListener("change",()=>frameFigure(false));
+
+function leaveFigure() {
+  if (!focus) return;
+  const {view,selected,tracking} = focus.origin;
+  select(selected);
+  camera.aim(view,view.fov);
+  if (tracking) follow(true);
+  canvas.focus({preventScroll:true});
+}
+get("figure-fit").onclick = ()=>{
+  if (!focus) return;
+  focus.auto = true;
+  frameFigure(true);
+  schedule();
+};
+figureHighlight.onclick = ()=>{
+  figureHighlight.setAttribute("aria-pressed",String(figureHighlight.getAttribute("aria-pressed")!=="true"));
+  schedule();
+};
+get("figure-close").onclick = leaveFigure;
+get("learn").addEventListener("click",leaveFigure);
+get("overnight").addEventListener("close",()=>{ frameFigure(true); schedule(); });
 
 panoramaPicker(search, get("targets"), searchSky, skyTitle, target => {
   // City lookup keeps the light settings open for comparison. A star lookup
@@ -287,9 +317,11 @@ panoramaPicker(search, get("targets"), searchSky, skyTitle, target => {
   search.value = "";
   if ("paths" in target) {
     playback.pause();
+    const origin = focus?.origin ?? {view:camera.current(),selected,tracking};
     select();
-    figure = target;
-    get("figure-name").textContent = figure.name;
+    focus = {group:target,origin,auto:true};
+    figureHighlight.setAttribute("aria-pressed","true");
+    get("figure-name").textContent = target.name;
     get("figure-card").hidden = false;
     frameFigure(true);
   } else select(target, true);
@@ -301,7 +333,9 @@ track.onclick = () => { follow(!tracking); schedule(); };
 window.addEventListener("keydown", event => {
   if (document.querySelector("dialog[open]")) return;
   if (event.key === "Escape" && environment.open) { environment.open = false; return; }
-  if (event.key === "Escape" && !event.isComposing && !(event.target instanceof HTMLInputElement)) select();
+  if (event.key === "Escape" && !event.isComposing && !(event.target instanceof HTMLInputElement)) {
+    if (focus) leaveFigure(); else select();
+  }
 });
 
 let pending = 0;
@@ -315,6 +349,7 @@ function draw() {
   flushTime();
   pending = 0;
   lessons.update(model,sky,ground());
+  frameFigure();
   const view = camera.current();
   const width = canvas.clientWidth, height = canvas.clientHeight;
   if (!width || !height) return;
@@ -344,8 +379,11 @@ function draw() {
   const illumination = sky;
   const clear = measurePanels();
   const showGuides = get("lessons").hidden;
-  lineLayer.hidden = !model || !showGuides || constellationLines.getAttribute("aria-pressed") !== "true";
-  paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined);
+  const accent = focus && !figureHighlight.disabled && figureHighlight.getAttribute("aria-pressed")==="true"
+    ? focus.group : undefined;
+  const allLines = constellationLines.getAttribute("aria-pressed") === "true";
+  lineLayer.hidden = !model || !showGuides || (!allLines && !accent);
+  paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined,accent?.name);
   if (model && illumination) {
     const scene = ground();
     if (frame?.p !== p || frame.scene !== scene || frame.sky !== illumination) {
@@ -355,7 +393,7 @@ function draw() {
     const {marks} = frame;
     if (!lineLayer.hidden) {
       fitCanvas(lineLayer,p);
-      drawConstellationLines(lineLayer,p,model,marks,illumination,ratio);
+      drawConstellationLines(lineLayer,p,model,marks,illumination,ratio,accent,allLines);
     }
     paintStars(model, p, ratio, top, marks, illumination);
     paintDiscs(top, p, model, ratio, illumination);
@@ -365,7 +403,7 @@ function draw() {
       const occupied = names.getAttribute("aria-pressed") === "true"
         ? labels(top,p,marks,clear,selected?.id,visible) : visible ? [visible] : [];
       if (showGuides && constellationNames.getAttribute("aria-pressed") === "true")
-        drawConstellationNames(top,p,model,ground(),marks,occupied,clear);
+        drawConstellationNames(top,p,model,ground(),marks,occupied,clear,accent?.name);
     }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0, photoTimer !== undefined);
@@ -415,7 +453,6 @@ function render() {
   quality.update(site, model?.instant);
   illuminate();
   updateDetails();
-  frameFigure(false);
   get("site").textContent = site.name;
   get("coordinates").textContent = [site.latitude, site.longitude].map(v => v.toFixed(3) + "°").join("  /  ");
   get("zone").textContent = site.timeZone;
@@ -445,7 +482,7 @@ connectChart(visit=>{
 },()=>{
   if (!model) return;
   playback.pause();
-  return {site, date:date.value, time:time.value, utc:model.instant.toISOString(),target:selected?.id};
+  return {site, date:date.value, time:time.value, utc:model.instant.toISOString(),target:(focus?.origin.selected ?? selected)?.id};
 },showNotice);
 bindTools(schedule);
 bindPanels();

@@ -37,14 +37,18 @@ export function figureFrame(group: Figure, model: Model, scene: Landscape, width
   const az = Math.atan2(sum[0],sum[1])/radians;
   const alt = Math.atan2(sum[2],Math.hypot(sum[0],sum[1]))/radians;
   const p = perspective(camera(az,alt,60),width,height);
-  let extent = 0;
+  // The phone card uses a single action row on short portrait displays.
+  const inset = width<=560 ? (height<=720 ? 214 : 256) : 0;
+  const vertical = Math.max(.22,Math.min(.62,1-2*inset/height));
+  let extent = 0, padded = 0;
   for (const {vector} of free) {
     const depth = dot(vector,p.forward);
-    const span = Math.max(Math.abs(dot(vector,p.right))*height/width, Math.abs(dot(vector,p.up)));
-    extent = Math.max(extent,depth>0 ? span/depth : Infinity);
+    const x = Math.abs(dot(vector,p.right))*height/width, y = Math.abs(dot(vector,p.up));
+    extent = Math.max(extent,depth>0 ? Math.max(x,y)/depth : Infinity);
+    padded = Math.max(padded,depth>0 ? Math.max(x/.62,y/vertical)/depth : Infinity);
   }
   // Keep the endpoints in the central area where the controls leave the sky clear.
-  const fov = 2*Math.atan(extent/.62)/radians;
+  const fov = 2*Math.atan(padded)/radians;
   const view = camera(az,alt,Math.max(18,fov));
   const notes = [];
   if (above.length<group.members.length) notes.push("部分在地平线下");

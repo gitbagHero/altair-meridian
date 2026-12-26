@@ -66,7 +66,7 @@ function feather() {
 
 let stamp: HTMLCanvasElement | undefined;
 export function drawConstellationLines(canvas: HTMLCanvasElement, p: Projection, model: Model,
-    marks: Mark[], sky: SkyLight, ratio: number) {
+    marks: Mark[], sky: SkyLight, ratio: number, focus?: typeof groups[number], all = true) {
   const stars = members(model);
   // Erase only the guides, never the sky, illustration, or the actual stars.
   const mask = stamp ??= feather();
@@ -75,16 +75,28 @@ export function drawConstellationLines(canvas: HTMLCanvasElement, p: Projection,
   ctx.save();
   ctx.clearRect(0,0,width,height);
   ctx.scale(ratio,ratio);
-  ctx.strokeStyle = "rgba(136, 198, 245, .49)";
-  ctx.lineWidth = .9;
-  ctx.beginPath();
-  for (const group of groups) for (const [a,b] of group.paths) {
-    const line = segment(p,stars.get(a)!.vector,stars.get(b)!.vector);
-    if (!line) continue;
-    ctx.moveTo(line.from.x,line.from.y);
-    ctx.lineTo(line.to.x,line.to.y);
+  function trace(group: typeof groups[number]) {
+    for (const [a,b] of group.paths) {
+      const line = segment(p,stars.get(a)!.vector,stars.get(b)!.vector);
+      if (!line) continue;
+      ctx.moveTo(line.from.x,line.from.y);
+      ctx.lineTo(line.to.x,line.to.y);
+    }
   }
-  ctx.stroke();
+  if (all) {
+    ctx.strokeStyle = focus ? "rgba(136,198,245,.18)" : "rgba(136,198,245,.49)";
+    ctx.lineWidth = .9;
+    ctx.beginPath();
+    for (const group of groups) if (group!==focus) trace(group);
+    ctx.stroke();
+  }
+  if (focus) {
+    ctx.strokeStyle = "rgba(255,216,146,.82)";
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    trace(focus);
+    ctx.stroke();
+  }
   ctx.globalCompositeOperation = "destination-out";
   for (const {x,y,light} of marks) {
     if (light.target.kind !== "star") continue;
@@ -118,7 +130,7 @@ export function constellationCenters(p: Projection, model: Model, scene: Landsca
 }
 
 export function drawConstellationNames(ctx: CanvasRenderingContext2D, p: Projection, model: Model,
-    scene: Landscape, marks: Mark[], occupied: Label[], clear: Clearance) {
+    scene: Landscape, marks: Mark[], occupied: Label[], clear: Clearance, focus?: string) {
   ctx.save();
   ctx.font = "500 14px system-ui";
   ctx.textBaseline = "middle";
@@ -126,7 +138,10 @@ export function drawConstellationNames(ctx: CanvasRenderingContext2D, p: Project
   ctx.shadowColor = "#020916";
   ctx.shadowBlur = 2;
   const bright = marks.filter(m=>m.light.radius || m.light.magnitude < 3.5);
-  for (const center of constellationCenters(p,model,scene)) {
+  const centers = constellationCenters(p,model,scene);
+  if (focus) centers.sort((a,b)=>Number(b.name===focus)-Number(a.name===focus));
+  for (const center of centers) {
+    if (focus) ctx.fillStyle = center.name===focus ? "#ffda9d" : "#a6cce999";
     const w = ctx.measureText(center.name).width;
     place: for (const dx of [0,-32,32,-58,58]) for (const dy of [-17,18,-39,40,0]) {
       const x = center.x-w/2+dx, y = center.y+dy;

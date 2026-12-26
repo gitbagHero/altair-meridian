@@ -1,11 +1,18 @@
 import { smooth } from "./daylight";
 import { horizontalPosition } from "../sky";
 import { direction, dot, radians, type Projection, type Vector } from "./camera";
-import { members } from "./constellations";
+import { groups, members } from "./constellations";
 import type { Model } from "./sky-model";
 import { art, extra } from "./artwork.json";
 
 type Illustration = typeof art[number];
+
+// One picture may span multiple figures (the ship, or the serpent and
+// its bearer). Keep it prominent for every figure that supplies an anchor.
+export function figureArt(hips: number[]) {
+  return groups.filter(group=>hips.some(hip=>group.members.includes(hip))).map(group=>group.name);
+}
+const owners = new Map(art.map(image=>[image,figureArt(image.anchors.map(a=>a.hip))]));
 const urls = import.meta.glob<string>("./illustrations/*.png", {
   query:"?url&no-inline", import:"default", eager:true,
 });
@@ -69,7 +76,7 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
     images.set(image,img);
     return img;
   }
-  return (p: Projection, model?: Model) => {
+  return (p: Projection, model?: Model, focus?: string) => {
     container.hidden = !model;
     if (!model) {
       if (previous) {
@@ -103,6 +110,7 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
         images.delete(plane.image);
         images.set(plane.image,img);
       }
+      img.style.opacity = focus && !owners.get(plane.image)!.includes(focus) ? ".24" : "";
       img.hidden = img.complete && !img.naturalWidth;
       img.style.transform = "matrix3d("+matrix.join(",")+")";
     }

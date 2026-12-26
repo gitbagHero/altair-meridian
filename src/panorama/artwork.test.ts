@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { art, extra } from "./artwork.json";
-import { artworkFade, artworkMatrix, artworkPlanes } from "./artwork";
+import { figureArt, artworkFade, artworkMatrix, artworkPlanes } from "./artwork";
 import { camera, direction, perspective } from "./camera";
 import { beijing, observe } from "./observer";
 import { skyModel } from "./sky-model";
@@ -47,4 +47,13 @@ it("fades only the illustration between wide and close views",()=>{
   expect([3,5,12.5,20,76].map(artworkFade)).toEqual([0,0,.5,1,1]);
   expect(artworkFade(5.2)).toBeLessThan(.001);
   expect(artworkFade(15)).toBeGreaterThan(artworkFade(10));
+});
+
+it("maps pictures by their shared anchors including the shared ship",()=>{
+  const owners=(file:string)=>figureArt(art.find(a=>a.file.endsWith("/"+file+".png"))!.anchors.map(a=>a.hip));
+  expect(owners("orion")).toEqual(["猎户座"]);
+  expect(owners("canes-venatici")).toEqual(["猎犬座"]);
+  expect(owners("ophiuchus")).toEqual(["蛇夫座","巨蛇座"]);
+  expect(owners("argonavis")).toEqual(["船底座","船尾座","船帆座"]);
+  expect(new Set(art.flatMap(a=>figureArt(a.anchors.map(x=>x.hip)))).size).toBe(88);
 });

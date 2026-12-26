@@ -51,11 +51,17 @@ try {
   await control("center").click();
   for (const layer of ["lines","names","art"]) await control("constellation-"+layer).click();
   await control("track").click();
+  await control("search").fill("猎户座");
+  await control("search").press("Enter");
+  await control("figure-card").waitFor();
   await control("immerse").click();
   await control("quick-dark").click();
   assert.equal(await control("sky-source").innerText(),"暗夜模拟");
   await control("quick-dark").click();
   await opened.keyboard.press("Escape");
+  assert.ok(await control("figure-card").isVisible());
+  await opened.keyboard.press("Escape");
+  assert.ok(await control("figure-card").isHidden());
   assert.equal(await control("target-name").innerText(),"天狼");
   assert.equal(await control("track").getAttribute("aria-pressed"),"true");
   assert.equal(await control("time").inputValue(),"21:00");
@@ -103,6 +109,9 @@ try {
   await third.locator("#time").fill("23:10");
   await third.locator("#search").fill("天狼星");
   await third.locator("#search").press("Enter");
+  await third.locator("#search").fill("大犬座");
+  await third.locator("#search").press("Enter");
+  await third.locator("#figure-card").waitFor();
   await returnToChart(third,"#carry");
   assert.equal(await el("#star-name").innerText(),"天狼");
   assert.equal(await el("#date").inputValue(),"2026-01-15");
@@ -181,6 +190,32 @@ try {
   assert.equal(await el("#angles").innerText(),direction);
   assert.ok(await el("#figure-fit").isDisabled());
   await el("#figure-close").click();
+  assert.match(await el("#target-name").innerText(),/星云/);
+  await el("#dismiss").click();
+  await el("#search").fill("猎户座");
+  await el("#search").press("Enter");
+  await el("#figure-lines").waitFor();
+  assert.equal(await el("#constellation-lines").getAttribute("aria-pressed"),"false");
+  const outline=el("#figure-lines");
+  assert.ok(await outline.evaluate(c=>{
+    // Read a copy. Repeated pixel reads can switch Chrome's live canvas
+    // from accelerated to software rasterisation mid-test.
+    const copy = new OffscreenCanvas(c.width,c.height).getContext("2d");
+    copy.drawImage(c,0,0);
+    return copy.getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3 && v>100);
+  }));
+  await el("#figure-highlight").click();
+  await outline.waitFor({state:"hidden"});
+  await el("#figure-highlight").click();
+  await outline.waitFor();
+  const framed = await el("#field").textContent();
+  await el("#closer").click();
+  await page.waitForFunction(f=>document.querySelector("#field").textContent!==f,framed);
+  await el("#figure-fit").click();
+  await page.waitForFunction(f=>document.querySelector("#field").textContent===f,framed);
+  await page.keyboard.press("Escape");
+  await outline.waitFor({state:"hidden"});
+  await page.waitForFunction(()=>document.querySelector("#field").textContent.includes("76.0°"));
   await el("#reset").click();
   const paints = await page.evaluate(async()=>{
     const next = () => new Promise(requestAnimationFrame);
