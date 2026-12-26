@@ -77,7 +77,7 @@ function illuminate() {
   const demo = !sky?.atmosphere || !sky?.twilight || !sky?.moonlight;
   const comparing = quality.compare();
   get<HTMLButtonElement>("calibrate").disabled = demo || comparing;
-  get<HTMLButtonElement>("darker").disabled = !sky || (!sky.atmosphere && !comparing);
+  get<HTMLButtonElement>("quick-dark").disabled = get<HTMLButtonElement>("darker").disabled = !sky || (!sky.atmosphere && !comparing);
   if (sky) {
     const ratio = quality.baseline().ratio;
     const manual = quality.active();
@@ -420,5 +420,5 @@ connectChart(visit=>{
   playback.pause();
   return {site, date:date.value, time:time.value, utc:model.instant.toISOString(),target:selected?.id};
 },showNotice);
-bindTools();
+bindTools(schedule);
 bindPanels();

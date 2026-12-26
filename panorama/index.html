@@ -105,11 +105,15 @@
       <div id="actions" role="group" aria-label="观测工具">
         <button id="tools-toggle" aria-controls="observing" aria-expanded="false">观测工具 <span aria-hidden="true">⌄</span></button>
         <div id="observing">
+          <button id="immerse" title="收起工具，按 Esc 恢复"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="2"/></svg>沉浸观星</button>
           <button id="preview-night" title="预演选中天体，未选择时预演月亮"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 4a9 9 0 1 0 10 10Z M17 3v6m-3-3h6"/></svg>整夜预演</button>
           <button id="kit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5z M9 3v18m3-13h4m-4 4h4"/></svg>视场与日志</button>
           <button id="learn" aria-controls="lessons" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-15 20 0-10 15-20 0Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>裸眼寻星</button>
         </div>
         <button id="quality" aria-controls="conditions" aria-expanded="false">夜空亮度 · 自动</button>
+        <span id="sky-source"></span>
+        <button id="quick-dark" title="暂停时间，对照同一视角下的较暗天空" aria-pressed="false">暗夜对比</button>
+        <button id="leave-immersive" title="退出沉浸 (Esc)">退出沉浸</button>
       </div>
       <section id="hop-bar" hidden aria-label="参照星寻星">
         <span id="hop-title" aria-live="polite"></span>

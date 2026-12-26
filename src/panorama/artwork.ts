@@ -1,3 +1,4 @@
+import { smooth } from "./daylight";
 import { horizontalPosition } from "../sky";
 import { direction, dot, radians, type Projection, type Vector } from "./camera";
 import { members } from "./constellations";
@@ -48,6 +49,9 @@ export function artworkMatrix(p: Projection, {image,u,v,origin}: Plane) {
   return [...a,...b,0,0,1,0,...c];
 }
 
+// A close crop no longer shows the figure. Keep the planes and switch state.
+export const artworkFade = (verticalFov: number) => smooth(5,20,verticalFov);
+
 export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
   const images = new Map<Illustration,HTMLImageElement>();
   let previous: Model | undefined, planes: Plane[] = [];
@@ -81,6 +85,7 @@ export function illustrationLayer(container: HTMLElement, error: HTMLElement) {
       planes = artworkPlanes(model);
       previous = model;
     }
+    container.style.setProperty("--art-fade",String(artworkFade(p.view.fov)));
     const horizon = p.height/2 + p.focal*Math.tan(p.view.altitude*radians);
     container.style.clipPath = "inset(0 0 "+Math.max(0,p.height-horizon)+"px 0)";
     // Preserve a few recently departed images at the edge. Dropping older

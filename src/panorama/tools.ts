@@ -1,5 +1,5 @@
 // Collapse the controls, never the state they operate on.
-export function bindTools() {
+export function bindTools(redraw: () => void) {
   const compact = matchMedia("(max-width:800px), (max-height:610px)");
   const menus = ["tools-toggle","layers-toggle"].map(id=>{
     const button=document.getElementById(id)!;
@@ -28,10 +28,25 @@ export function bindTools() {
     return {button,panel,set};
   });
   const tools=menus[0];
+  const main=document.querySelector("main")!;
+  const enter=document.getElementById("immerse")!;
+  const leave=document.getElementById("leave-immersive")!;
+  function immersive(on:boolean) {
+    main.classList.toggle("immersive",on);
+    (on ? document.getElementById("sky")! : compact.matches ? tools.button : enter).focus({preventScroll:true});
+    redraw();
+  }
+  enter.onclick=()=>immersive(true);
+  leave.onclick=()=>immersive(false);
+  document.addEventListener("keydown",event=>{
+    if (event.key!=="Escape" || !main.classList.contains("immersive")) return;
+    event.stopPropagation();
+    immersive(false);
+  },true);
   tools.panel.addEventListener("click",event=>{
     if (!compact.matches || !(event.target as Element).closest("button")) return;
     tools.set(false);
-    if (!document.querySelector("dialog[open]")) tools.button.focus();
+    if (!main.classList.contains("immersive") && !document.querySelector("dialog[open]")) tools.button.focus();
   });
   for(const id of ["kit-dialog","overnight"]) document.getElementById(id)!.addEventListener("close",()=>{
     if (compact.matches) tools.button.focus();

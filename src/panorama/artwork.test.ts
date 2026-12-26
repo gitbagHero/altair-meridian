@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { art, extra } from "./artwork.json";
-import { artworkMatrix, artworkPlanes } from "./artwork";
+import { artworkFade, artworkMatrix, artworkPlanes } from "./artwork";
 import { camera, direction, perspective } from "./camera";
 import { beijing, observe } from "./observer";
 import { skyModel } from "./sky-model";
@@ -41,4 +41,10 @@ it("culls a figure behind the observer",()=>{
   const orion=planes.find(plane=>plane.image.file.endsWith("/orion.png"))!;
   expect(artworkMatrix(perspective(camera(150,45,50),1024,720),orion)).toBeDefined();
   expect(artworkMatrix(perspective(camera(330,0,30),1024,720),orion)).toBeUndefined();
+});
+
+it("fades only the illustration between wide and close views",()=>{
+  expect([3,5,12.5,20,76].map(artworkFade)).toEqual([0,0,.5,1,1]);
+  expect(artworkFade(5.2)).toBeLessThan(.001);
+  expect(artworkFade(15)).toBeGreaterThan(artworkFade(10));
 });

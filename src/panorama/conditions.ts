@@ -22,10 +22,11 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
   let comparing = false, directional = false, estimated = false;
   let personal: { timestamp: number; offset: number; label: string } | undefined;
   const compare = get<HTMLButtonElement>("darker");
+  const quick = get("quick-dark");
   const undo = get("undo-calibration");
   function reset() { personal = undefined; comparing = false; }
   const calibrated = () => personal && now && Math.abs(+now-personal.timestamp) <= 3600000 ? personal.offset : undefined;
-  compare.onclick = () => { comparing = !comparing; show(); refresh(); };
+  quick.onclick = compare.onclick = () => { pause(); comparing = !comparing; show(); refresh(); };
   undo.onclick = () => { reset(); show(); refresh(); };
   let level: number | undefined;
   let fetching: AbortController | undefined;
@@ -89,6 +90,9 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
     const hypothetical = !!current || !ready;
     compare.textContent = comparing ? "返回当前条件" : hypothetical ? "假设暗夜" : "较暗天空";
     compare.setAttribute("aria-pressed",String(comparing));
+    quick.setAttribute("aria-pressed",String(comparing));
+    quick.textContent = comparing ? "还原亮度" : "暗夜对比";
+    quick.title = comparing ? "恢复原有亮度条件" : "暂停时间，对照同一视角下的较暗天空";
     undo.hidden = !personal;
     get("personal").textContent = personal ? personal.label + (calibrated() === undefined ? " · 已超时停用" : " · 前后 1 小时有效") : "";
     button.textContent = "夜空亮度 · " + (current ? assume ? "假设" : "手动" : ready ? "2025 模型" : "待输入");
@@ -103,6 +107,7 @@ export function conditions(view: () => Aim, refresh: () => void, pause: () => vo
       button.textContent="夜空亮度 · 分方向";
       if (estimated) get("quality-value").textContent="天顶缺测 · 用各方向均值估算";
     }
+    get("sky-source").textContent = comparing ? "暗夜模拟" : button.textContent;
     const expired = manual && now && !validAt(manual,site,now);
     get("reuse").hidden = !expired || assume;
     get("automatic").hidden = !manual;

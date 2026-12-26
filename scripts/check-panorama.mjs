@@ -279,6 +279,12 @@ try {
   await el("#time").fill("21:00");
   await el("#restore-reading").click();
   assert.match(await el("#quality-value").innerText(),/19.90/);
+  await el("#close-conditions").click();
+  await el("#quick-dark").click();
+  assert.equal(await el("#darker").getAttribute("aria-pressed"),"true");
+  await el("#quick-dark").click();
+  await el("#quality").click();
+  assert.match(await el("#quality-value").innerText(),/19.90/);
   await el("#forget").click();
   await el("#method").selectOption("nelm");
   await el("#raw").fill("4.5");
@@ -346,6 +352,15 @@ try {
   await orion.waitFor();
   await orion.evaluate(img=>img.decode());
   const matrix = () => orion.evaluate(img=>img.style.transform);
+  const opacity = () => artwork.evaluate(a=>Number(getComputedStyle(a).opacity));
+  assert.equal(await opacity(),.26);
+  for(let i=0;i<12;i++) await sky.press("+");
+  await settle();
+  assert.ok(await opacity()<.001);
+  assert.equal(await artButton.getAttribute("aria-pressed"),"true");
+  await sky.press("Home");
+  await settle();
+  assert.equal(await opacity(),.26);
   const firstMatrix = await matrix();
   assert.match(firstMatrix,/matrix3d/);
   assert.ok(await lineLayer.isHidden());

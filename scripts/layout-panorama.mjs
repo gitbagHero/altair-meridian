@@ -21,7 +21,7 @@ try {
       for(let i=0;i<2;i++) await new Promise(r=>requestAnimationFrame(r));
       const issues=[];
       const controls=document.querySelectorAll(
-        "#tools-toggle,#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,nav button,#mini-toggle,#split,.dock :is(input,select,button),#dismiss,#target-name,#center,#track,#more-info,#mini");
+        "#tools-toggle,#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,#quick-dark,#immerse,nav button,#mini-toggle,#split,.dock :is(input,select,button),#dismiss,#target-name,#center,#track,#more-info,#mini");
       for(const el of controls) {
         const {x,y,width,height}=el.getBoundingClientRect();
         if(!width || !height || getComputedStyle(el).visibility==="hidden") continue;
@@ -71,7 +71,7 @@ try {
     assert.deepEqual(await state(),initial);
   }
   for(const [width,height] of [[1440,900],[1024,720],[960,580],[768,600],[390,844],[844,390],[720,450],[320,568],
-    [959,579],[961,581],[755,620],[621,535],[620,535],[911,621],[1121,685],[681,768]]) {
+    [959,579],[961,581],[755,620],[621,535],[620,535],[801,760],[911,621],[1121,685],[681,768]]) {
     await page.setViewportSize({width,height});
     await inspect("sky",true);
     await page.locator("#search").fill("牛");
@@ -165,6 +165,35 @@ try {
   assert.equal(await el("time").inputValue(),"21:00");
   assert.equal(await el("track").getAttribute("aria-pressed"),"true");
   await el("landscape").selectOption("hills");
+  await click("constellation-lines");
+  await click("constellation-art");
+  await page.waitForFunction(()=>document.querySelector("#artwork img")?.naturalWidth);
+  for(const [width,height] of [[1280,800],[390,844],[320,568],[667,375]]) {
+    await page.setViewportSize({width,height});
+    const compact=await el("tools-toggle").isVisible();
+    const view=()=>page.evaluate(()=>["angles","utc","field","site","target-name"].map(id=>document.getElementById(id).textContent));
+    await clearCentre();
+    const before=await view();
+    if(compact) await el("tools-toggle").click();
+    await el("immerse").click();
+    await el("leave-immersive").click({trial:true});
+    assert.ok(await el("details").isHidden() && await el("play").isVisible());
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"sky");
+    await el("quick-dark").click();
+    await clearCentre();
+    assert.equal(await el("sky-source").innerText(),"暗夜模拟");
+    await page.screenshot({path:output+"/"+width+"-immersive.jpg"});
+    await el("quick-dark").click();
+    if(width===390) await el("leave-immersive").click();
+    else await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),compact?"tools-toggle":"immerse");
+    assert.ok(await el("details").isVisible());
+    assert.equal(await el("track").getAttribute("aria-pressed"),"true");
+    assert.equal(await el("constellation-art").getAttribute("aria-pressed"),"true");
+    assert.deepEqual(await view(),before);
+  }
+  await click("constellation-art");
+  await click("constellation-lines");
   await el("dismiss").click();
   for (const [width,height] of [[1280,800],[390,844],[375,667],[320,568],[1024,640],[960,580]]) {
     await page.setViewportSize({width,height});
