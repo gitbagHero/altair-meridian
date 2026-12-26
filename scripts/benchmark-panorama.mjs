@@ -12,11 +12,19 @@ const report = {browser:browser.version(), cpu:cpus()[0].model, platform:platfor
 const save = () => writeFileSync(output+"/turns.json",JSON.stringify(report,null,2));
 try {
   const demo=process.argv.includes("--demo");
+  const vivid=process.argv.includes("--vivid");
   for (const [width,height] of (demo ? [[1920,1080]] : [[1920,1080],[1280,800]])) {
     const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1,timezoneId:"UTC"});
     await page.goto(server.resolvedUrls.local[0]+"panorama/");
     await page.locator("#date").fill("2026-08-15");
     await page.locator("#credit").waitFor();
+    if (vivid) {
+      const toggle=page.locator("#environment summary");
+      await toggle.click();
+      await page.locator('#render-style input[value="vivid"]').check();
+      await toggle.click();
+      await page.locator("#restore-style").waitFor();
+    }
     for (const scene of ["hills","city"]) {
       await page.locator("#landscape").selectOption(scene);
       const splitDemo = demo && process.argv.includes("--split") && scene==="city";
@@ -56,7 +64,7 @@ try {
               p50:pct(.5),p95:pct(.95),p99:pct(.99),max:pct(1),
               within33:+(100*times.filter(t=>t<=33).length/times.length).toFixed(2)};
           },seconds);
-          const row={width,height,scene,guides,split,seconds,...result};
+          const row={width,height,scene,guides,split,vivid,seconds,...result};
           report.runs.push(row);
           console.log(JSON.stringify(row));
           save();

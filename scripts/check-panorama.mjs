@@ -169,7 +169,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P50.*2026-12-26/);
+  assert.match(await el("#credits").textContent(), /P53.*2026-12-26/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -347,6 +347,17 @@ try {
   await el("#restore-reading").click();
   assert.match(await el("#quality-value").innerText(),/19.90/);
   await el("#close-conditions").click();
+  const reading=await el("#quality-value").textContent();
+  const limitBefore=await el("#limit").textContent();
+  assert.ok(await el('#render-style [value="natural"]').isChecked());
+  await el("#environment summary").click();
+  await el('#render-style [value="vivid"]').check();
+  await el("#environment summary").click();
+  await el("#restore-style").waitFor();
+  assert.equal(await el("#quality-value").textContent(),reading);
+  assert.equal(await el("#limit").textContent(),limitBefore);
+  await el("#restore-style").click();
+  assert.ok(await el('#render-style [value="natural"]').isChecked());
   await el("#quick-dark").click();
   assert.equal(await el("#darker").getAttribute("aria-pressed"),"true");
   await el("#quick-dark").click();

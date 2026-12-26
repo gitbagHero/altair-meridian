@@ -94,6 +94,12 @@ try {
     if(!canvas) await save(page,"vivid");
     await el("split").click();
     await el("restore-style").waitFor();
+    await frames(page);
+    const left=()=>el("copy").evaluate(c=>c.toDataURL());
+    const before=await left();
+    await select(page,"natural");
+    assert.ok(before===await left(),"style changed the chart");
+    await select(page,"vivid");
     await el("join").click();
     await el("learn").click();
     await el("restore-style").waitFor({state:"hidden"});
@@ -135,6 +141,35 @@ try {
       const noon=await skyShot(page);
       await select(page,"natural");
       assert.ok(noon.equals(await skyShot(page)),"noon changed");
+      await el("time").fill("21:00");
+      await el("sky").press("Home");
+      for (const [width,height] of [[1280,800],[320,568],[390,844],[667,375],[960,580]]) {
+        await page.setViewportSize({width,height});
+        await frames(page);
+        await toggle.click();
+        const panel=page.locator("#environment > div");
+        assert.ok(await panel.evaluate(e=>{
+          const r=e.getBoundingClientRect();
+          return r.left>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1 && e.scrollWidth<=e.clientWidth+1;
+        }),"panel overflow at "+width);
+        const radios=page.locator("#render-style input");
+        await radios.first().focus();
+        await radios.first().press("ArrowRight");
+        await page.keyboard.press("ArrowRight");
+        assert.ok(await radios.last().isChecked(),"keyboard preset");
+        if(width===390 || width===1280) await save(page,"picker-"+width);
+        await toggle.click();
+        await frames(page);
+        await el("restore-style").click({trial:true});
+        if(width===320) await save(page,"small");
+        if(await el("tools-toggle").isVisible()) await el("tools-toggle").click();
+        await el("immerse").click();
+        await frames(page);
+        await el("restore-style").click();
+        await el("leave-immersive").click();
+        await frames(page);
+        assert.ok(await radios.first().isChecked());
+      }
     }
     await page.close();
     console.log(renderer,"glow, vivid, restore, readings, split and immersive passed");
