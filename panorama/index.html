@@ -341,7 +341,9 @@
       <section id="split-panel" hidden aria-label="同步二维星图">
         <div id="split-tools">
           <select id="chart-mode" aria-label="分屏星图模式"><option value="modern">现代星座</option><option value="traditional">传统星官</option><option value="compare">中西对照</option></select>
-          <button id="map-labels" aria-pressed="true" title="切换星图标注">标注</button>
+          <select id="map-labels" aria-label="分屏星图标注" title="只调整左侧星图的名称">
+            <option value="compact">精简标注</option><option value="all">全部标注</option><option value="off">关闭标注</option>
+          </select>
           <button id="present">全屏演示</button>
           <button id="join">退出分屏</button>
         </div>

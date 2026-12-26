@@ -723,7 +723,9 @@ try {
   await settle();
   assert.equal(await el("#target-name").innerText(),"天狼");
   await el("#chart-mode").selectOption("traditional");
-  await el("#map-labels").click();
+  assert.equal(await el("#map-labels").inputValue(),"compact");
+  await el("#map-labels").selectOption("all");
+  await el("#map-labels").selectOption("off");
   await el("#time").fill("18:51");
   await settle();
   assert.match(await el("#copy-stamp").innerText(),/18:51/);

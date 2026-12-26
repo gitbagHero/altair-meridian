@@ -6,6 +6,7 @@ import { lunarPhase } from "../moon";
 import { solarPositions } from "../planets";
 import data from "../data/sky.json";
 import { direction, radians, type Projection, type Aim } from "./camera";
+import { drawBodies, splitLabels } from "./split-labels";
 import { footprint } from "./disc-map";
 import type { Model } from "./sky-model";
 
@@ -44,7 +45,10 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
   const chart = el("copy") as HTMLCanvasElement, lens = el("cone") as HTMLCanvasElement;
   const ctx = lens.getContext("2d")!;
   const mode = el("chart-mode") as HTMLSelectElement;
+  const density = el("map-labels") as HTMLSelectElement;
   const layers = createLayers();
+  const base = chart.getContext("2d")!;
+  let labels:ReturnType<typeof splitLabels>|undefined;
   let model:Model|undefined, selection:string|undefined, scale=1;
   let chartState:ReturnType<typeof drawPlanisphere>|undefined;
   let size = "";
@@ -62,14 +66,7 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
   el("join").onclick = ()=>open(false);
   el("learn").addEventListener("click",()=>open(false));
   wide.onchange = ()=>{ if (!wide.matches) open(false); };
-  el("map-labels").onclick = ()=>{
-    const on = !layers.starNames;
-    layers.starNames = layers.constellationNames = layers.asterismNames = on;
-    el("map-labels").setAttribute("aria-pressed",String(on));
-    chartState = undefined;
-    schedule();
-  };
-  mode.onchange = ()=>{ chartState=undefined; schedule(); };
+  density.onchange = mode.onchange = ()=>{ chartState=undefined; schedule(); };
   const show = el("present") as HTMLButtonElement;
   show.hidden = !document.fullscreenEnabled;
   show.onclick = async()=>{
@@ -116,17 +113,25 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
       model = next; selection = id; size = shape;
       layers.mode = mode.value as Culture;
       layers.color = true;
+      const all = density.value==="all";
+      layers.starNames = layers.constellationNames = layers.asterismNames = all;
+      const phase = lunarPhase(next.instant);
       chartState = drawPlanisphere(chart,next.frame,{...catalog,
-        bodies:solarPositions(next.instant,next.site),phase:lunarPhase(next.instant)},
+        bodies:all ? solarPositions(next.instant,next.site) : [],phase},
         "", "", {selection,horizonOnly:true,layers});
       scale = fitHorizon(next.frame.latitude,bounds.width,bounds.height).scale;
+      if (!all) drawBodies(base,next,chartState.visible,light=>{
+        const {x,y} = chartPoint(next.frame,light);
+        return {x:x*scale,y:y*scale};
+      },phase);
+      labels = density.value==="compact" ? splitLabels(next,chartState.visible,id) : undefined;
       el("copy-stamp").textContent = next.site.name+" · "+(el("date") as HTMLInputElement).value+" "+(el("time") as HTMLInputElement).value;
     }
     if (lens.width!==chart.width || lens.height!==chart.height) {
       lens.width=chart.width; lens.height=chart.height;
     }
     const ratio = lens.width/bounds.width;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.setTransform(ratio,0,0,lens.height/bounds.height,0,0);
     ctx.clearRect(0,0,lens.width,lens.height);
     ctx.translate(chartState.center.x,chartState.center.y);
     ctx.beginPath();
@@ -137,6 +142,8 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
     ctx.closePath();
     ctx.fillStyle="#4edbfc22"; ctx.fill();
     ctx.strokeStyle="#78deff"; ctx.lineWidth=1.5; ctx.stroke();
+    labels?.(ctx,p,chartState.center,bounds.width,bounds.height,
+      (x,y)=>!!chartAim(next.frame,{x:x/scale,y:y/scale}));
     const center = chartPoint(next.frame,p.view);
     ctx.translate(center.x*scale,center.y*scale);
     ctx.beginPath(); ctx.arc(0,0,8,0,2*Math.PI);
