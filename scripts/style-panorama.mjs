@@ -30,7 +30,6 @@ async function start(base,canvas=false) {
   }
   await page.goto(base+"panorama/",{timeout:60000});
   await page.locator("#date").fill("2026-01-15");
-  await page.locator(canvas?"#texture-error":"#credit").waitFor({state:"attached"});
   if(canvas) await page.waitForFunction(()=>document.querySelector("#galaxy").disabled);
   else await page.locator("#credit").waitFor();
   await page.locator("#quick-dark").click();
@@ -55,10 +54,17 @@ async function save(page,name) {
   await page.screenshot({path:output+"/"+name+".jpg",quality:96});
 }
 try {
-  let reference;
+  const summerView=async page=>{
+    await page.locator("#date").fill("2026-08-15");
+    for(let n=0;n<3;n++) await page.locator("#sky").press("Shift+ArrowRight");
+    await frames(page);
+  };
+  let reference, summerReference;
   if(baseline) {
     const old=await start(baseline.resolvedUrls.local[0]);
     reference=await skyShot(old);
+    await summerView(old);
+    summerReference=await skyShot(old);
     await old.close();
   }
   for (const canvas of [false,true]) {
@@ -81,7 +87,11 @@ try {
     await el("leave-immersive").click();
     await frames(page);
     assert.ok(natural.equals(await skyShot(page)),"restoring natural did not restore pixels");
-    await select(page,"glow");
+    await select(page,"vivid");
+    assert.match(await el("restore-style").innerText(),/星河模拟/);
+    assert.deepEqual(await state(page),initial);
+    assert.ok(!natural.equals(await skyShot(page)));
+    if(!canvas) await save(page,"vivid");
     await el("split").click();
     await el("restore-style").waitFor();
     await el("join").click();
@@ -90,8 +100,44 @@ try {
     await el("exit-lessons").click();
     await el("restore-style").waitFor();
     await el("restore-style").click();
+    await frames(page);
+    assert.ok(natural.equals(await skyShot(page)));
+    if(!canvas) {
+      await summerView(page);
+      if(summerReference) assert.ok(summerReference.equals(await skyShot(page)),"natural galaxy changed from P50");
+      await save(page,"summer-natural");
+      const summer=await state(page);
+      await select(page,"vivid");
+      assert.deepEqual(await state(page),summer);
+      await save(page,"summer-vivid");
+      const band=await skyShot(page);
+      const toggle=page.locator("#environment summary");
+      await toggle.click();
+      await el("galaxy").uncheck();
+      await toggle.click();
+      await frames(page);
+      assert.ok(!band.equals(await skyShot(page)));
+      assert.ok(await el("credit").isHidden());
+      await toggle.click();
+      await el("galaxy").check();
+      await toggle.click();
+      await frames(page);
+      assert.ok(band.equals(await skyShot(page)));
+      await el("quick-dark").click();
+      await el("landscape").selectOption("city");
+      await save(page,"city");
+      await el("date").fill("2026-01-15");
+      await el("time").fill("17:30");
+      for(let n=0;n<3;n++) await el("sky").press("Shift+ArrowRight");
+      await save(page,"dusk");
+      await el("time").fill("12:00");
+      await frames(page);
+      const noon=await skyShot(page);
+      await select(page,"natural");
+      assert.ok(noon.equals(await skyShot(page)),"noon changed");
+    }
     await page.close();
-    console.log(renderer,"glow, restore, readings, split and immersive passed");
+    console.log(renderer,"glow, vivid, restore, readings, split and immersive passed");
   }
   assert.deepEqual(errors,[]);
 } finally {

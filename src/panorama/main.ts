@@ -128,7 +128,7 @@ const figureHighlight = get<HTMLButtonElement>("figure-highlight");
 let light: Light | undefined;
 let tracking = false;
 let frame: { p: Projection; marks: Mark[]; sky: SkyLight; scene: ReturnType<typeof ground> } | undefined;
-let background: { p: Projection; sky?: SkyLight; ratio: number; grid: boolean } | undefined;
+let background: { p: Projection; sky?: SkyLight; ratio: number; grid: boolean; vivid: boolean } | undefined;
 canvas.addEventListener("contextrestored", () => { background = undefined; schedule(); });
 // Only the photographic backdrop gets a smaller raster during direct motion.
 // Always repaint the current scene when motion ends, even if the last input
@@ -213,7 +213,14 @@ get("quality").addEventListener("click",kit.stop);
 const stylePicker = get<HTMLFieldSetElement>("render-style");
 const restoreStyle = get<HTMLButtonElement>("restore-style");
 const natural = stylePicker.querySelector<HTMLInputElement>('[value="natural"]')!;
-stylePicker.onchange = schedule;
+const starry = stylePicker.querySelector<HTMLInputElement>('[value="vivid"]')!;
+function updateStyle() {
+  const label = starry.checked ? "星河模拟" : "星辉模拟";
+  restoreStyle.textContent = label + " ×";
+  restoreStyle.setAttribute("aria-label",label + "，恢复自然画质");
+  schedule();
+}
+stylePicker.onchange = updateStyle;
 restoreStyle.onclick = ()=>{
   natural.checked = true;
   canvas.focus({preventScroll:true});
@@ -370,13 +377,17 @@ function draw() {
   const p = previous && previous.view === view && previous.width === width && previous.height === height
     ? previous : perspective(view,width,height);
   const ratio = fitCanvas(canvas,p);
+  const showGuides = get("lessons").hidden;
+  const glow = showGuides && !natural.checked;
+  const vivid = showGuides && starry.checked;
+  if (restoreStyle.hidden === glow) restoreStyle.hidden = !glow;
   const showGrid = grid.getAttribute("aria-pressed") === "true";
   if (!background || background.p !== p || background.sky !== sky ||
-      background.ratio !== ratio || background.grid !== showGrid) {
+      background.ratio !== ratio || background.grid !== showGrid || background.vivid !== vivid) {
     const ctx = canvas.getContext("2d")!;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    paintHorizon(ctx, p, showGrid, sky);
-    background = {p,sky,ratio,grid:showGrid};
+    paintHorizon(ctx, p, showGrid, sky, vivid);
+    background = {p,sky,ratio,grid:showGrid,vivid};
   }
   fitCanvas(overlay,p);
   if (field.hidden === !!model) field.hidden = !model;
@@ -390,9 +401,6 @@ function draw() {
   const dim = light && sky && transmission(sky, light) < .015 && !("category" in light.target);
   const illumination = sky;
   const clear = measurePanels();
-  const showGuides = get("lessons").hidden;
-  const glow = showGuides && !natural.checked;
-  if (restoreStyle.hidden === glow) restoreStyle.hidden = !glow;
   const accent = focus && !figureHighlight.disabled && figureHighlight.getAttribute("aria-pressed")==="true"
     ? focus.group : undefined;
   const allLines = constellationLines.getAttribute("aria-pressed") === "true";

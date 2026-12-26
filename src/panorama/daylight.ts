@@ -49,7 +49,7 @@ export function artificialAt(sky:SkyLight,[east,north,up]:Vector) {
 
 // Sample a view ray, with the broad sunset lobe and the narrower solar aureole
 // both centred on the topocentric direction of the Sun.
-export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, i: number, uniformGlow?: number) {
+export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, i: number, uniformGlow?: number, vivid = false) {
   const { day, dusk, sun, atmosphere } = sky;
   const up = Math.max(0, ray[2]);
   const horizon = 1 / (1 + up * 5);
@@ -62,12 +62,19 @@ export function skyPixel(sky: SkyLight, ray: Vector, pixels: Uint8ClampedArray, 
   const excess = Math.max(0, artificialAt(sky,ray));
   const glowLevel = (uniformGlow ?? Math.log10(1 + excess) * (1 - day) * (1 - dusk)) * (.7 + .65*horizon);
   const band = sky.basis && sky.galaxy && up > 0
-    ? sampleGalaxy(sky.galaxy, sky.basis, ray) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)
+    ? sampleGalaxy(sky.galaxy, sky.basis, ray, vivid) * sky.milkyWay * (atmosphere ? smooth(0,.32,up) : 1) / (1 + 7*moon + excess*.48)
     : 0;
-  // Grade only the displayed artificial glow. Preserve the brighter, warmer
-  // horizon without adding an equal grey veil to the zenith.
-  pixels[i]   = 2 + (13 + 12*horizon)*glowLevel + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo;
-  pixels[i+1] = 5 + (17 + 4*horizon)*glowLevel + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo;
-  pixels[i+2] = 13 + (23 - 7*horizon)*glowLevel + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo;
+  // The display grade uses the already attenuated band. Do not change
+  // radiance, magnitude cutoffs or the independent atmosphere switches.
+  const nightTint = vivid && atmosphere ? (1-day)*(1-dusk) : 0;
+  const sunset = vivid ? dusk*(1-day) : 0;
+  const clouds = vivid ? band * (.34 + .23*smooth(4,64,band)) : 0;
+  const core = clouds * smooth(28,120,band);
+  pixels[i]   = 2 + (13 + 12*horizon)*glowLevel + 44*moon + .35*band + 21*night + day*(28 + 136*horizon) + dusk*(29 + 53*horizon) + 178*warm + 52*glow + 178*halo
+    + nightTint*(2-7*horizon) + sunset*(14+28*warm) + .77*clouds + .4*core;
+  pixels[i+1] = 5 + (17 + 4*horizon)*glowLevel + 57*moon + .37*band + 41*night + day*(95 + 87*horizon) + dusk*(49 + 28*horizon) + 55*warm + 39*glow + 128*halo
+    + nightTint*(10*horizon-2) + sunset*(9*warm-3) + .84*clouds + .09*core;
+  pixels[i+2] = 13 + (23 - 7*horizon)*glowLevel + 75*moon + .42*band + 57*night + day*(174 + 16*horizon) + dusk*(91 - 33*horizon) - 56*warm + 19*glow + 62*halo
+    + nightTint*(9+6*horizon) + sunset*(19-13*warm) + 1.16*clouds - .44*core;
   pixels[i+3] = 255;
 }

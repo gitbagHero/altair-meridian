@@ -14,10 +14,10 @@ export function fitCanvas(canvas: HTMLCanvasElement, p: Projection) {
   return ratio;
 }
 
-export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid: boolean, light?: SkyLight) {
+export function paintHorizon(ctx: CanvasRenderingContext2D, p: Projection, grid: boolean, light?: SkyLight, vivid = false) {
   const { width, height, view, project } = p;
   const horizon = height / 2 + p.focal * Math.tan(view.altitude * radians);
-  if (light) paintSky(ctx, p, light);
+  if (light) paintSky(ctx, p, light, vivid);
   else ctx.clearRect(0, 0, width, height);
   if (grid) {
     ctx.save();

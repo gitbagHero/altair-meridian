@@ -31,13 +31,20 @@ export async function loadGalaxy() {
   const data = new Uint8Array(intensity.length);
   for (let i = width; i < data.length - width; i++) {
     const neighbors = (intensity[i-1] + intensity[i+1] + intensity[i-width] + intensity[i+width]) * .25;
-    data[i] = Math.min(165, neighbors * .7 + Math.min(intensity[i], neighbors + 12) * .3);
+    data[i] = neighbors * .7 + Math.min(intensity[i], neighbors + 12) * .3;
   }
   return { data, width, height };
 }
 export type Galaxy = Awaited<ReturnType<typeof loadGalaxy>>;
 
-export function sampleGalaxy(map: Galaxy, basis: Basis, ray: Vector) {
+// Preserve P50's per-texel cap before interpolation in natural and glow modes.
+// A soft roll-off in the display preset retains detail in the Galactic bulge.
+function tone(value:number, vivid:boolean) {
+  if (!vivid) return Math.min(165,value);
+  return value <= 90 ? value : 90 + (value-90)*.48;
+}
+
+export function sampleGalaxy(map: Galaxy, basis: Basis, ray: Vector, vivid = false) {
   const sinLat = dot(basis.pole, ray);
   if (Math.abs(sinLat) >= .55) return 0;
   const { width, height, data } = map;
@@ -45,7 +52,8 @@ export function sampleGalaxy(map: Galaxy, basis: Basis, ray: Vector) {
   const y = (.5 - Math.asin(sinLat) / Math.PI) * height;
   const u = Math.floor(x), v = Math.floor(y);
   const a = v * width + (u % width), b = v * width + ((u+1) % width);
-  const l = data[a] + (data[b] - data[a]) * (x-u);
-  const r = data[a+width] + (data[b+width] - data[a+width]) * (x-u);
+  const tl = tone(data[a],vivid), bl = tone(data[a+width],vivid);
+  const l = tl + (tone(data[b],vivid) - tl) * (x-u);
+  const r = bl + (tone(data[b+width],vivid) - bl) * (x-u);
   return (l + (r-l) * (y-v)) * Math.min(1, (.55 - Math.abs(sinLat)) * 6);
 }

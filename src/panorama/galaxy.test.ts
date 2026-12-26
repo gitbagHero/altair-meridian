@@ -53,3 +53,16 @@ it("scales lunar illumination with apparent disc area for the same phase", () =>
   const smaller = { ...full, moon: { ...full.moon, radius: full.moon.radius! * .9 } };
   expect(daylight(smaller, normal).moonPower / daylight(full, normal).moonPower).toBeCloseTo(.81);
 });
+
+it("retains P50's capped samples but separates bright structures in the vivid preset",()=>{
+  const axes=galacticBasis(full.frame);
+  const sample=(value:number,vivid:boolean)=>{
+    const texture={...map,data:new Uint8Array(32).fill(value)};
+    return sampleGalaxy(texture,axes,axes.center,vivid);
+  };
+  expect(sample(180,false)).toBeCloseTo(165);
+  expect(sample(230,false)).toBeCloseTo(165);
+  expect(sample(180,true)).toBeLessThan(sample(230,true));
+  expect(sample(230,true)).toBeLessThan(165);
+  expect(sample(85,true)).toBeCloseTo(sample(85,false));
+});

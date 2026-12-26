@@ -58,3 +58,33 @@ it("preserves increasing skyglow and a cooler zenith at night",()=>{
   const day=daylight(noon,normal);
   expect(color({...day,artificial:100},high)).toEqual(color({...day,artificial:0},high));
 });
+
+function display(sky:SkyLight, v:Vector, vivid=true) {
+  const px = new Uint8ClampedArray(4);
+  skyPixel(sky,v,px,0,undefined,vivid);
+  return px;
+}
+it("grades the night and twilight only when their effects are active",()=>{
+  const high:Vector=[0,0,1];
+  const day=daylight(noon,normal);
+  expect(display(day,high)).toEqual(color(day,high));
+  for (const model of [evening,night]) {
+    const light=daylight(model,normal);
+    expect(display(light,high,false)).toEqual(color(light,high));
+    expect(display(light,high)[2]).toBeGreaterThan(color(light,high)[2]);
+    const off=daylight(model,{atmosphere:false,twilight:false});
+    expect(display(off,high)).toEqual(color(off,high));
+  }
+});
+it("retains artificial skyglow and moonlight attenuation of the enhanced galaxy",()=>{
+  const galaxy={width:8,height:4,data:new Uint8Array(32).fill(90)};
+  const dark=daylight(night,{...normal,galaxy});
+  const ray:Vector=[0,0,1];
+  const sky={...dark,basis:{...dark.basis!,pole:[1,0,0] as Vector}};
+  const contrast=(light:SkyLight)=>display(light,ray)[1]-display({...light,galaxy:undefined},ray)[1];
+  expect(contrast(sky)).toBeGreaterThan(color(sky,ray)[1]-color({...sky,galaxy:undefined},ray)[1]);
+  expect(contrast({...sky,artificial:85})).toBeLessThan(contrast(sky)/10);
+  expect(contrast({...sky,moonPower:1,moon:ray})).toBeLessThan(contrast(sky)/5);
+  expect(contrast({...sky,milkyWay:0})).toBe(0);
+  expect(contrast({...sky,basis:undefined})).toBe(0);
+});

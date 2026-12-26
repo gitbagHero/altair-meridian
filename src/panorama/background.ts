@@ -5,7 +5,7 @@ import type { Projection, Vector } from "./camera";
 const layer = document.createElement("canvas");
 const buffer = layer.getContext("2d")!;
 let pixels: ImageData | undefined;
-export function paintSky(ctx: CanvasRenderingContext2D, p: Projection, sky: SkyLight) {
+export function paintSky(ctx: CanvasRenderingContext2D, p: Projection, sky: SkyLight, vivid: boolean) {
   const w = Math.min(360, Math.ceil(p.width / 4));
   const h = Math.min(240, Math.ceil(p.height / 4));
   if (!w || !h) return;
@@ -23,7 +23,7 @@ export function paintSky(ctx: CanvasRenderingContext2D, p: Projection, sky: SkyL
       ray[0] = (east + x*p.right[0])/len;
       ray[1] = (north + x*p.right[1])/len;
       ray[2] = up/len;
-      skyPixel(sky, ray, pixels.data, (j*w+i)*4, glow);
+      skyPixel(sky, ray, pixels.data, (j*w+i)*4, glow, vivid);
     }
   }
   buffer.putImageData(pixels, 0, 0);
