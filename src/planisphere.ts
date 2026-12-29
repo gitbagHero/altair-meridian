@@ -52,6 +52,7 @@ interface Catalog {
 
 interface ChartOptions {
   figure?: Figure;
+  figureLabel?: boolean;
   selection?: string;
   horizonOnly: boolean;
   layers: Layers;
@@ -120,7 +121,7 @@ export function drawPlanisphere(
   catalog: Catalog,
   date: string,
   time: string,
-  { selection, figure, horizonOnly, layers, view, trail }: ChartOptions,
+  { selection, figure, figureLabel = true, horizonOnly, layers, view, trail }: ChartOptions,
 ) {
   const bounds = horizonOnly ? canvas.getBoundingClientRect() : { width: size, height: size };
   const { width, height } = bounds;
@@ -412,7 +413,7 @@ export function drawPlanisphere(
     context.fillText(name, box.x, box.y, box.width);
     written.add(name);
   };
-  if (figure) {
+  if (figure && figureLabel) {
     const anchor = figure.members.flatMap(hip => projected.get(hip) ?? [])
       .filter(star=>star.aboveHorizon && star.x>viewport.left && star.x<viewport.right &&
         star.y>viewport.top && star.y<viewport.bottom)

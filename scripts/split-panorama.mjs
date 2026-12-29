@@ -115,6 +115,24 @@ try {
   await settle();
   assert.equal((await words()).length,4);
   assert.ok((await strokes("copy")).includes("#ffd892"));
+  await search("参宿");
+  assert.equal((await words()).length,4);
+  assert.ok((await strokes("copy")).includes("#ffce85"));
+  await el("map-labels").selectOption("compact");
+  for (const mode of ["compare","traditional","modern"]) {
+    await el("chart-mode").selectOption(mode);
+    await settle();
+    assert.ok((await words()).includes("参宿"));
+    assert.ok((await strokes("copy")).includes("#ffce85"));
+  }
+  await el("figure-highlight").click();
+  await settle();
+  assert.ok(!(await strokes("copy")).includes("#ffce85"));
+  await el("figure-highlight").click();
+  await search("冬季大三角");
+  assert.ok((await words()).includes("冬季大三角"));
+  await save("winter-triangle");
+  await el("map-labels").selectOption("off");
   await search("南十字座");
   assert.match(await el("figure-state").innerText(),/地平线以下/);
   assert.ok(!(await strokes("copy")).includes("#ffd892"));

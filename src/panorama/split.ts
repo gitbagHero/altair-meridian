@@ -1,6 +1,6 @@
 import { drawPlanisphere, fitHorizon } from "../planisphere";
 import { createLayers, type Culture } from "../sky-layers";
-import { nearestTarget, stars, targetById, type Marker, type Target } from "../targets";
+import { nearestTarget, starId, stars, targetById, type Marker, type Target } from "../targets";
 import { horizontalPosition, projectStar, type Point, type SkyFrame } from "../sky";
 import { lunarPhase } from "../moon";
 import { solarPositions } from "../planets";
@@ -127,7 +127,7 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
       const temporary = focus?.type !== "星座" ? focus : undefined;
       chartState = drawPlanisphere(chart,next.frame,{...catalog,
         bodies:all ? solarPositions(next.instant,next.site) : [],phase},
-        "", "", {selection:reveal ? id : undefined,figure:temporary,horizonOnly:true,layers});
+        "", "", {selection:reveal ? id : undefined,figure:temporary,figureLabel:all,horizonOnly:true,layers});
       scale = fitHorizon(next.frame.latitude,bounds.width,bounds.height).scale;
       if (!all) drawBodies(base,next,chartState.visible,light=>{
         const {x,y} = chartPoint(next.frame,light);
@@ -135,7 +135,9 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
       },phase);
       const markers = new Map(chartState.visible.map(m=>[m.id,m]));
       target = id ? markers.get(id) : undefined;
-      const figure = focus?.type === "星座" && layers.mode!=="traditional" ? drawFocus(base,markers,focus) : undefined;
+      const anchor = temporary?.members.map(hip => markers.get(starId(hip))).find(Boolean);
+      const figure = temporary && anchor ? {...anchor, name:temporary.name} :
+        focus?.type === "星座" && layers.mode !== "traditional" ? drawFocus(base,markers,focus) : undefined;
       labels = density.value==="compact" ? splitLabels(next,markers,target,figure) : undefined;
       el("copy-stamp").textContent = next.site.name+" · "+(el("date") as HTMLInputElement).value+" "+(el("time") as HTMLInputElement).value;
     }

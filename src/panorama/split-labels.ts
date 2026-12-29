@@ -88,6 +88,7 @@ export function splitLabels(model:Model, byId:Map<string,Marker>, selected?:Mark
     if (figure) label(figure,figure.name,true);
     let count = 0;
     for (const light of anchors) {
+      if (light.target.name === figure?.name) continue;
       const pt = p.project(light.vector);
       if (!pt || pt.x<0 || pt.y<0 || pt.x>=p.width || pt.y>=p.height) continue;
       if (label(byId.get(light.target.id)!,light.target.name,false) && ++count===3) break;

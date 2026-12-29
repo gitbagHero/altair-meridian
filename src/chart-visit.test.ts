@@ -1,5 +1,5 @@
-import { it, expect } from "vitest";
-import { readVisit } from "./chart-visit";
+import { it, expect, vi } from "vitest";
+import { readVisit, offerVisit } from "./chart-visit";
 
 const visit = {
   site:{ name:"纽约",latitude:40.7128,longitude:-74.006,timeZone:"America/New_York" },
@@ -12,3 +12,25 @@ it("transfers just the observation and keeps precision and the second repeated h
 });
 it.each([{utc:"invalid"},{date:"2026-10-30"},{time:"00:30"},{target:"unknown"},{site:{latitude:91}}])(
   "rejects bad observation %o",bad=>expect(readVisit({...visit,...bad})).toBeUndefined());
+
+it("leaves legacy panorama launches unchanged and sends group IDs only to capable tabs", async () => {
+  const win = new EventTarget();
+  vi.stubGlobal("window",win);
+  try {
+    for (const supports of [false,true]) {
+      const hash = offerVisit({...visit, target:undefined}, () => {}, "北斗");
+      const channel = new BroadcastChannel("altair-" + hash.slice("#visit=".length));
+      try {
+        const initial = new Promise(resolve => { channel.onmessage = event => resolve(event.data.start); });
+        if (supports) channel.postMessage("accept-figures");
+        channel.postMessage("ready");
+        expect(await initial).toEqual({...visit, target:supports ? "figure:北斗" : undefined});
+      } finally {
+        channel.close();
+        win.dispatchEvent(new Event("pagehide"));
+      }
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

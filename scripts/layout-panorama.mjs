@@ -21,7 +21,7 @@ try {
       for(let i=0;i<2;i++) await new Promise(r=>requestAnimationFrame(r));
       const issues=[];
       const controls=document.querySelectorAll(
-        "#tools-toggle,#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,#quick-dark,#immerse,nav button,#mini-toggle,#split,.dock :is(input,select,button),#dismiss,#target-name,#center,#track,#more-info,#mini");
+        "#tools-toggle,#back-chart,#carry,#search,#landscape,#city,#environment summary,#learn,#preview-night,#kit,#quality,#quick-dark,#immerse,nav button,#mini-toggle,#split,.dock :is(input,select,button),#figure-name,#figure-close,#figure-highlight,#figure-fit,#dismiss,#target-name,#center,#track,#more-info,#mini");
       for(const el of controls) {
         const {x,y,width,height}=el.getBoundingClientRect();
         if(!width || !height || getComputedStyle(el).visibility==="hidden") continue;
@@ -82,6 +82,11 @@ try {
     await inspect("selected",true);
     if([1440,1024,960,768,390,844,720,320].includes(width)) await panels(width,height);
     await click("dismiss");
+    await el("search").fill("夏季大三角");
+    await el("search").press("Enter");
+    assert.equal(await el("figure-name").innerText(),"夏季大三角");
+    await inspect("pattern",true);
+    await el("figure-close").click();
     await click("reset");
   }
   await page.setViewportSize({width:1280,height:800});
