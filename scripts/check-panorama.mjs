@@ -169,12 +169,14 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P54.*2026-12-29/);
+  assert.match(await el("#credits").textContent(), /P55.*2026-12-29/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
   assert.match(await el("#utc").innerText(), /13:00 UTC/);
   await el("#credit").waitFor();
+  await el("#search").fill("HIP 09884");
+  assert.match(await el("#targets").getByRole("option").first().innerText(),/娄宿三.*HIP 9884/);
   for (const query of ["白羊座","牡羊","ＡＲＩＥＳ"]) {
     await el("#search").fill(query);
     await el("#search").press("Enter");

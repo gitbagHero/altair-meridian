@@ -1,7 +1,7 @@
 import { memberNames } from "./traditional";
 import { memberships, starAliases, targets, type Target } from "./targets";
 
-const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/^(ngc|ic|m)0+(?=\d)/, "$1");
+const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/^(hip|ngc|ic|m)?0+(?=\d+$)/, "$1");
 
 function namesFor(target: Target) {
   if (target.kind === "moon") return [target.name, target.body, "月球"];

@@ -119,6 +119,8 @@ try {
   await chart.waitFor();
   await settle();
   assert.equal((await rings(chart)).length,4);
+  await find("ＨＩＰ ０９８８４");
+  assert.equal(await name.innerText(),"娄宿三");
   await find("南十字座");
   assert.match(await detail.innerText(),/地平线以下/);
   assert.ok(await page.locator("#center-target").isDisabled());
