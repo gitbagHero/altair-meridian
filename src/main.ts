@@ -604,7 +604,7 @@ if (import.meta.env.MODE !== "chart-only") for (const link of entrances) {
       applySite(next.site,true);
       playback.restore(new Date(next.utc));
       render();
-    });
+    }, figure?.name);
     link.hash = visit;
     setTimeout(()=>{ link.hash = ""; },0);
   };

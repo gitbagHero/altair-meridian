@@ -17,7 +17,7 @@ export function readVisit(input: unknown): ChartVisit | undefined {
   return {site,date,time,utc,target};
 }
 
-export function offerVisit(observation: ChartVisit, apply: (visit: ChartVisit)=>void) {
+export function offerVisit(observation: ChartVisit, apply: (visit: ChartVisit)=>void, figureName?: string) {
   const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,"0")).join("");
   const channel = new BroadcastChannel("altair-" + id);
   const timer = setTimeout(close, 90000);
@@ -27,10 +27,16 @@ export function offerVisit(observation: ChartVisit, apply: (visit: ChartVisit)=>
     window.removeEventListener("pagehide",close);
   }
   window.addEventListener("pagehide",close);
+  let acceptsFigures = false;
   channel.onmessage = ({data}) => {
-    if (data === "ready") {
+    if (data === "accept-figures") {
+      acceptsFigures = true;
+    } else if (data === "ready") {
       clearTimeout(timer);
-      channel.postMessage({start:observation});
+      // Older tabs still get an ordinary observation without an unknown target.
+      const start = acceptsFigures && figureName && !observation.target
+        ? {...observation, target:"figure:" + figureName} : observation;
+      channel.postMessage({start});
     } else if (data === "leave") {
       close();
     } else {

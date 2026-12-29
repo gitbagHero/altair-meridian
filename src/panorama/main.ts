@@ -328,25 +328,28 @@ get("figure-close").onclick = leaveFigure;
 get("learn").addEventListener("click",leaveFigure);
 get("overnight").addEventListener("close",()=>{ frameFigure(true); schedule(); });
 
+function selectFigure(target: Figure) {
+  playback.pause();
+  const origin = focus?.origin ?? {view:camera.current(),selected,tracking};
+  select();
+  focus = {group:target,origin,auto:true};
+  figureHighlight.setAttribute("aria-pressed","true");
+  const modern = target.type === "星座";
+  figureHighlight.textContent = modern ? "高亮连线" : "高亮成员";
+  figureHighlight.title = modern ? "临时突出这组连线，不改变图层开关" : "圆圈标出成员位置，不代表肉眼可见";
+  get("figure-name").textContent = target.name;
+  get("figure-card").hidden = false;
+  frameFigure(true);
+}
+
 panoramaPicker(search, get("targets"), searchSky, skyTitle, target => {
   // City lookup keeps the light settings open for comparison. A star lookup
   // needs the centre of the sky and the target card back, even on phones.
   if (!get("conditions").hidden) get("close-conditions").click();
   if (!get("lessons").hidden) get("exit-lessons").click();
   search.value = "";
-  if ("paths" in target) {
-    playback.pause();
-    const origin = focus?.origin ?? {view:camera.current(),selected,tracking};
-    select();
-    focus = {group:target,origin,auto:true};
-    figureHighlight.setAttribute("aria-pressed","true");
-    const modern = target.type === "星座";
-    figureHighlight.textContent = modern ? "高亮连线" : "高亮成员";
-    figureHighlight.title = modern ? "临时突出这组连线，不改变图层开关" : "圆圈标出成员位置，不代表肉眼可见";
-    get("figure-name").textContent = target.name;
-    get("figure-card").hidden = false;
-    frameFigure(true);
-  } else select(target, true);
+  if ("paths" in target) selectFigure(target);
+  else select(target, true);
   canvas.focus({ preventScroll: true });
 }, "没有找到天体、星座、星官或星群");
 get("dismiss").onclick = () => select();
@@ -500,11 +503,12 @@ render();
 if (link?.target) select(targetById.get(link.target), true);
 if (window.location.hash.startsWith("#sky=") && !link) showNotice("观测链接无效，已使用默认观测条件。");
 
-connectChart(visit=>{
+connectChart((visit, figure)=>{
   site = visit.site;
   playback.restore(new Date(visit.utc));
   render();
-  select(visit.target ? targetById.get(visit.target) : undefined, true);
+  if (figure) selectFigure(figure);
+  else select(visit.target ? targetById.get(visit.target) : undefined, true);
 },()=>{
   if (!model) return;
   playback.pause();

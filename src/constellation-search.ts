@@ -61,6 +61,12 @@ for (const group of asterisms) {
   }
 }
 
+// Only canonical catalogue names are valid for a cross-page selection.
+const figures = new Map(index.flatMap(({match}) => "paths" in match ? [[match.name, match] as const] : []));
+export function figureByName(name: string) {
+  return figures.get(name);
+}
+
 export function searchSky(text: string): Match[] {
   const query = normalize(text);
   if (!query) return [];

@@ -34,6 +34,19 @@ try {
     await Promise.all([tab.waitForEvent("close",{timeout:10000}),tab.locator(button).click()]);
     await page.bringToFront();
   }
+  for (const [query, name] of [["白羊座","白羊座"], ["北斗七星","北斗"], ["夏季大三角","夏季大三角"]]) {
+    await el("#target-search").fill(query);
+    await el("#target-search").press("Enter");
+    const tab = await visit("main .open-panorama");
+    assert.equal(await tab.locator("#figure-name").innerText(), name);
+    assert.match(await tab.locator("#utc").innerText(), /13:15 UTC/);
+    if (name === "夏季大三角") assert.ok(await tab.locator("#figure-fit").isEnabled());
+    await tab.locator("#figure-close").click();
+    await returnToChart(tab,"#back-chart");
+    assert.equal(await el("#star-name").innerText(),name);
+  }
+  await el("#target-search").fill("牛郎星");
+  await el("#target-search").press("Enter");
   const opened = await visit("main .open-panorama");
   assert.equal(await opened.locator("#target-name").innerText(),"河鼓二");
   assert.match(await opened.locator("#utc").innerText(),/13:15 UTC/);
@@ -140,6 +153,15 @@ try {
   await page.context().unroute(scripts,broken);
   assert.equal(await el("#star-name").innerText(),"天狼");
   assert.ok(!requests.some(src=>src.includes("/panorama/")));
+  await el("#target-search").fill("参宿");
+  await el("#target-search").press("Enter");
+  const originalZoom = await el("#sky-zoom").textContent();
+  const asterism = await visit(full);
+  assert.equal(await asterism.locator("#figure-name").innerText(), "参宿");
+  await returnToChart(asterism,"#back-chart");
+  assert.equal(await el("#star-name").innerText(),"参宿");
+  assert.equal(await el("#sky-zoom").textContent(),originalZoom);
+  assert.equal(await el("#culture").inputValue(),"compare");
   await page.addInitScript(() => {
     const proto = CanvasRenderingContext2D.prototype;
     const drawImage = proto.drawImage;
@@ -169,7 +191,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P56.*2026-12-29/);
+  assert.match(await el("#credits").textContent(), /P57.*2026-12-29/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
