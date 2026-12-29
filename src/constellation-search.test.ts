@@ -1,3 +1,5 @@
+import { groups as asterisms } from "./traditional";
+import { starId, targetById } from "./targets";
 import { expect, it } from "vitest";
 import { groups, searchSky, skyTitle } from "./constellation-search";
 import names from "./data/constellation-names.json";
@@ -54,4 +56,32 @@ it("keeps projected line stars within the fitted view in both hemispheres",()=>{
       }
     }
   }
+});
+
+it("resolves each traditional entry to its actual HIP members or the associated cluster", () => {
+  for (const group of asterisms) {
+    const results = searchSky(group.name);
+    if (group.cluster) {
+      expect(results, group.name).toContainEqual(expect.objectContaining({id: "cluster:" + group.cluster}));
+    } else {
+      const figure = results.find(m => "paths" in m && m.name === group.name);
+      expect(figure, group.name).toMatchObject({type: "星官", members: group.members, paths: group.segments});
+      expect(group.members.every(hip => targetById.has(starId(hip)))).toBe(true);
+    }
+  }
+});
+
+it("distinguishes asterisms, named stars, abbreviated constellations and seasonal patterns", () => {
+  for (const q of ["北斗", "北斗七星", "Big Dipper"]) {
+    expect(searchSky(q)[0]).toMatchObject({name:"北斗", type:"星官", members: expect.arrayContaining([54061,67301])});
+  }
+  expect(searchSky("参宿").map(skyTitle)[0]).toBe("参宿 · 星官");
+  expect(searchSky("参宿四")[0]).toMatchObject({id:"star:27989"});
+  expect(searchSky("天狼")[0]).toMatchObject({id:"star:32349"});
+  expect(searchSky("天狼")[1]).toMatchObject({type:"星官", members:[32349]});
+  expect(searchSky("孔雀").map(skyTitle)).toContain("孔雀 · 星官");
+  expect(searchSky("积尸（鬼宿）")[0]).toMatchObject({id:"cluster:M44"});
+  expect(searchSky("夏季大三角")[0]).toMatchObject({members:[91262,102098,97649],type:"星群"});
+  expect(searchSky("Winter Triangle")[0]).toMatchObject({name:"冬季大三角"});
+  expect(searchSky("冬季大六边形")[0]).toMatchObject({name:"冬季六边形"});
 });

@@ -1,6 +1,6 @@
 import { drawMoon, type lunarPhase } from "../moon";
 import { placeStarLabel, type LabelBox } from "../star-labels";
-import type { groups } from "./constellations";
+import type { Figure } from "../constellation-search";
 import { starId, targetById, type Marker } from "../targets";
 import type { Point } from "../sky";
 import type { Projection } from "./camera";
@@ -29,7 +29,7 @@ export function drawBodies(ctx:CanvasRenderingContext2D, model:Model, visible:Ma
 
 // Both ends must be above the geometric horizon. Stop at the edge of
 // each star, including in the small chart at the minimum split width.
-export function drawFocus(ctx:CanvasRenderingContext2D, markers:Map<string,Marker>, group:typeof groups[number]) {
+export function drawFocus(ctx:CanvasRenderingContext2D, markers:Map<string,Marker>, group:Pick<Figure, "name" | "paths">) {
   const points = new Set<Marker>();
   ctx.save();
   ctx.beginPath();

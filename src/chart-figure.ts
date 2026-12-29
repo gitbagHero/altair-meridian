@@ -12,7 +12,8 @@ export function chartFigure(figure: Figure, frame: SkyFrame) {
   });
   const count = points.length;
   const total = figure.members.length;
-  const status = count === 0 ? "连线星均在地平线以下" :
-    count === total ? "连线星均在地平线上方" : "部分连线星在地平线以下";
+  const label = figure.type === "星座" ? "连线星" : "成员星";
+  const status = count === 0 ? label + "均在地平线以下" :
+    count === total ? label + "均在地平线上方" : "部分" + label + "在地平线以下";
   return { points, status, total };
 }

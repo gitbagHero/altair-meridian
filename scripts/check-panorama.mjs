@@ -169,7 +169,7 @@ try {
   await el("#sky").waitFor();
   assert.equal(await el("#boot").count(),0);
   assert.ok(await el("#carry").isHidden());
-  assert.match(await el("#credits").textContent(), /P55.*2026-12-29/);
+  assert.match(await el("#credits").textContent(), /P56.*2026-12-29/);
   const licence = await el("#credits").evaluate(async a=>(await fetch(a.href)).text());
   assert.match(licence, /ESO\/S\. Brunier[\s\S]*David Lorenz/);
   await el("#date").fill("2026-01-15");
@@ -181,6 +181,26 @@ try {
     await el("#search").fill(query);
     await el("#search").press("Enter");
     assert.equal(await el("#figure-name").innerText(),"白羊座");
+    await el("#figure-close").click();
+  }
+  await el("#search").fill("天狼");
+  const wolf = el("#targets").getByRole("option");
+  assert.match(await wolf.first().innerText(), /HIP 32349/);
+  assert.equal(await wolf.nth(1).innerText(), "天狼 · 星官");
+  await wolf.nth(1).click();
+  assert.equal(await el("#figure-highlight").innerText(), "高亮成员");
+  await el("#figure-lines").waitFor();
+  await page.waitForFunction(() => {
+    const c = document.querySelector("#figure-lines");
+    const ctx = new OffscreenCanvas(c.width,c.height).getContext("2d");
+    ctx.drawImage(c,0,0);
+    return ctx.getImageData(0,0,c.width,c.height).data.some(value => value > 0);
+  });
+  await el("#figure-close").click();
+  for (const [query,name] of [["北斗七星","北斗"],["参宿","参宿"],["夏季大三角","夏季大三角"]]) {
+    await el("#search").fill(query);
+    await el("#search").press("Enter");
+    assert.equal(await el("#figure-name").innerText(),name);
     await el("#figure-close").click();
   }
   await el("#search").fill("猎户座");

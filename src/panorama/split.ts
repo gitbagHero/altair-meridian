@@ -124,9 +124,10 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
       const object = id ? targetById.get(id) : undefined;
       const reveal = object && ("category" in object || object.kind==="star" &&
         (object.faint || object.supplementary || all && layers.mode!=="modern"));
+      const temporary = focus?.type !== "星座" ? focus : undefined;
       chartState = drawPlanisphere(chart,next.frame,{...catalog,
         bodies:all ? solarPositions(next.instant,next.site) : [],phase},
-        "", "", {selection:reveal ? id : undefined,horizonOnly:true,layers});
+        "", "", {selection:reveal ? id : undefined,figure:temporary,horizonOnly:true,layers});
       scale = fitHorizon(next.frame.latitude,bounds.width,bounds.height).scale;
       if (!all) drawBodies(base,next,chartState.visible,light=>{
         const {x,y} = chartPoint(next.frame,light);
@@ -134,7 +135,7 @@ export function splitView(schedule:()=>void, turn:(aim:Aim)=>void, choose:(targe
       },phase);
       const markers = new Map(chartState.visible.map(m=>[m.id,m]));
       target = id ? markers.get(id) : undefined;
-      const figure = focus && layers.mode!=="traditional" ? drawFocus(base,markers,focus) : undefined;
+      const figure = focus?.type === "星座" && layers.mode!=="traditional" ? drawFocus(base,markers,focus) : undefined;
       labels = density.value==="compact" ? splitLabels(next,markers,target,figure) : undefined;
       el("copy-stamp").textContent = next.site.name+" · "+(el("date") as HTMLInputElement).value+" "+(el("time") as HTMLInputElement).value;
     }

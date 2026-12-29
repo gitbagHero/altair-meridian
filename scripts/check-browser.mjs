@@ -121,6 +121,18 @@ try {
   assert.equal((await rings(chart)).length,4);
   await find("ＨＩＰ ０９８８４");
   assert.equal(await name.innerText(),"娄宿三");
+  await find("北斗七星");
+  assert.equal(await name.innerText(),"北斗");
+  assert.match(await detail.innerText(),/紫微垣/);
+  await find("参宿");
+  assert.equal(await name.innerText(),"参宿");
+  assert.equal((await rings(chart)).length,7);
+  await find("参宿四");
+  assert.equal(await name.innerText(),"参宿四");
+  assert.ok(await page.locator("#track-target").isVisible());
+  await find("冬季大三角");
+  assert.equal((await rings(chart)).length,3);
+  assert.equal(await page.locator("#culture").inputValue(),"modern");
   await find("南十字座");
   assert.match(await detail.innerText(),/地平线以下/);
   assert.ok(await page.locator("#center-target").isDisabled());

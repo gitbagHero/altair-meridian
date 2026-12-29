@@ -24,16 +24,20 @@ function namesFor(target: Target) {
 
 const index = targets.map(target => ({ target, names: namesFor(target).filter(Boolean).map(normalize) }));
 
-export function searchTargets(text: string, limit = 8) {
+export function rankTargets(text: string, limit = 8) {
   const query = normalize(text);
-  if (!query) return [];
+  if (!query) return { exact: [], matches: [] };
   const exact: Target[] = [], prefix: Target[] = [], partial: Target[] = [];
   for (const { target, names } of index) {
     if (names.includes(query)) exact.push(target);
     else if (names.some(name => name.startsWith(query))) prefix.push(target);
     else if (names.some(name => name.includes(query))) partial.push(target);
   }
-  return [...exact, ...prefix, ...partial].slice(0, limit);
+  return { exact, matches: [...exact, ...prefix, ...partial].slice(0, limit) };
+}
+
+export function searchTargets(text: string, limit = 8) {
+  return rankTargets(text, limit).matches;
 }
 
 export function resultTitle(target: Target) {

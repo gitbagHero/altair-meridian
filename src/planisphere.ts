@@ -182,7 +182,7 @@ export function drawPlanisphere(
   const projected = new Map<number, Point & Pick<Star, "hip" | "magnitude" | "colorIndex"> & { aboveHorizon: boolean }>();
   for (const star of catalog.stars) {
     if ((star.faint && !includeFaint || star.supplementary && !(includeFaint && star.magnitude <= 6.5) && !(traditional && layers.members.has(star.hip)))
-        && selection !== starId(star.hip)) continue;
+        && !figureStars.has(star.hip) && selection !== starId(star.hip)) continue;
     let point = cached.get(star.hip);
     if (!point) {
       const equatorial = frame.fromJ2000(star);
@@ -235,6 +235,7 @@ export function drawPlanisphere(
     if (modern) context.setLineDash([5, 3]);
     context.beginPath();
     for (const group of layers.groups) {
+      if (group.name === figure?.name) continue;
       if (group.cluster) {
         clusterGroups.set(group.cluster, group);
         continue;

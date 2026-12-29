@@ -340,12 +340,15 @@ panoramaPicker(search, get("targets"), searchSky, skyTitle, target => {
     select();
     focus = {group:target,origin,auto:true};
     figureHighlight.setAttribute("aria-pressed","true");
+    const modern = target.type === "星座";
+    figureHighlight.textContent = modern ? "高亮连线" : "高亮成员";
+    figureHighlight.title = modern ? "临时突出这组连线，不改变图层开关" : "圆圈标出成员位置，不代表肉眼可见";
     get("figure-name").textContent = target.name;
     get("figure-card").hidden = false;
     frameFigure(true);
   } else select(target, true);
   canvas.focus({ preventScroll: true });
-}, "没有找到天体或星座");
+}, "没有找到天体、星座、星官或星群");
 get("dismiss").onclick = () => select();
 center.onclick = aim;
 track.onclick = () => { follow(!tracking); schedule(); };
@@ -403,9 +406,10 @@ function draw() {
   const clear = measurePanels();
   const accent = focus && !figureHighlight.disabled && figureHighlight.getAttribute("aria-pressed")==="true"
     ? focus.group : undefined;
+  const modernFocus = accent?.type === "星座" ? accent.name : undefined;
   const allLines = constellationLines.getAttribute("aria-pressed") === "true";
   lineLayer.hidden = !model || !showGuides || (!allLines && !accent);
-  paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined,accent?.name);
+  paintIllustrations(p,showGuides && constellationArt.getAttribute("aria-pressed") === "true" ? model : undefined,modernFocus);
   if (model && illumination) {
     const scene = ground();
     if (frame?.p !== p || frame.scene !== scene || frame.sky !== illumination) {
@@ -425,7 +429,7 @@ function draw() {
       const occupied = names.getAttribute("aria-pressed") === "true"
         ? labels(top,p,marks,clear,selected?.id,visible) : visible ? [visible] : [];
       if (showGuides && constellationNames.getAttribute("aria-pressed") === "true")
-        drawConstellationNames(top,p,model,ground(),marks,occupied,clear,accent?.name);
+        drawConstellationNames(top,p,model,ground(),marks,occupied,clear,modernFocus);
     }
   }
   paintTerrain(top, p, ground(), sky?.ground ?? 0, photoTimer !== undefined);

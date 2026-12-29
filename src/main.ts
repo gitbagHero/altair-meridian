@@ -10,7 +10,7 @@ import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
-import { figureTitle, searchSky, skyTitle, type Figure } from "./constellation-search";
+import { searchSky, skyTitle, type Figure } from "./constellation-search";
 import { chartFigure } from "./chart-figure";
 import { memberships, stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
 import "./style.css";
@@ -150,7 +150,7 @@ bindPicker(targetSearch, document.querySelector("#target-results")!, searchSky, 
   selectTarget();
   figure = match;
   finishSearch();
-}, "未找到匹配的天体或星座。");
+}, "未找到匹配的天体、星座、星官或星群。");
 targetSearch.addEventListener("focus", () => {
   if (targetSearch.value.trim()) targetSearch.dispatchEvent(new Event("input"));
 });
@@ -226,10 +226,10 @@ function render() {
   if (figure && group) {
     phasePanel.hidden = true;
     starName.textContent = figure.name;
-    starAliases.textContent = figureTitle(figure);
-    starGroup.textContent = "现代星座 · 临时高亮";
+    starAliases.textContent = figure.description;
+    starGroup.textContent = (figure.type === "星座" ? "现代星座" : figure.type) + " · 临时高亮";
     targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;
-    targetData.textContent = `地平线上方的连线星 ${group.points.length} / ${group.total}`;
+    targetData.textContent = `地平线上方的${figure.type === "星座" ? "连线星" : "成员星"} ${group.points.length} / ${group.total}`;
     targetDirection.textContent = targetSchedule.textContent = "";
     scheduleKey = "";
     visibilityStatus.textContent = group.status;

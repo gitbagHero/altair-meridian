@@ -10,7 +10,8 @@ export function figureFrame(group: Figure, model: Model, scene: Landscape, width
   const map = members(model);
   const above = group.members.map(hip=>map.get(hip)!).filter(star=>star.altitude>=0);
   const free = above.filter(star=>!blocked(scene,star));
-  if (!free.length) return {message:above.length ? "连线星均被地景遮挡" : "连线星均在地平线以下"};
+  const label = group.type === "星座" ? "连线星" : "成员星";
+  if (!free.length) return {message:label + (above.length ? "均被地景遮挡" : "均在地平线以下")};
 
   // Average unit vectors rather than bearings so a figure can straddle north.
   const sum: Vector = [0,0,0];
@@ -38,5 +39,5 @@ export function figureFrame(group: Figure, model: Model, scene: Landscape, width
   if (above.length<group.members.length) notes.push("部分在地平线下");
   if (free.length<above.length) notes.push("部分受地景遮挡");
   if (fov>view.fov && extent>Math.tan(view.fov*radians/2)) notes.push("超出视场");
-  return {view, message:notes.join(" · ") || "连线星均在地平线上方"};
+  return {view, message:notes.join(" · ") || label + "均在地平线上方"};
 }

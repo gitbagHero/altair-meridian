@@ -108,6 +108,23 @@ export function drawConstellationLines(canvas: HTMLCanvasElement, p: Projection,
     ctx.drawImage(mask,x-size,y-size,2*size,2*size);
   }
   ctx.restore();
+  // Outline catalogue positions separately from stars, including single-star asterisms.
+  // The terrain is painted on top of this guide layer.
+  if (focus && focus.type !== "星座") {
+    ctx.save();
+    ctx.scale(ratio, ratio);
+    ctx.strokeStyle = "rgba(255,216,146,.88)";
+    ctx.lineWidth = 1.3;
+    for (const hip of focus.members) {
+      const light = stars.get(hip)!;
+      const point = light.altitude >= 0 && p.project(light.vector);
+      if (!point) continue;
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 export function constellationCenters(p: Projection, model: Model, scene: Landscape) {
