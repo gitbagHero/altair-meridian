@@ -738,3 +738,18 @@ main > .night-mode { float: right; margin-top: 0.4rem; font-size: 0.85rem; }
 
 .view-controls .open-panorama { margin: 0; white-space: nowrap; }
 .open-panorama[aria-disabled=true] { opacity: .55; cursor: default; }
+
+/* Keep the located area and the bottom view controls clear on narrow charts. */
+.figure-detail .target-data > :empty { display: none; }
+@media (max-width: 42rem) {
+  .expanded-stage .figure-detail {
+    bottom: 3.75rem;
+    max-height: min(9rem, calc(100% - 7rem));
+    padding: 0.45rem 0.7rem;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .expanded-stage .figure-detail :is(#star-group, #target-site) { display: none; }
+  .expanded-stage .figure-detail #star-aliases { display: inline; margin-left: 0.35rem; }
+  .expanded-stage .figure-detail :is(.target-data, .target-actions, #visibility-status) { margin-top: 0.25rem; padding-top: 0; border: 0; }
+}

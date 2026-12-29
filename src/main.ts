@@ -10,7 +10,8 @@ import { setupPlayback } from "./playback";
 import { localDay, dailyRows, targetTimes } from "./events";
 import { compassDirection, targetFacts, targetPosition } from "./target-position";
 import { bindPicker } from "./picker";
-import { searchTargets, resultTitle } from "./target-search";
+import { figureTitle, searchSky, skyTitle, type Figure } from "./constellation-search";
+import { chartFigure } from "./chart-figure";
 import { memberships, stars, describeTarget, nearestTarget, targetById, type Marker } from "./targets";
 import "./style.css";
 import sky from "./data/sky.json";
@@ -96,18 +97,20 @@ let visible: Marker[] = [];
 let keyboard: string[] = [];
 let expandedCenter = { x: 0, y: 0 };
 let selection: string | undefined;
+let figure: Figure | undefined;
 // Repeat one-shot centering during fullscreen resize, but not after the observation changes.
 let focusKey = "";
 let tracking = false;
 
 function selectTarget(id?: string) {
   selection = id;
+  figure = undefined;
   tracking = false;
   focusKey = "";
 }
 
 function observationKey() {
-  return [selection, date.value, time.value, location.latitude, location.longitude, location.timeZone].join("/");
+  return [selection ?? figure?.name, date.value, time.value, location.latitude, location.longitude, location.timeZone].join("/");
 }
 let nativeFullscreen = false;
 let fullscreenRequest = false;
@@ -133,12 +136,24 @@ function chooseTarget(id: string) {
     syncLayers();
   }
   selectTarget(id);
+  finishSearch();
+}
+
+function finishSearch() {
   focusKey = expanded.hidden ? "" : observationKey();
   targetSearch.value = "";
   render();
   (expanded.hidden ? canvas : expandedCanvas).focus({ preventScroll: true });
 }
-bindPicker(targetSearch, document.querySelector("#target-results")!, searchTargets, resultTitle, target => chooseTarget(target.id), "未找到匹配的天体。");
+bindPicker(targetSearch, document.querySelector("#target-results")!, searchSky, skyTitle, match => {
+  if (!("paths" in match)) return chooseTarget(match.id);
+  selectTarget();
+  figure = match;
+  finishSearch();
+}, "未找到匹配的天体或星座。");
+targetSearch.addEventListener("focus", () => {
+  if (targetSearch.value.trim()) targetSearch.dispatchEvent(new Event("input"));
+});
 const openDeep = bindDeepBrowser(deepDialog, layers, render, chooseTarget);
 deepButton.addEventListener("click", () => {
   playback.pause();
@@ -185,9 +200,12 @@ function render() {
   const phase = lunarPhase(instant);
   const target = selection ? targetById.get(selection) : undefined;
   const position = target && targetPosition(target, frame, bodies);
+  const group = figure && chartFigure(figure, frame);
   if (focusKey !== observationKey()) focusKey = "";
   if (horizonOnly && (tracking || focusKey) && position && position.altitude >= 0) {
     viewport.centerOn(position.point, frame.latitude);
+  } else if (horizonOnly && focusKey && group?.points.length) {
+    viewport.framePoints(group.points, frame.latitude);
   }
   const trail = target && showTrail ? trajectory(target, instant, location) : undefined;
   trailLegend.hidden = !trail;
@@ -197,13 +215,28 @@ function render() {
       : "前后 6 小时均在地平线下";
   }
   const drawing = drawPlanisphere(activeCanvas, frame, { ...catalog, bodies, phase }, date.value, time.value, {
-    selection, horizonOnly, layers, trail, view: horizonOnly ? viewport.current() : undefined,
+    selection, figure, horizonOnly, layers, trail, view: horizonOnly ? viewport.current() : undefined,
   });
   visible = drawing.visible;
   if (horizonOnly) expandedCenter = drawing.center;
   keyboard = drawing.keyboard;
-  detail.hidden = !target;
-  if (target && position) {
+  detail.hidden = !target && !figure;
+  detail.classList.toggle("figure-detail", !!figure);
+  trailButton.hidden = trackTarget.hidden = !!figure;
+  if (figure && group) {
+    phasePanel.hidden = true;
+    starName.textContent = figure.name;
+    starAliases.textContent = figureTitle(figure);
+    starGroup.textContent = "现代星座 · 临时高亮";
+    targetSite.textContent = `${location.name} · ${date.value} ${time.value}`;
+    targetData.textContent = `地平线上方的连线星 ${group.points.length} / ${group.total}`;
+    targetDirection.textContent = targetSchedule.textContent = "";
+    scheduleKey = "";
+    visibilityStatus.textContent = group.status;
+    centerTarget.hidden = false;
+    centerTarget.disabled = !group.points.length;
+    centerTarget.textContent = horizonOnly ? "重新定位" : "全屏定位";
+  } else if (target && position) {
     phasePanel.hidden = target.kind !== "moon";
     if (!phasePanel.hidden) {
       phaseText.textContent = `${phase.name} · 照明 ${(phase.fraction * 100).toFixed(1)}%`;

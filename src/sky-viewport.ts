@@ -51,6 +51,18 @@ export function centeredView(point: Point, latitude: number, width: number, heig
   };
 }
 
+export function figureView(points: readonly Point[], latitude: number, width: number, height: number): SkyView {
+  if (!points.length || !width || !height) return defaultView;
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const left = Math.min(...xs), right = Math.max(...xs);
+  const top = Math.min(...ys), bottom = Math.max(...ys);
+  const { scale } = fitHorizon(latitude, width, height);
+  const zoom = Math.min(4, width * .58 / ((right - left) * scale), height * .58 / ((bottom - top) * scale));
+  // The overview is safer than clipping long figures at the minimum centred zoom.
+  if (zoom < 2) return defaultView;
+  return centeredView({ x: (left + right) / 2, y: (top + bottom) / 2 }, latitude, width, height, zoom);
+}
+
 export function setupSkyViewport(
   canvas: HTMLCanvasElement,
   zoomLabel: HTMLOutputElement,
@@ -166,6 +178,12 @@ export function setupSkyViewport(
   });
 
   return {
+    framePoints(points: readonly Point[], latitude: number) {
+      const { width, height } = canvas.getBoundingClientRect();
+      view = figureView(points, latitude, width, height);
+      zoomLabel.value = `${Math.floor(view.zoom * 100 + 1e-8)}%`;
+      canvas.classList.toggle("zoomed", view.zoom > 1);
+    },
     centerOn(point: Point, latitude: number) {
       const { width, height } = canvas.getBoundingClientRect();
       if (!width || !height) return;

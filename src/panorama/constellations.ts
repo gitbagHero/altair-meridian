@@ -1,4 +1,4 @@
-import sky from "../data/sky.json";
+import { groups } from "../constellation-search";
 import { dot, type Projection, type Vector } from "./camera";
 import type { Clearance, Label } from "./labels";
 import { intensity, type Light, type Mark, type Model } from "./sky-model";
@@ -6,9 +6,10 @@ import type { SkyLight } from "./daylight";
 import { transmission } from "./visibility";
 import { blocked, sightLine, type Landscape } from "./terrain";
 
+export { groups };
+
 // Resolve catalogue HIP identifiers once per observing instant, independently of
 // the magnitude cut used for rendering stars. Turning on a guide never adds stars.
-export const groups = sky.constellations.map(({name,paths}) => ({name,paths,members:[...new Set(paths.flat())]}));
 const cache = new WeakMap<Model, Map<number,Light>>();
 export function members(model: Model) {
   let map = cache.get(model);

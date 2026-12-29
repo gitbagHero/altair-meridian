@@ -1,29 +1,10 @@
-import { resultTitle, searchTargets } from "../target-search";
-import type { Target } from "../targets";
+import type { Figure } from "../constellation-search";
 import { camera, dot, perspective, radians, type Vector } from "./camera";
-import { groups, members } from "./constellations";
+import { members } from "./constellations";
 import type { Model } from "./sky-model";
 import { blocked, type Landscape } from "./terrain";
 
-export type Figure = typeof groups[number];
-type Match = Target | Figure;
-
-export function searchSky(text: string): Match[] {
-  const query = text.normalize("NFKC").replace(/\s+/g,"");
-  if (!query) return [];
-  const targets = searchTargets(text);
-  const exact = groups.find(group=>group.name === query);
-  if (exact) return [exact, ...targets.slice(0,7)];
-  // Preserve short star queries such as 牛. Allow omission of a final 座.
-  const figures = groups.filter(group=>group.name.startsWith(query));
-  const whole = figures.find(group=>group.name === query+"座");
-  return whole ? [whole, ...targets, ...figures.filter(group=>group!==whole)].slice(0,8)
-    : [...targets,...figures].slice(0,8);
-}
-
-export function skyTitle(match: Match) {
-  return "paths" in match ? match.name+" · 星座" : resultTitle(match);
-}
+export { searchSky, skyTitle, type Figure } from "../constellation-search";
 
 export function figureFrame(group: Figure, model: Model, scene: Landscape, width: number, height: number) {
   const map = members(model);
